@@ -20,7 +20,8 @@ MODELS = Path("/models/ninfer")
 Q4 = MODELS / "qwen4-35b-a3b-wavecut"
 WEIGHTS = {"27b": MODELS / "qwen3_8_27b_nvfp4.v3.ninfer",
            "35b": Q4 / "Qwen4-35B-A3B-NVFP4-Abliterated-ninfer-v3.ninfer"}
-TABLE = Q4 / "Qwen4-35B-A3B-ngram-table-IQ4_NL-ninfer-v3.ninfer"
+TABLE = Q4 / "Qwen4-35B-A3B-ngram-table-BF16-ninfer-v3.ninfer"
+TABLE_RESIDENCY = "disk"
 VOLTA = Path("/models/engine/drcain1-ninfer-volta")
 ARCHIVE = Path("/models/ninfer-all/archive/2026-12-08.2+d1fb3d1/llama-swap.yaml")
 PORT = 18179
@@ -63,7 +64,7 @@ def bench_args(model, arm, folder, cache):
     shutil.copyfile(HERE/"pg500.json",folder/"profile.json")
     args += ["--device-profile-path",str(folder/"profile.json"),"--kv-capacity",str(LIMIT)]
     if model == "35b":
-        args += ["--ngram-table",str(TABLE),"--ngram-residency","ram",
+        args += ["--ngram-table",str(TABLE),"--ngram-residency",TABLE_RESIDENCY,
                  "--kv-resident","8192" if cache else "all"]
     if not cache:
         return args + ["--no-prefix-reuse"]
@@ -241,7 +242,7 @@ def measure_speed(model,arm,binary,round_,root,profile=False):
                 if proof["length"]!=row["prompt_tokens"]: raise ValueError("Donor token depth changed")
                 row["tokens_sha256"]=proof["sha256"]
             row.update(arm=arm,model=model,round=round_,depth=depth,endpoint=endpoint,
-                       table=str(TABLE) if model=="35b" else None,table_residency="ram" if model=="35b" else None)
+                       table=str(TABLE) if model=="35b" else None,table_residency=TABLE_RESIDENCY if model=="35b" else None)
             save(folder/f"{depth}.json",row)
             if row["prompt_tokens"]!=depth or row["cached"]!=0 or row["computed"]!=depth:
                 raise ValueError(f"Cold request mismatch {row}")
@@ -260,7 +261,7 @@ def quality(model,arm,binary,root):
     corpus.write_text(content[:65000])
     args=[str(binary),str(WEIGHTS[model]),"--text",str(corpus),"--context","8192","--disjoint",
           "--kv-dtype","int8" if model=="27b" else "fp8","--output",str(folder/"report")]
-    if model=="35b": args+=["--ngram-table",str(TABLE),"--ngram-residency","ram","--kv-resident","all"]
+    if model=="35b": args+=["--ngram-table",str(TABLE),"--ngram-residency",TABLE_RESIDENCY,"--kv-resident","all"]
     shutil.copyfile(HERE/"pg500.json", folder/"profile.json")
     save(folder/"argv.json",args)
     with (folder/"console.log").open("w") as log:

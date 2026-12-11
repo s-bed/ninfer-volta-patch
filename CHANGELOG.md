@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### 35B BF16 n-gram table with disk residency baseline
+
+Switched Qwen4-35B-A3B from the RAM-resident `IQ4_NL` n-gram table to the
+external `BF16` table (`Qwen4-35B-A3B-ngram-table-BF16-ninfer-v3.ninfer`,
+`2dae8282…`) with `--ngram-residency disk` (default buffered I/O) in
+`qualification/measure.py` and the live `qwen4-35b-a3b-q4-1m-nvp` llama-swap
+profile (freeing RAM for a 40.9 GiB auto-sized host KV cache).
+
+Refreshed all matched Q4 35B README benchmark tables (32K, 64K, and 128K cold
+prose, 512-token copy, warm prompt-cache replay, and 64K 2,000-token FP8/INT8
+indexed/full proposal-head sweeps) using the verified stock build
+(`.work/stock-v5`, `4a901daf…`) and the current patched build
+(`.work/main-535a04a-build`, `6fd61b0b…`, including `0001`–`0003`) on the warm
+OS page cache (`< 3 ms` total table stall per run). Cold prose measured
+`2,974.71 / 113.71`, `2,899.09 / 116.56`, and `2,720.22 / 109.01` tok/s
+(prefill / client decode) at 32K, 64K, and 128K; warm replay reached `118.96`,
+`117.50`, and `115.60` sustained client tok/s; and 64K 2,000-token FP8 indexed
+reached `117.47` client tok/s with byte-identical text between indexed and full
+heads within each KV dtype. [Matched Q4 evidence](results/sm70-decode/q4-matched.json)
+
 ### 27B proposal top-k loads (D8a, partial)
 
 `patches/0003-sm70-q4-topk-paired.patch` has `q4_quad_topk` load two groups of

@@ -2,4 +2,5 @@
 da0baf45cdd259a038cd6959886b6335b8ac22bd0334deefbd566283a2090345  /models/ninfer/qwen4-35b-a3b-wavecut/Qwen4-35B-A3B-NVFP4-Abliterated-ninfer-v3.ninfer
 01dd7838cd23553cdd128492720acd339ddf852fda264477682026aeacf9c4c7  /models/ninfer/qwen4-35b-a3b-wavecut/Qwen4-35B-A3B-UD-Q4_K_M-DFlash2-Q8_0-ninfer-v3.ninfer
 3e80ff27db61a06ada8e8357b68be81318159396b86e38254c9fa235d56c7c24  /models/ninfer/qwen4-35b-a3b-wavecut/Qwen4-35B-A3B-ngram-table-IQ4_NL-ninfer-v3.ninfer
+2dae82829102881527d4f8401146638d121c784cdbd622dd7661d9a6ae3d5c7b  /models/ninfer/qwen4-35b-a3b-wavecut/Qwen4-35B-A3B-ngram-table-BF16-ninfer-v3.ninfer
 d53f170fae1a84718e75c6c735bbda64c818e02dc6f7ec993c9de64bdfb67bbf  /models/engine/drcain1-ninfer-volta/artifacts/qwen3_8_27b_nvfp4.volta.ninfer
