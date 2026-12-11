@@ -1,0 +1,811 @@
+From d0f698a270a50e1e918e414394147532db2fb4a8 Mon Sep 17 00:00:00 2001
+From: RodrigoR78 <RodrigoR78@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 07:23:33 +0000
+Subject: [PATCH] D1: SM70 tensor-core split partials for the window-2048 GQA
+ route
+
+Adds sm70_swa_hmma_partial<T> (T = 1..8) for the 16-query/2-KV causal
+window-2048 split route on SM70. One block per KV head and split; all 8
+warps stage each 32-key tile with the next tile prefetched into registers,
+warps 0..T-1 run QK^T and P x V with mma.m8n8k4 (FP32 accumulate), reusing
+each tile across the 8 x T query rows of the group.
+
+Operands go to FP16 after exact power-of-two shifts (Q per warp, K and V
+per tile) so the tensor-core products equal the BF16 products; any tile
+that still does not round-trip replays in FP32 from the BF16 operands.
+Statistics and partials keep the release layout and split ownership.
+
+Replaces the v14 scalar sm70_causal_window_partial (T <= 6, full window
+only) and covers partial rings and T = 7, 8. NINFER_VOLTA_SWA_HMMA=0
+restores the previous routing. cuobjdump: STACK:0 LOCAL:0 for T = 1..8.
+
+Tests: 112 new cases (T = 1..8 x empty/partial/full/wrapped rings,
+partial valid columns, wide-exponent and mixed-binade profiles with
+frame changes and FP32-replayed tiles).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../sliding_window/launch.cu                  |  36 +-
+ .../sliding_window/sm70_swa_hmma.cuh          | 570 ++++++++++++++++++
+ tests/ops/test_sliding_window_attention.cpp   | 100 +++
+ 3 files changed, 700 insertions(+), 6 deletions(-)
+ create mode 100644 src/ops/softmax_attention/sliding_window/sm70_swa_hmma.cuh
+
+diff --git a/src/ops/softmax_attention/sliding_window/launch.cu b/src/ops/softmax_attention/sliding_window/launch.cu
+index 0c748b1d4f0fb52127a3e74cf691d1537a524a20..1c07b0b3375f7932c13be55f388dfe42c7861737 100644
+--- a/src/ops/softmax_attention/sliding_window/launch.cu
++++ b/src/ops/softmax_attention/sliding_window/launch.cu
+@@ -5,11 +5,14 @@
+ #if defined(NINFER_TIER_VOLTA)
+ #    include "ops/common/device_multiprocessors.h"
+ #    include "sm70_causal.cuh"
++#    include "sm70_swa_hmma.cuh"
+ #endif
+ #include "ops/softmax_attention/sliding_window/kernel.cuh"
+ 
+ #include <algorithm>
+ #include <cstdint>
++#include <cstdlib>
++#include <cstring>
+ #include <stdexcept>
+ 
+ namespace ninfer::ops::detail {
+@@ -17,6 +20,17 @@ namespace {
+ 
+ using NarrowHeads = ContextQueryHeads<16, 2>;
+ 
++#if defined(NINFER_TIER_VOLTA)
++// NINFER_VOLTA_SWA_HMMA=0 restores the scalar full-ring route (T <= 6) for A/B runs.
++bool sm70_swa_hmma_enabled() {
++    static const bool enabled = [] {
++        const char* value = std::getenv("NINFER_VOLTA_SWA_HMMA");
++        return value == nullptr || std::strcmp(value, "0") != 0;
++    }();
++    return enabled;
++}
++#endif
++
+ // One warp holds 16 query rows (Group rows a token); the query rows of a KV head fill at most 64.
+ template <class G, int Tokens>
+ constexpr int warps_for() {
+@@ -195,13 +209,23 @@ void sliding_window_attention_launch(const Tensor& q, const Tensor& query_k, con
+         auto split_kernel =
+             sliding_window_attention_split_partial_kernel<G, Tokens, Warps, KeyBlock, false>;
+ #if defined(NINFER_TIER_VOLTA)
+-        if constexpr (G::kKV == 2 && G::kQ == 16 && Tokens <= 6) {
+-            if (q.ne[3] == 1 && plan.causal && plan.full_window && plan.window == 2048 &&
++        if constexpr (G::kKV == 2 && G::kQ == 16 && Tokens <= 8) {
++            if (q.ne[3] == 1 && plan.causal && plan.window == 2048 &&
+                 current_device_compute_capability(0) == 70) {
+-                partial_grid.x = G::kQ * Tokens;
+-                threads        = 128;
+-                shared         = 0;
+-                split_kernel   = sm70_causal_window_partial<Tokens>;
++                if (sm70_swa_hmma_enabled()) {
++                    // Tensor-core GQA route: any ring occupancy, T = 1..8 (sm70_swa_hmma.cuh).
++                    partial_grid.x = G::kKV;
++                    threads        = detail::swa70::kThreads;
++                    shared         = sm70_swa_hmma_smem_bytes<Tokens>();
++                    split_kernel   = sm70_swa_hmma_partial<Tokens>;
++                } else if constexpr (Tokens <= 6) {
++                    if (plan.full_window) {
++                        partial_grid.x = G::kQ * Tokens;
++                        threads        = 128;
++                        shared         = 0;
++                        split_kernel   = sm70_causal_window_partial<Tokens>;
++                    }
++                }
+             }
+         }
+ #endif
+diff --git a/src/ops/softmax_attention/sliding_window/sm70_swa_hmma.cuh b/src/ops/softmax_attention/sliding_window/sm70_swa_hmma.cuh
+new file mode 100644
+index 0000000000000000000000000000000000000000..e2af69a5e3fb3e80fe4e2eae0dd702e3b2c831fa
+--- /dev/null
++++ b/src/ops/softmax_attention/sliding_window/sm70_swa_hmma.cuh
+@@ -0,0 +1,570 @@
++#pragma once
++
++// Volta (SM70) causal sliding-window split partials for 16 query heads over 2 KV heads (the
++// Qwen4-35B-A3B and Qwen3.8-27B DFlash2 drafters, window 2048, one sequence, T = 1..8).
++//
++// One block owns one KV head and one release split. All 8 warps stage each 32-key K/V tile (the
++// next tile's loads are in flight during the current tile's math); warps 0..T-1 own the T query
++// tokens and each such warp's eight rows are that token's eight query heads of the KV group, so
++// every staged tile is reused by all 8 x T query rows (GQA sharing). Scores and P x V use
++// mma.m8n8k4 with FP32 accumulation, following drcain1/ninfer-volta's Volta GQA sliding-window
++// kernel (Apache-2.0, see third_party/volta/NOTICE).
++//
++// Numerics follow the release's split route:
++//  * Operands are converted to FP16 after a power-of-two shift: one per warp for Q, one per tile
++//    for K and one per tile for V, chosen from the largest BF16 exponent so FP16's 33-binade
++//    window sits at the top of the data. Power-of-two shifts are exact, so the tensor-core products
++//    equal the BF16 products; scores and P x V tile products are shifted back exactly. A tile (or
++//    the Q block) with any value that still does not round-trip (a binade spread beyond FP16's
++//    window, a shift beyond +-60, Inf, NaN) recomputes its scores and P x V in FP32 from the
++//    original BF16 operands.
++//  * The running P x V accumulator stays in the original unscaled FP32 range across tiles, so
++//    neither tile-to-tile V exponent jumps nor FP32-replayed tiles can overflow or underflow from
++//    an intermediate scaling frame.
++//  * Scores are the FP32 dot times `scale`; probabilities use the release's exp2 form and running
++//    maximum/factor rules. The normalizer sums the unrounded FP32 probabilities while P x V uses
++//    their BF16 rounding, as the release does. Exact FP16-representable BF16 probabilities (>= 2^-31)
++//    are scaled by 2^14 for HMMA and unscaled per tile; any nonzero probability below 2^-31 (or
++//    non-finite) is omitted from HMMA and accumulated in FP32 from the exact staged V tile.
++//  * Statistics and partial accumulators use the release's layout, units and split ownership
++//    (the last active split also owns the live query columns).
++
++#include "ops/common/math.cuh"
++#include "ops/softmax_attention/common/context_query.cuh"
++
++#include <cuda_bf16.h>
++#include <cuda_fp16.h>
++#include <math_constants.h>
++
++#include <cstddef>
++#include <cstdint>
++
++namespace ninfer::ops::detail {
++
++namespace swa70 {
++
++inline constexpr int kD        = 128;
++inline constexpr int kKeyBlock = 32;
++inline constexpr int kQStride  = kD + 8;        // halves
++inline constexpr int kKStride  = kD + 8;        // halves
++inline constexpr int kVStride  = kD + 16;       // halves
++inline constexpr int kPStride  = kKeyBlock + 4; // floats
++
++__device__ __forceinline__ void mma_row_col(float (&d)[8], unsigned a0, unsigned a1, unsigned b0,
++                                            unsigned b1) {
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ == 700
++    asm volatile("mma.sync.aligned.m8n8k4.row.col.f32.f16.f16.f32 "
++                 "{%0,%1,%2,%3,%4,%5,%6,%7}, {%8,%9}, {%10,%11}, {%0,%1,%2,%3,%4,%5,%6,%7};\n"
++                 : "+f"(d[0]), "+f"(d[1]), "+f"(d[2]), "+f"(d[3]), "+f"(d[4]), "+f"(d[5]),
++                   "+f"(d[6]), "+f"(d[7])
++                 : "r"(a0), "r"(a1), "r"(b0), "r"(b1));
++#else
++    (void)d, (void)a0, (void)a1, (void)b0, (void)b1;
++#endif
++}
++
++__device__ __forceinline__ void mma_row_row(float (&d)[8], unsigned a0, unsigned a1, unsigned b0,
++                                            unsigned b1) {
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ == 700
++    asm volatile("mma.sync.aligned.m8n8k4.row.row.f32.f16.f16.f32 "
++                 "{%0,%1,%2,%3,%4,%5,%6,%7}, {%8,%9}, {%10,%11}, {%0,%1,%2,%3,%4,%5,%6,%7};\n"
++                 : "+f"(d[0]), "+f"(d[1]), "+f"(d[2]), "+f"(d[3]), "+f"(d[4]), "+f"(d[5]),
++                   "+f"(d[6]), "+f"(d[7])
++                 : "r"(a0), "r"(a1), "r"(b0), "r"(b1));
++#else
++    (void)d, (void)a0, (void)a1, (void)b0, (void)b1;
++#endif
++}
++
++// Lanes holding the same accumulator row differ in lane bits 1..3.
++__device__ __forceinline__ float row_max(float v) {
++    v = fmaxf(v, __shfl_xor_sync(0xffffffffu, v, 2));
++    v = fmaxf(v, __shfl_xor_sync(0xffffffffu, v, 4));
++    return fmaxf(v, __shfl_xor_sync(0xffffffffu, v, 8));
++}
++
++__device__ __forceinline__ float row_sum(float v) {
++    v += __shfl_xor_sync(0xffffffffu, v, 2);
++    v += __shfl_xor_sync(0xffffffffu, v, 4);
++    return v + __shfl_xor_sync(0xffffffffu, v, 8);
++}
++
++// Element offset of key j's head-dimension 0: query columns interleave the two KV heads; history
++// keys sit in the cyclic ring at their position modulo the window.
++__device__ __forceinline__ std::int64_t key_offset(bool temporary, int kv, int first_pos, int mask,
++                                                   int j) {
++    return temporary ? (static_cast<std::int64_t>(j) * 2 + kv) * kD
++                     : static_cast<std::int64_t>((first_pos + j) & mask) * kD;
++}
++
++// 2^e as a float for |e| <= 126 (bit construction, exact).
++__device__ __forceinline__ float pow2f(int e) { return __int_as_float((127 + e) << 23); }
++
++// Largest biased BF16 exponent in a packed pair, ignoring Inf/NaN (they fail exactness anyway).
++__device__ __forceinline__ int bf16x2_emax(unsigned bits) {
++    int lo = (bits >> 7) & 0xff, hi = (bits >> 23) & 0xff;
++    lo = lo == 0xff ? 0 : lo;
++    hi = hi == 0xff ? 0 : hi;
++    return max(lo, hi);
++}
++
++__device__ __forceinline__ int uint4_emax(uint4 v) {
++    return max(max(bf16x2_emax(v.x), bf16x2_emax(v.y)), max(bf16x2_emax(v.z), bf16x2_emax(v.w)));
++}
++
++__device__ __forceinline__ int warp_max(int v) {
++#pragma unroll
++    for (int o = 16; o > 0; o >>= 1) v = max(v, __shfl_xor_sync(0xffffffffu, v, o));
++    return v;
++}
++
++__device__ __forceinline__ unsigned warp_or(unsigned v) {
++#pragma unroll
++    for (int o = 16; o > 0; o >>= 1) v |= __shfl_xor_sync(0xffffffffu, v, o);
++    return v;
++}
++
++// BF16 has 7 mantissa bits and FP16 keeps at least 7 bits down to 2^-17, so scaling a BF16
++// probability in [2^-31, 1] by 2^14 round-trips through FP16 exactly.
++inline constexpr int kPShift      = 14;
++inline constexpr float kPScale    = 16384.f;
++inline constexpr float kPMinExact = 0x1p-31f;
++
++__device__ __forceinline__ bool p_is_fp16_exact(float p) {
++    return p == 0.f || (p >= kPMinExact && p <= 1.f);
++}
++
++__device__ __forceinline__ float p_for_hmma(float p) {
++    return (p >= kPMinExact && p <= 1.f) ? (p * kPScale) : 0.f;
++}
++
++// Power-of-two shift that puts the largest exponent at FP16's top binade (2^15), so the FP16
++// window covers the 33 binades below it. Clamped to +-60: every product of two shifts, and every
++// frame change, stays a normal FP32 power of two; data that needs more fails exactness and
++// replays in FP32.
++inline constexpr int kMaxShift = 60;
++__device__ __forceinline__ int fp16_shift(int emax) {
++    return emax == 0 ? 0 : min(kMaxShift, max(-kMaxShift, 142 - emax));
++}
++
++// Two BF16 values times 2^shift (mul) as one FP16 pair; clears `exact` unless both scaled values
++// are finite and round-trip.
++__device__ __forceinline__ unsigned to_half2_scaled(unsigned bits, float mul, bool& exact) {
++    float2 f = __bfloat1622float2(*reinterpret_cast<const __nv_bfloat162*>(&bits));
++    f.x *= mul;
++    f.y *= mul;
++    const half2 h  = __floats2half2_rn(f.x, f.y);
++    const float2 b = __half22float2(h);
++    exact &= isfinite(f.x) && isfinite(f.y) && b.x == f.x && b.y == f.y;
++    return *reinterpret_cast<const unsigned*>(&h);
++}
++
++__device__ __forceinline__ uint4 to_half8_scaled(uint4 raw, float mul, bool& exact) {
++    return make_uint4(to_half2_scaled(raw.x, mul, exact), to_half2_scaled(raw.y, mul, exact),
++                      to_half2_scaled(raw.z, mul, exact), to_half2_scaled(raw.w, mul, exact));
++}
++
++__device__ __forceinline__ unsigned half2_bits(float a, float b) {
++    const half2 h = __floats2half2_rn(a, b);
++    return *reinterpret_cast<const unsigned*>(&h);
++}
++
++} // namespace swa70
++
++template <int Tokens>
++__host__ __device__ constexpr std::size_t sm70_swa_hmma_smem_bytes() {
++    return static_cast<std::size_t>(Tokens * 8 * swa70::kQStride +
++                                    swa70::kKeyBlock * swa70::kKStride +
++                                    swa70::kKeyBlock * swa70::kVStride) *
++               sizeof(half) +
++           static_cast<std::size_t>(Tokens * 8 * swa70::kPStride) * sizeof(float);
++}
++
++// Same signature as sliding_window_attention_split_partial_kernel. Grid: (2 KV heads,
++// split_capacity, 1); block: 8 warps (all stage K/V, warps < Tokens compute); dynamic shared memory: sm70_swa_hmma_smem_bytes.
++namespace swa70 {
++inline constexpr int kThreads = 256;
++// Raw BF16 K/V chunk c (8 dims) of a staged tile; zero past the tile's n keys.
++__device__ __forceinline__ void fetch_chunk(const __nv_bfloat16* keys, const __nv_bfloat16* values,
++                                            bool temporary, int kv, int first_pos, int mask, int n,
++                                            int c, uint4& k, uint4& v) {
++    const int j     = c / (kD / 8);
++    const int piece = c - j * (kD / 8);
++    k = make_uint4(0, 0, 0, 0);
++    v = make_uint4(0, 0, 0, 0);
++    if (j < n) {
++        const std::int64_t at = key_offset(temporary, kv, first_pos, mask, j) + piece * 8;
++        k = __ldg(reinterpret_cast<const uint4*>(keys + at));
++        v = __ldg(reinterpret_cast<const uint4*>(values + at));
++    }
++}
++} // namespace swa70
++
++template <int Tokens>
++__launch_bounds__(swa70::kThreads, 1) __global__ void sm70_swa_hmma_partial(
++    const __nv_bfloat16* __restrict__ query, const __nv_bfloat16* __restrict__ query_k,
++    const __nv_bfloat16* __restrict__ query_v, const std::int32_t* __restrict__ positions,
++    const std::int32_t* __restrict__ valid_columns, const std::int32_t* __restrict__ lanes,
++    const __nv_bfloat16* __restrict__ history_k, const __nv_bfloat16* __restrict__ history_v,
++    int padded_context, int mask, bool /* causal */, int max_context, int split_capacity,
++    float scale, float* __restrict__ partial_acc, float* __restrict__ partial_m,
++    float* __restrict__ partial_l, __nv_bfloat16* /* direct_out */) {
++    static_assert(Tokens >= 1 && Tokens <= 8);
++#if !defined(__CUDA_ARCH__) || __CUDA_ARCH__ == 700
++    using G = ContextQueryHeads<16, 2>;
++    using namespace swa70;
++    constexpr int D            = kD;
++    constexpr int KeyBlock     = kKeyBlock;
++    constexpr int Threads      = kThreads;
++    constexpr int ChunksPerKey = D / 8;
++    constexpr float Log2E      = 1.4426950408889634f;
++    const float NegInf         = -CUDART_INF_F;
++
++    extern __shared__ __align__(16) unsigned char swa70_smem[];
++    __shared__ int emax_s[Threads / 32][2];
++    half* q_s  = reinterpret_cast<half*>(swa70_smem);
++    half* k_s  = q_s + Tokens * 8 * kQStride;
++    half* v_s  = k_s + KeyBlock * kKStride;
++    float* p_s = reinterpret_cast<float*>(v_s + KeyBlock * kVStride);
++
++    const int kv    = static_cast<int>(blockIdx.x);
++    const int split = static_cast<int>(blockIdx.y);
++    const int tid   = static_cast<int>(threadIdx.x);
++    const int warp  = tid >> 5;
++    const int lane  = tid & 31;
++
++    const int valid  = valid_columns[0];
++    const int length = positions[0];
++    if (kv >= G::kKV || split >= split_capacity || valid < 1 || valid > Tokens || length < 0 ||
++        length > max_context) {
++        return;
++    }
++    const int count  = min(length, mask);
++    const int start  = length - count;
++    const int tiles  = (count + KeyBlock - 1) / KeyBlock;
++    const int splits = tiles > 0 ? min(tiles, split_capacity) : 1;
++    if (split >= splits) { return; }
++    // count < 2048, so tiles <= 64 and these 32-bit products match the release's 64-bit ones.
++    const int first = tiles * split / splits;
++    const int end   = tiles * (split + 1) / splits;
++    const bool owns_query = split == splits - 1;
++
++    const std::int64_t base =
++        (static_cast<std::int64_t>(lanes[0]) * G::kKV + kv) * padded_context * D;
++    history_k += base;
++    history_v += base;
++
++    // Warp w owns query token w; its rows 0..7 are query heads kv * 8 + row.
++    const int token      = warp;
++    const bool computes  = warp < Tokens;
++    const bool live      = token < valid;
++
++    bool q_ok = true;
++    float q_inv = 1.f;
++    if (computes) {
++        unsigned qraw[8][2];
++        int qe = 0;
++#pragma unroll
++        for (int rr = 0; rr < 8; ++rr) {
++#pragma unroll
++            for (int half_row = 0; half_row < 2; ++half_row) {
++                const int d = (lane + half_row * 32) * 2;
++                qraw[rr][half_row] = live ? *reinterpret_cast<const unsigned*>(
++                                                query + context_query_q_index<G>(kv * 8 + rr, d, token))
++                                          : 0u;
++                qe = max(qe, bf16x2_emax(qraw[rr][half_row]));
++            }
++        }
++        const int qs    = fp16_shift(warp_max(qe));
++        const float qmul = pow2f(qs);
++        q_inv           = pow2f(-qs);
++#pragma unroll
++        for (int rr = 0; rr < 8; ++rr) {
++#pragma unroll
++            for (int half_row = 0; half_row < 2; ++half_row) {
++                const int d = (lane + half_row * 32) * 2;
++                *reinterpret_cast<unsigned*>(q_s + (warp * 8 + rr) * kQStride + d) =
++                    to_half2_scaled(qraw[rr][half_row], qmul, q_ok);
++            }
++        }
++    }
++    const bool q_exact = __syncthreads_and(q_ok) != 0;
++
++    // m8n8k4 fragment coordinates (quad pair qp owns keys qp*4+{0..3} and qp*4+16+{0..3}).
++    const int r        = (lane & 3) + ((lane & 16) ? 4 : 0);
++    const int qp       = (lane >> 2) & 3;
++    const int b_sel    = qp * 4 + (lane & 3) + ((lane & 16) ? 16 : 0);
++    const int c_sel    = qp * 4 + (((lane >> 1) & 1) << 1);
++    const int c_row_lo = ((lane & 16) ? 4 : 0) | (lane & 1);
++    const int head_lo  = kv * 8 + c_row_lo;
++    const int head_hi  = head_lo + 2;
++    const int query_position = live ? positions[token] : 0;
++
++    const half* qrow = q_s + (warp * 8 + r) * kQStride;
++    const half* krow = k_s + b_sel * kKStride;
++    const half* vcol = v_s + (lane & 3) * kVStride + qp * 8 + ((lane & 16) ? 32 : 0);
++    float* p_w       = p_s + warp * 8 * kPStride;
++
++    float o[4][8];
++#pragma unroll
++    for (int cb = 0; cb < 4; ++cb) {
++#pragma unroll
++        for (int i = 0; i < 8; ++i) o[cb][i] = 0.f;
++    }
++    float m_lo = NegInf, m_hi = NegInf, l_lo = 0.f, l_hi = 0.f;
++
++    constexpr int PerThread = KeyBlock * ChunksPerKey / Threads;
++    static_assert(PerThread * Threads == KeyBlock * ChunksPerKey);
++    const int last = end + int(owns_query);
++    uint4 rk[PerThread], rv[PerThread];
++    if (first < last) {
++        const bool ftemporary = first == end;
++        const int fn          = ftemporary ? valid : min(KeyBlock, count - first * KeyBlock);
++        const int fpos        = ftemporary ? 0 : start + first * KeyBlock;
++#pragma unroll
++        for (int p = 0; p < PerThread; ++p) {
++            fetch_chunk(ftemporary ? query_k : history_k, ftemporary ? query_v : history_v,
++                        ftemporary, kv, fpos, mask, fn, tid + p * Threads, rk[p], rv[p]);
++        }
++    }
++
++    for (int tile = first; tile < last; ++tile) {
++        const bool temporary = tile == end;
++        const int n          = temporary ? valid : min(KeyBlock, count - tile * KeyBlock);
++        const int first_pos  = temporary ? 0 : start + tile * KeyBlock;
++        const __nv_bfloat16* keys   = temporary ? query_k : history_k;
++        const __nv_bfloat16* values = temporary ? query_v : history_v;
++
++        int ke = 0, ve = 0;
++#pragma unroll
++        for (int p = 0; p < PerThread; ++p) {
++            ke = max(ke, uint4_emax(rk[p]));
++            ve = max(ve, uint4_emax(rv[p]));
++        }
++        ke = warp_max(ke);
++        ve = warp_max(ve);
++        if (lane == 0) {
++            emax_s[warp][0] = ke;
++            emax_s[warp][1] = ve;
++        }
++        __syncthreads();
++#pragma unroll
++        for (int w = 0; w < Threads / 32; ++w) {
++            ke = max(ke, emax_s[w][0]);
++            ve = max(ve, emax_s[w][1]);
++        }
++        const int ks_shift = fp16_shift(ke);
++        const int vs_shift = fp16_shift(ve);
++        bool kv_ok = true;
++        {
++            const float kmul = pow2f(ks_shift), vmul = pow2f(vs_shift);
++#pragma unroll
++            for (int p = 0; p < PerThread; ++p) {
++                const int c     = tid + p * Threads;
++                const int j     = c / ChunksPerKey;
++                const int piece = c - j * ChunksPerKey;
++                *reinterpret_cast<uint4*>(k_s + j * kKStride + piece * 8) =
++                    to_half8_scaled(rk[p], kmul, kv_ok);
++                *reinterpret_cast<uint4*>(v_s + j * kVStride + piece * 8) =
++                    to_half8_scaled(rv[p], vmul, kv_ok);
++            }
++        }
++        if (tile + 1 < last) {
++            // Issue the next tile's loads now so they overlap this tile's tensor-core work.
++            const int nt          = tile + 1;
++            const bool ntemporary = nt == end;
++            const int nn          = ntemporary ? valid : min(KeyBlock, count - nt * KeyBlock);
++            const int npos        = ntemporary ? 0 : start + nt * KeyBlock;
++#pragma unroll
++            for (int p = 0; p < PerThread; ++p) {
++                fetch_chunk(ntemporary ? query_k : history_k, ntemporary ? query_v : history_v,
++                            ntemporary, kv, npos, mask, nn, tid + p * Threads, rk[p], rv[p]);
++            }
++        }
++        const bool exact = (__syncthreads_and(kv_ok) != 0) && q_exact;
++        if (computes) {
++
++            float s[8];
++            if (exact) {
++                float s1[8] = {}, s2[8] = {};
++    #pragma unroll
++                for (int kk = 0; kk < D / 8; ++kk) {
++                    const uint4 a = *reinterpret_cast<const uint4*>(qrow + kk * 8);
++                    const uint4 b = *reinterpret_cast<const uint4*>(krow + kk * 8);
++                    mma_row_col(s1, a.x, a.y, b.x, b.y);
++                    mma_row_col(s2, a.z, a.w, b.z, b.w);
++                }
++                const float s_inv = q_inv * pow2f(-ks_shift);
++#pragma unroll
++                for (int i = 0; i < 8; ++i) s[i] = (s1[i] + s2[i]) * s_inv;
++            } else {
++    #pragma unroll
++                for (int i = 0; i < 8; ++i) {
++                    const int key  = c_sel + (i & 1) + ((i >> 2) << 4);
++                    const int head = (i & 2) ? head_hi : head_lo;
++                    float sum      = 0.f;
++                    if (live && key < n) {
++                        const __nv_bfloat16* qv = query + context_query_q_index<G>(head, 0, token);
++                        const __nv_bfloat16* kr = keys + swa70::key_offset(temporary, kv, first_pos, mask, key);
++                        for (int d = 0; d < D; ++d) {
++                            sum = fmaf(__bfloat162float(qv[d]), __bfloat162float(kr[d]), sum);
++                        }
++                    }
++                    s[i] = sum;
++                }
++            }
++
++    #pragma unroll
++            for (int i = 0; i < 8; ++i) {
++                const int key      = c_sel + (i & 1) + ((i >> 2) << 4);
++                const bool allowed = live && key < n &&
++                                     (temporary ? key <= token
++                                                : first_pos + key >= query_position - mask);
++                s[i] = allowed ? s[i] * scale : NegInf;
++            }
++
++            const float max_lo = row_max(fmaxf(fmaxf(s[0], s[1]), fmaxf(s[4], s[5])));
++            const float max_hi = row_max(fmaxf(fmaxf(s[2], s[3]), fmaxf(s[6], s[7])));
++            const float new_lo = fmaxf(m_lo, max_lo);
++            const float new_hi = fmaxf(m_hi, max_hi);
++            const float f_lo   = m_lo == NegInf ? 0.f : exp2_approx((m_lo - new_lo) * Log2E);
++            const float f_hi   = m_hi == NegInf ? 0.f : exp2_approx((m_hi - new_hi) * Log2E);
++            m_lo = new_lo;
++            m_hi = new_hi;
++            l_lo *= f_lo;
++            l_hi *= f_hi;
++    #pragma unroll
++            for (int cb = 0; cb < 4; ++cb) {
++    #pragma unroll
++                for (int i = 0; i < 8; ++i) o[cb][i] *= (i & 2) ? f_hi : f_lo;
++            }
++
++            unsigned local_sub = 0u;
++    #pragma unroll
++            for (int i = 0; i < 8; ++i) {
++                const bool hi = (i & 2) != 0;
++                const float p =
++                    s[i] > NegInf ? exp2_approx((s[i] - (hi ? m_hi : m_lo)) * Log2E) : 0.f;
++                if (hi) {
++                    l_hi += p;
++                } else {
++                    l_lo += p;
++                }
++                const int row      = (i & 2) | c_row_lo;
++                const int key      = c_sel + (i & 1) + ((i >> 2) << 4);
++                // The release's P x V probability is the BF16 rounding of p; keep it unscaled.
++                const float p_bf16 = __bfloat162float(__float2bfloat16_rn(p));
++                p_w[row * kPStride + key] = p_bf16;
++                if (!p_is_fp16_exact(p_bf16)) { local_sub |= (1u << key); }
++            }
++            const unsigned sub_keys = warp_or(local_sub);
++            __syncwarp();
++
++            if (exact) {
++                const float* prow        = p_w + r * kPStride;
++                const float tile_unscale = pow2f(-kPShift - vs_shift);
++                float t[4][8];
++    #pragma unroll
++                for (int cb = 0; cb < 4; ++cb) {
++    #pragma unroll
++                    for (int i = 0; i < 8; ++i) t[cb][i] = 0.f;
++                }
++    #pragma unroll
++                for (int ks = 0; ks < KeyBlock / 4; ++ks) {
++                    const float4 pv   = *reinterpret_cast<const float4*>(prow + ks * 4);
++                    const unsigned a0 = half2_bits(p_for_hmma(pv.x), p_for_hmma(pv.y));
++                    const unsigned a1 = half2_bits(p_for_hmma(pv.z), p_for_hmma(pv.w));
++                    const half* vrow  = vcol + ks * 4 * kVStride;
++    #pragma unroll
++                    for (int cp = 0; cp < 2; ++cp) {
++                        const uint4 b = *reinterpret_cast<const uint4*>(vrow + cp * 64);
++                        mma_row_row(t[2 * cp], a0, a1, b.x, b.y);
++                        mma_row_row(t[2 * cp + 1], a0, a1, b.z, b.w);
++                    }
++                }
++    #pragma unroll
++                for (int cb = 0; cb < 4; ++cb) {
++    #pragma unroll
++                    for (int i = 0; i < 8; ++i) o[cb][i] = fmaf(t[cb][i], tile_unscale, o[cb][i]);
++                }
++                if (sub_keys != 0u && live) {
++                    const float v_inv = pow2f(-vs_shift);
++                    for (unsigned mask_j = sub_keys; mask_j != 0u; mask_j &= mask_j - 1u) {
++                        const int j      = __ffs(mask_j) - 1;
++                        const float p_lo = p_w[c_row_lo * kPStride + j];
++                        const float p_hi = p_w[(c_row_lo | 2) * kPStride + j];
++                        const bool do_lo = !p_is_fp16_exact(p_lo);
++                        const bool do_hi = !p_is_fp16_exact(p_hi);
++                        if (do_lo || do_hi) {
++                            const half* vj = v_s + j * kVStride;
++    #pragma unroll
++                            for (int cb = 0; cb < 4; ++cb) {
++                                const int base_col = (cb >> 1) * 64 + qp * 8 + (cb & 1) * 4 +
++                                                     (((lane >> 1) & 1) << 1);
++    #pragma unroll
++                                for (int half_idx = 0; half_idx < 2; ++half_idx) {
++                                    const int col  = base_col + (half_idx << 5);
++                                    const float v0 = __half2float(vj[col]) * v_inv;
++                                    const float v1 = __half2float(vj[col + 1]) * v_inv;
++                                    const int i0   = half_idx * 4;
++                                    if (do_lo) {
++                                        o[cb][i0]     = fmaf(p_lo, v0, o[cb][i0]);
++                                        o[cb][i0 + 1] = fmaf(p_lo, v1, o[cb][i0 + 1]);
++                                    }
++                                    if (do_hi) {
++                                        o[cb][i0 + 2] = fmaf(p_hi, v0, o[cb][i0 + 2]);
++                                        o[cb][i0 + 3] = fmaf(p_hi, v1, o[cb][i0 + 3]);
++                                    }
++                                }
++                            }
++                        }
++                    }
++                }
++            } else if (live) {
++    #pragma unroll
++                for (int cb = 0; cb < 4; ++cb) {
++    #pragma unroll
++                    for (int i = 0; i < 8; ++i) {
++                        const int row = (i & 2) | c_row_lo;
++                        const int col = (cb >> 1) * 64 + qp * 8 + ((i >> 2) << 5) + (cb & 1) * 4 +
++                                        (((lane >> 1) & 1) << 1) + (i & 1);
++                        float sum = 0.f;
++                        for (int j = 0; j < n; ++j) {
++                            sum = fmaf(p_w[row * kPStride + j],
++                                       __bfloat162float(values[swa70::key_offset(temporary, kv, first_pos, mask, j) + col]), sum);
++                        }
++                        o[cb][i] += sum;
++                    }
++                }
++            }
++        }
++        __syncthreads();
++    }
++
++    if (!live) { return; }
++    l_lo = row_sum(l_lo);
++    l_hi = row_sum(l_hi);
++    if ((lane & 14) == 0) {
++        const auto stat_lo = context_query_stat_index<Tokens, G>(head_lo, token, split);
++        const auto stat_hi = context_query_stat_index<Tokens, G>(head_hi, token, split);
++        partial_m[stat_lo] = m_lo;
++        partial_l[stat_lo] = l_lo;
++        partial_m[stat_hi] = m_hi;
++        partial_l[stat_hi] = l_hi;
++    }
++#pragma unroll
++    for (int i = 0; i < 8; i += 2) {
++        const int head = (i & 2) ? head_hi : head_lo;
++#pragma unroll
++        for (int cb = 0; cb < 4; ++cb) {
++            const int col = (cb >> 1) * 64 + qp * 8 + ((i >> 2) << 5) + (cb & 1) * 4 +
++                            (((lane >> 1) & 1) << 1);
++            *reinterpret_cast<float2*>(
++                partial_acc + context_query_partial_index<Tokens, G>(head, col, token, split)) =
++                make_float2(o[cb][i], o[cb][i + 1]);
++        }
++    }
++#endif
++}
++
++} // namespace ninfer::ops::detail
+diff --git a/tests/ops/test_sliding_window_attention.cpp b/tests/ops/test_sliding_window_attention.cpp
+index 10e2eb469f095a22be4f2b043312b00b11fae086..78753a97b935a913ab04e0bc2252596ec9a0cef0 100644
+--- a/tests/ops/test_sliding_window_attention.cpp
++++ b/tests/ops/test_sliding_window_attention.cpp
+@@ -120,6 +120,10 @@ enum class InputProfile {
+     Random,
+     WindowBoundary,
+     WideBf16PaddedLane,
++    MixedBinades,
++    ProbabilityUnderflow,
++    ReplayRangeOverflow,
++    WideVFrameJump,
+ };
+ 
+ struct Profile {
+@@ -177,6 +181,76 @@ int run_case(Profile p, int tokens, int context_length, InputProfile profile = I
+             query_k[i] = std::numeric_limits<float>::infinity();
+         }
+     }
++    if (profile == InputProfile::MixedBinades) {
++        // V magnitude steps by 2^10 every 32 ring slots, so the SM70 tensor-core accumulator changes
++        // frame between tiles, and every 97th slot carries K/V values 2^-40 below the rest (beyond
++        // FP16's 33-binade window), so those tiles replay in FP32 between tensor-core tiles.
++        for (int kv_head = 0; kv_head < g_kv_heads; ++kv_head) {
++            for (int pos = 0; pos < kWindow; ++pos) {
++                const std::size_t row = (static_cast<std::size_t>(kv_head) * kWindow + pos) * kD;
++                for (int d = 0; d < kD; ++d) {
++                    context_v[row + d] = std::ldexp(context_v[row + d], 10 * ((pos / 32) % 3));
++                }
++                if (pos % 97 == 0) {
++                    context_k[row + 5] = std::ldexp(context_k[row + 5], -40);
++                    context_v[row + 9] = std::ldexp(context_v[row + 9], -40);
++                }
++            }
++        }
++    }
++    if (profile == InputProfile::ProbabilityUnderflow) {
++        // Nonzero BF16 probability below 2^-31 (underflows FP16 even after * 2^14) paired with a
++        // large V row so its P x V contribution remains significant.
++        std::fill(q.begin(), q.end(), 0.0f);
++        std::fill(query_k.begin(), query_k.end(), 0.0f);
++        std::fill(query_v.begin(), query_v.end(), 0.0f);
++        std::fill(context_k.begin(), context_k.end(), 0.0f);
++        std::fill(context_v.begin(), context_v.end(), 0.0f);
++        for (int token = 0; token < tokens; ++token) {
++            for (int head = 0; head < g_query_heads; ++head) {
++                q[q_index(0, head, token)] = 1.0f;
++            }
++        }
++        const float underflow_key = tokens == 1 ? -352.0f : -384.0f;
++        for (int kv_head = 0; kv_head < g_kv_heads; ++kv_head) {
++            context_k[context_index(kWindow, 0, kv_head, 0)] = underflow_key;
++            for (int d = 0; d < kD; ++d) {
++                context_v[context_index(kWindow, d, kv_head, 0)] = std::ldexp(1.0f, 56);
++            }
++        }
++    }
++    if (profile == InputProfile::ReplayRangeOverflow) {
++        // V = 2^120 triggers FP32 replay; carrying a 2^14 probability factor into the replay would
++        // overflow FP32 before unscaling.
++        std::fill(q.begin(), q.end(), 0.0f);
++        std::fill(query_k.begin(), query_k.end(), 0.0f);
++        std::fill(query_v.begin(), query_v.end(), 0.0f);
++        std::fill(context_k.begin(), context_k.end(), 0.0f);
++        std::fill(context_v.begin(), context_v.end(), 0.0f);
++        for (int kv_head = 0; kv_head < g_kv_heads; ++kv_head) {
++            for (int d = 0; d < kD; ++d) {
++                context_v[context_index(kWindow, d, kv_head, 0)] = std::ldexp(1.0f, 120);
++            }
++        }
++    }
++    if (profile == InputProfile::WideVFrameJump) {
++        // Adjacent 32-key tiles are each individually FP16-exact (2^70 and 2^-40, shifts -55 and
++        // +55) within the same split; rescaling a shifted accumulator by 2^110 would overflow FP32.
++        std::fill(q.begin(), q.end(), 0.0f);
++        std::fill(query_k.begin(), query_k.end(), 0.0f);
++        std::fill(query_v.begin(), query_v.end(), 0.0f);
++        std::fill(context_k.begin(), context_k.end(), 0.0f);
++        std::fill(context_v.begin(), context_v.end(), 0.0f);
++        for (int kv_head = 0; kv_head < g_kv_heads; ++kv_head) {
++            for (int pos = 0; pos < kWindow; ++pos) {
++                const float val = ((pos / 32) % 2 == 0) ? std::ldexp(1.0f, 70)
++                                                        : std::ldexp(1.0f, -40);
++                for (int d = 0; d < kD; ++d) {
++                    context_v[context_index(kWindow, d, kv_head, pos)] = val;
++                }
++            }
++        }
++    }
+     round_to_bf16(q);
+     round_to_bf16(query_k);
+     round_to_bf16(query_v);
+@@ -252,6 +326,9 @@ int run_case(Profile p, int tokens, int context_length, InputProfile profile = I
+         label += " envelope=[0," + std::to_string(envelope_max) + "]";
+     }
+     if (profile == InputProfile::WindowBoundary) label += " window-boundary";
++    if (profile == InputProfile::ProbabilityUnderflow) label += " probability-underflow";
++    if (profile == InputProfile::ReplayRangeOverflow) label += " replay-range-overflow";
++    if (profile == InputProfile::WideVFrameJump) label += " wide-v-frame-jump";
+ 
+     int failures =
+         valid_columns == 0
+@@ -459,6 +536,29 @@ int main() {
+     const Profile causal_narrow{2048, ops::SlidingWindowMask::Causal};
+     failures += run_case(causal_narrow, 6, 8203, InputProfile::WideBf16PaddedLane, 8203, 3);
+     failures += run_case(causal_narrow, 7, 8203, InputProfile::Random);
++    // SM70 tensor-core route: every width 1..8 over empty, partial, exactly full and wrapped
++    // rings, partial valid columns, the wide-exponent profile (per-operand power-of-two shifts),
++    // and mixed-binade tiles (accumulator frame changes and FP32-replayed tiles).
++    for (int tokens = 1; tokens <= 8; ++tokens) {
++        for (const int context : {0, 1, 31, 33, 700, 2047, 2048, 2049, 4133}) {
++            failures += run_case(causal_narrow, tokens, context);
++        }
++        failures += run_case(causal_narrow, tokens, 2100, InputProfile::Random, 2100,
++                             (tokens + 1) / 2);
++        failures += run_case(causal_narrow, tokens, 300, InputProfile::WideBf16PaddedLane);
++        failures += run_case(causal_narrow, tokens, 4133, InputProfile::WideBf16PaddedLane, 4133,
++                             tokens > 2 ? tokens - 2 : tokens);
++        failures += run_case(causal_narrow, tokens, 2049, InputProfile::MixedBinades);
++        failures += run_case(causal_narrow, tokens, 1500, InputProfile::MixedBinades, 1500,
++                             (tokens + 1) / 2);
++    }
++    // Focused numerical regressions: BF16 probabilities below FP16 range, large-V FP32 replay,
++    // and large tile-to-tile V exponent jumps within the same split.
++    for (const int tokens : {1, 4, 8}) {
++        failures += run_case(causal_narrow, tokens, 128, InputProfile::ProbabilityUnderflow);
++        failures += run_case(causal_narrow, tokens, 128, InputProfile::ReplayRangeOverflow);
++        failures += run_case(causal_narrow, tokens, 2047, InputProfile::WideVFrameJump);
++    }
+     try {
+         (void)ops::sliding_window_attention_workspace_capacity_bytes(geometry(), 2048,
+                                                                      capacity_envelope, 1, 9, 1);
+-- 
+2.53.0
+

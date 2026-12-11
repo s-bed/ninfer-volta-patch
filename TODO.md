@@ -130,6 +130,7 @@ QPN per-call (patched vs donor, same grid): gate/up `1088×512` `148.8 vs 141.7 
 Ordered by `(expected ms/round saved) / (implementation & token cost)`.
 
 ### `[ ]` D1. Fix 35B DFlash2 `w=7` SWA Fallback & Port GQA-Shared `HMMA.884` Drafter SWA (35B **and 27B drafter**)
+- **Status (2026-12-11, 35B complete / 27B open)**: `patches/0002-sm70-swa-hmma.patch` adds `sm70_swa_hmma_partial<T>` (`T = 1..8`, any ring occupancy, `STACK:0 LOCAL:0`) for the 35B drafter's q16/kv2 window-2048 route, with exact power-of-two operand shifts, an unscaled FP32 running accumulator, sparse FP32 accumulation for BF16 probabilities below `2^-31`, and FP32 replay of non-representable tiles. Op test covers `+121` cases (incl. `MixedBinades`, `ProbabilityUnderflow`, `ReplayRangeOverflow`, and `WideVFrameJump`), and `swa_graph_crossing.py` PASSes with the probe taught the new kernel. Open: the 27B drafter geometry (`Q32/KV8`) and removing the executor's `w <= 6` / full-ring graph split. [Results](results/sm70-d1/README.md)
 - **Scope extension (2026-12-10)**: the 27B DFlash2 drafter also runs the emulated `sliding_window_attention_split_partial_kernel` (5 calls/rnd × `196 µs`) vs donor `sliding_window_attention_volta_gqa_kernel` (`62 µs`) → **extra `-0.74 ms/rnd` on 27B DFlash2**. Check the 27B drafter head geometry (`q/kv` heads, `D`) against donor `volta.cuh` instantiations; make the one kernel serve both models.
 - **Budget**: Low (~15–25K context tokens; 3 files).
 - **Expected gain**: **`-0.65 to -0.75 ms/rnd` on 35B DFlash2** (+4–7% decode on 8K+, and **major speedup on `< 2,048` short prompts / reasoning** where `sm70_causal.cuh` currently never runs).
@@ -177,6 +178,7 @@ Ordered by `(expected ms/round saved) / (implementation & token cost)`.
   3. **Gate**: `softmax_attention/causal_cache` test suite (all widths `T=1..8`, paged & split-K boundaries) + `--cases 27b-patched-dflash2 27b-patched-mtp`.
 
 ### `[ ]` D5. Port 35B Routed NVFP4 MoE Decode (`128-Thread / 4-Warp, 8-CTA/SM, Default Carveout`)
+- **Finding (2026-12-11)**: the donor kernels need a load-time repack of the 256 experts (fused gate/up rows, codes separate from 128×4-swizzled scales, per-matrix divisor) and combine experts with float atomics. A cheaper trial, two `moe_decode_down_rows_kernel` blocks per SM where they fit, cut that kernel 24–26% and the traced GPU total 3.5%, but lowered decode 1.7–1.8% at 8K/32K with identical text, likely by crowding the work overlapped on the other streams. Not contributed. [Trials](results/sm70-d8a-d5/README.md)
 - **Budget**: Medium (~30–35K context tokens; already queued in `measurements.json` `remaining_decode_costs.35b`).
 - **Expected gain**: **`-0.8 to -1.3 ms/rnd` on 35B** (+6–9% across 35B DFlash2, MTP, and ordinary decode).
 - **Evidence & root cause**:
@@ -215,9 +217,11 @@ Ordered by `(expected ms/round saved) / (implementation & token cost)`.
 - **Budget**: Low each (~10–15K tokens per sub-item; one kernel, one commit).
 - **Evidence**: §1b ledger. None of these were in D1–D7.
 - **Sub-tracks** (ordered by gain/effort):
-  - **D8a — 27B Q4 proposal top-k** (`-0.69 ms/rnd`): `q4_quad_topk` 1,267 µs vs donor `q4_mapped_volta_qpn_topk` 575 µs (fused QPN projection + register top-k on panel-packed Q4). Must keep the global-ID tie ordering required by `AGENTS.md` at every verification width.
+  - **D8a — 27B Q4 proposal top-k** (`-0.69 ms/rnd`) — **partial (2026-12-11)**: `patches/0003` issues two groups' loads per step, `q4_quad_topk` `1,384 → 1,032 µs` on the PG500, decode +0.2–0.4%, identical text. Eight blocks/SM at 64 registers was slower. The rest of the gap needs the donor's load-time panel-packed head. [Trials](results/sm70-d8a-d5/README.md)
+    `q4_quad_topk` 1,267 µs vs donor `q4_mapped_volta_qpn_topk` 575 µs (fused QPN projection + register top-k on panel-packed Q4). Must keep the global-ID tie ordering required by `AGENTS.md` at every verification width.
   - **D8d — GDN `recurrent_record` / fold** (`-0.4 ms/rnd` 27B): compare with donor `recurrent_record_v100_sub8_kernel` (sub-8-token specialisation) and `linear_fold_kernel`.
   - **D8e — 35B residual stock GGUF Q8_0 vec matvec** (`-0.5 to -0.86 ms/rnd`): `gguf::detail::vec::kernel<ggml_type 8, T=1|2>` still launches 32×/rnd at 27 µs (`grid 256`, `blk 128`, plus `T=2` variant). Identify the tensors (`--mode tests` with `NINFER_LOG` or a breakpoint on dispatch) and route them through the existing packed Q8 narrow path.
+    - **Finding (2026-12-11)**: the 35B GGUF Q8_0 objects are the shared expert (41 × gate/up `1024×2048` + down `2048×512`) plus the drafter's attached `q8_0` matrices. Routing them through the existing SM70 small-T projection (a GGUF Q8_0 decoder over `small_project_kernel`) passed `ninfer_linear_gguf_test` but ran **41 µs/launch vs 14.5–33 µs** for the stock vec kernel and cost **−6% decode** end to end, so it was not contributed. A gain here needs a dedicated aligned-block kernel (the stock kernel reaches only ~150 GB/s on `1024×2048`), not the generic small-T route.
 - **Gate**: per-op unit test + FP64 reference, `STACK:0`, then single `--cases` run; re-derive §1b.
 
 ---

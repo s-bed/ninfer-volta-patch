@@ -40,6 +40,8 @@ git -C .work/donor checkout --detach ccad49ba1236aeff0fc82e5d806bde1aa9250775
 git clone --no-hardlinks .work/baseline-src .work/verified
 git -C .work/verified checkout --detach b38f001951f94dfc252dd65b0d1f9b55705c2f54
 git -C .work/verified am "$repo/patches/0001-volta-prefill.patch"
+git -C .work/verified am "$repo/patches/0002-sm70-swa-hmma.patch"
+git -C .work/verified am "$repo/patches/0003-sm70-q4-topk-paired.patch"
 export MEDIA_DIR="$repo/.work/media"
 export CUDA_ROOT=/usr/local/cuda-12.9
 .work/baseline-src/scripts/fetch-media-sources.sh "$MEDIA_DIR"
@@ -261,3 +263,8 @@ clean clone before recording results.
 git -C .work/verified format-patch -1 --stdout --full-index --base="$new_base" \
   > patches/0001-volta-prefill.patch
 ```
+
+`patches/0002-sm70-swa-hmma.patch` (D1) and `0003-sm70-q4-topk-paired.patch`
+(D8a) apply on top of 0001 in that order. Regenerate them
+from their own commits after refreshing 0001, or fold them into 0001 for the next
+mail-patch version.

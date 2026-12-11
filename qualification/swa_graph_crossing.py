@@ -20,7 +20,7 @@ import decode
 import measure
 
 HERE = Path(__file__).resolve().parent
-GRAPH = re.compile(r"^SWA_PROPOSAL_GRAPH (short|full) (0x[0-9a-f]+) frontier=(-?\d+) width=(\d+)$", re.M)
+GRAPH = re.compile(r"^SWA_PROPOSAL_GRAPH (short|full|hmma) (0x[0-9a-f]+) frontier=(-?\d+) width=(\d+)$", re.M)
 
 
 def check_replays(log, fixed_follow=False):
@@ -28,6 +28,9 @@ def check_replays(log, fixed_follow=False):
     if not rows:
         raise ValueError("no DFlash2 proposal graph replays were observed")
     previous = None
+    # D1 (sm70_swa_hmma_partial) serves both ring states, so it must be the kernel on both sides
+    # and one graph may legitimately replay across the boundary.
+    hmma = rows[0][0] == "hmma"
     handles = {"short": set(), "full": set()}
     counts = {"short": 0, "full": 0}
     positions = {"short": [], "full": []}
@@ -38,7 +41,7 @@ def check_replays(log, fixed_follow=False):
         if not 1894 <= frontier < 1894 + 300 or (previous is not None and frontier <= previous):
             raise ValueError(f"out-of-order or missing proposal frontier {frontier}")
         context = "short" if frontier < 2048 else "full"
-        required = "short" if fixed_follow else context
+        required = "hmma" if hmma else "short" if fixed_follow else context
         if mode != required:
             raise ValueError(f"the {mode} kernel ran at proposal frontier {frontier}")
         by_width[context].setdefault(str(width), set()).add(handle)
@@ -49,13 +52,13 @@ def check_replays(log, fixed_follow=False):
     if any(counts[k] <= len(handles[k]) for k in handles):
         raise ValueError("the two context ranges did not both replay captured executables")
     shared = handles["short"] & handles["full"]
-    if bool(shared) != fixed_follow:
+    if not hmma and bool(shared) != fixed_follow:
         raise ValueError("unexpected graph handle reuse across the context boundary")
     if not fixed_follow:
         for bank in by_width.values():
             if any(len(group) != 1 for group in bank.values()) or len(set.union(*bank.values())) != len(bank):
                 raise ValueError("adaptive proposal widths did not use distinct, stable graph handles")
-    return dict(replays=counts, handles={k: sorted(v) for k, v in handles.items()},
+    return dict(kernel="hmma" if hmma else "split", replays=counts, handles={k: sorted(v) for k, v in handles.items()},
                 handles_by_width={k: {w:sorted(values) for w, values in bank.items()} for k, bank in by_width.items()},
                 last_short=max(positions["short"]), first_full=min(positions["full"]))
 

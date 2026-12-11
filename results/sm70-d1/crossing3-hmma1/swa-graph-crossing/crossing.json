@@ -1,0 +1,95 @@
+{
+  "kernel": "hmma",
+  "replays": {
+    "short": 76,
+    "full": 67
+  },
+  "handles": {
+    "short": [
+      "0x5d7276278890",
+      "0x7069f0c7f5a0"
+    ],
+    "full": [
+      "0x7069f0d2c2f0",
+      "0x7069f0dda390"
+    ]
+  },
+  "handles_by_width": {
+    "short": {
+      "4": [
+        "0x5d7276278890"
+      ],
+      "2": [
+        "0x7069f0c7f5a0"
+      ]
+    },
+    "full": {
+      "2": [
+        "0x7069f0d2c2f0"
+      ],
+      "4": [
+        "0x7069f0dda390"
+      ]
+    }
+  },
+  "last_short": 2047,
+  "first_full": 2051,
+  "prompt_tokens": 1894,
+  "generated_tokens": 300,
+  "cached": 0,
+  "computed": 1894,
+  "console_offset": 2750,
+  "second": {
+    "kernel": "hmma",
+    "replays": {
+      "short": 79,
+      "full": 68
+    },
+    "handles": {
+      "short": [
+        "0x5d7276278890",
+        "0x7069f0c7f5a0"
+      ],
+      "full": [
+        "0x7069f0d2c2f0",
+        "0x7069f0dda390"
+      ]
+    },
+    "handles_by_width": {
+      "short": {
+        "4": [
+          "0x5d7276278890"
+        ],
+        "2": [
+          "0x7069f0c7f5a0"
+        ]
+      },
+      "full": {
+        "2": [
+          "0x7069f0d2c2f0"
+        ],
+        "4": [
+          "0x7069f0dda390"
+        ]
+      }
+    },
+    "last_short": 2047,
+    "first_full": 2049,
+    "prompt_tokens": 1894,
+    "generated_tokens": 300,
+    "cached": 0,
+    "computed": 1894,
+    "console_offset": 11804
+  },
+  "reused_handles": {
+    "short": [
+      "0x5d7276278890",
+      "0x7069f0c7f5a0"
+    ],
+    "full": [
+      "0x7069f0d2c2f0",
+      "0x7069f0dda390"
+    ]
+  },
+  "policy": "adaptive"
+}

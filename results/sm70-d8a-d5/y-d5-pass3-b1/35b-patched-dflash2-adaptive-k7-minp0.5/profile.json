@@ -1,0 +1,506 @@
+{
+ "schema": "ninfer.device-route-profiles",
+ "schema_version": 2,
+ "devices": [
+  {
+   "hardware_class": "nvidia-tesla-pg500-216-sm70",
+   "multiprocessors": 72,
+   "origin": "calibration",
+   "calibration": {
+    "route_catalog": "ada3e195f53cb006",
+    "ninfer_build": "d1fb3d1",
+    "cuda_driver": 13000,
+    "cuda_runtime": 12090,
+    "date": "2026-12-08T14:21:25Z"
+   },
+   "routes": {
+    "gdn_two_stage/h32": [
+     [
+      48,
+      ""
+     ],
+     [
+      2147483647,
+      "on"
+     ]
+    ],
+    "gdn_two_stage/h48": [
+     [
+      48,
+      ""
+     ],
+     [
+      2147483647,
+      "on"
+     ]
+    ],
+    "gguf_moe_columns/iq1_m/spread": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq1_m/whole": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq1_s/spread": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq1_s/whole": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq2_s/spread": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq2_s/whole": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq2_xs/whole": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq2_xxs/spread": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq2_xxs/whole": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq3_s/spread": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq3_s/whole": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq3_xxs/spread": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq3_xxs/whole": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq4_nl/spread": [
+     [
+      8,
+      "one"
+     ]
+    ],
+    "gguf_moe_columns/iq4_nl/whole": [
+     [
+      8,
+      "one"
+     ]
+    ],
+    "gguf_moe_columns/iq4_xs/spread": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/iq4_xs/whole": [
+     [
+      2,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/mxfp4/spread": [
+     [
+      4,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/mxfp4/whole": [
+     [
+      4,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/nvfp4/spread": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/nvfp4/whole": [
+     [
+      2,
+      ""
+     ],
+     [
+      4,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q2_0/spread": [
+     [
+      4,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q2_0/whole": [
+     [
+      2,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q2_k/whole": [
+     [
+      2,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q3_k/spread": [
+     [
+      2,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q3_k/whole": [
+     [
+      2,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q4_0/spread": [
+     [
+      4,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q4_0/whole": [
+     [
+      4,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q4_k/spread": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q4_k/whole": [
+     [
+      4,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q5_0/spread": [
+     [
+      4,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q5_0/whole": [
+     [
+      8,
+      "one"
+     ]
+    ],
+    "gguf_moe_columns/q5_k/spread": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q5_k/whole": [
+     [
+      4,
+      "one"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q6_k/spread": [
+     [
+      8,
+      "one"
+     ]
+    ],
+    "gguf_moe_columns/q6_k/whole": [
+     [
+      8,
+      "one"
+     ]
+    ],
+    "gguf_moe_columns/q8_0/spread": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_columns/q8_0/whole": [
+     [
+      8,
+      "one"
+     ]
+    ],
+    "gguf_moe_up/q4_k": [
+     [
+      4,
+      ""
+     ]
+    ],
+    "gguf_moe_up/q6_k": [
+     [
+      1,
+      ""
+     ],
+     [
+      4,
+      "cooperative"
+     ]
+    ],
+    "gguf_moe_vector/q4_k": [
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_moe_vector/q6_k": [
+     [
+      1,
+      "cooperative"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_projection/q5_k/12288x2048": [
+     [
+      7,
+      "static_k"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_projection/q8_0/1024x2048": [
+     [
+      8,
+      "aligned_r2"
+     ]
+    ],
+    "gguf_projection/q8_0/2048x10240": [
+     [
+      6,
+      "aligned_r2"
+     ],
+     [
+      8,
+      "aligned_r4"
+     ]
+    ],
+    "gguf_projection/q8_0/2048x2048": [
+     [
+      8,
+      "aligned_r2"
+     ]
+    ],
+    "gguf_projection/q8_0/2048x4096": [
+     [
+      6,
+      "aligned_r2"
+     ],
+     [
+      8,
+      "aligned_r4"
+     ]
+    ],
+    "gguf_projection/q8_0/2048x6144": [
+     [
+      4,
+      "aligned_r2"
+     ],
+     [
+      5,
+      "aligned_r4"
+     ],
+     [
+      6,
+      "aligned_r2"
+     ],
+     [
+      8,
+      "aligned_r4"
+     ]
+    ],
+    "gguf_projection/q8_0/256x2048": [
+     [
+      8,
+      "aligned_r2"
+     ]
+    ],
+    "gguf_projection/q8_0/512x2048": [
+     [
+      3,
+      "static_k"
+     ],
+     [
+      4,
+      "aligned_r2"
+     ],
+     [
+      5,
+      "static_k"
+     ],
+     [
+      6,
+      "aligned_r2"
+     ],
+     [
+      7,
+      "static_k"
+     ],
+     [
+      8,
+      "aligned_r2"
+     ]
+    ],
+    "gguf_projection/q8_0/6144x2048": [
+     [
+      8,
+      "aligned_r2"
+     ]
+    ],
+    "gguf_vector/q4_k": [
+     [
+      1,
+      "cooperative"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "gguf_vector/q6_k": [
+     [
+      6,
+      "cooperative"
+     ],
+     [
+      8,
+      ""
+     ]
+    ],
+    "moe_route/bf16/2048": [
+     [
+      3,
+      "two_columns"
+     ],
+     [
+      4,
+      ""
+     ],
+     [
+      8,
+      "two_columns"
+     ]
+    ],
+    "moe_route/bf16/2560": [
+     [
+      3,
+      ""
+     ],
+     [
+      6,
+      "two_columns"
+     ],
+     [
+      8,
+      ""
+     ]
+    ]
+   }
+  }
+ ]
+}

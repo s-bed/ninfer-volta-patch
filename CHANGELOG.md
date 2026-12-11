@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+### 27B proposal top-k loads (D8a, partial)
+
+`patches/0003-sm70-q4-topk-paired.patch` has `q4_quad_topk` load two groups of
+the Q4 proposal head before their products. The kernel fell from 1,384 µs to
+1,032 µs a call, and 27B DFlash2 decode rose 0.2–0.4% with identical text.
+`NINFER_VOLTA_Q4_TOPK_PAIRED=0` restores the release kernel. A trial of the
+35B routed MoE decode (D5) is recorded in the same results without a patch.
+[D8a and D5 trials](results/sm70-d8a-d5/README.md)
+
+### 35B DFlash2 drafter sliding-window attention (D1)
+
+`patches/0002-sm70-swa-hmma.patch` adds a tensor-core kernel for the causal
+window-2048 split route with 16 query heads over 2 KV heads at 1–8 query
+tokens and any ring occupancy. It replaces the scalar full-ring kernel and the
+release split kernel on that route. Q, K and V go to FP16 after exact
+power-of-two shifts, the running P × V accumulator stays in the original
+unscaled FP32 range, nonzero BF16 probabilities below `2^-31` accumulate in FP32
+from the staged V tile, and any non-representable tile replays in FP32 from the
+BF16 operands. `NINFER_VOLTA_SWA_HMMA=0` restores the previous routing.
+
+On full rings the kernel ran 2.0–4.3 times faster than the scalar kernel in
+paired op-test launches. In 35B DFlash2 decode (`HMMA=1` vs `HMMA=0`), tokens/s
+rose 1.3–3.7% across the 8K, 32K, short-reasoning, 58-token and 1,894-token
+prompts with identical generated text. On the matched `UD-Q4_K_M` benchmark,
+D1 raised client decode by 2.91–4.17% in single-binary `HMMA=1` vs `HMMA=0`
+cold prose (32K–128K) and 64K 2,000-token FP8 indexed runs, and by 3.71–4.22%
+in 32K–128K warm replay vs the `0001`-patched baseline (copy neutral within
+0.10%), with byte-identical streamed text across all `HMMA=1`, `HMMA=0`, and
+`0001`-patched runs. The sliding-window test gained 121 cases, including
+mixed-binade, probability-underflow, replay-range-overflow, and
+wide-V-frame-jump profiles, and the graph-crossing probe now recognizes the
+kernel. [D1 results](results/sm70-d1/README.md) ·
+[Matched Q4 A/B evidence](results/sm70-d1/q4-matched-ab.json)
+
 ### 27B copy verification
 
 Eligible packed NVFP4 and FP8 projections now use two prepared eight-column

@@ -1,0 +1,16 @@
+{
+  "command": [
+    "g++",
+    "-std=c++17",
+    "-O2",
+    "-shared",
+    "-fPIC",
+    "-I/usr/local/cuda-12.9/include",
+    "/srv/llm/src/volta-patch/repo/qualification/swa_graph_probe.cpp",
+    "-o",
+    "/srv/llm/qual/d1ab/crossing3-hmma0/swa-graph-crossing/swa_graph_probe.so",
+    "-lcuda",
+    "-ldl"
+  ],
+  "sha256": "c9565ab82eb8e6d1a36f4fd644d24c613f0f5445bafd49d5097a4956242cd8df"
+}

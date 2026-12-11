@@ -79,6 +79,8 @@ mkdir -p .work
 git clone --branch 2026-12-09.1 https://github.com/iamwavecut/ninfer-all.git .work/ninfer-all
 git -C .work/ninfer-all switch -c volta-sm70 b38f001951f94dfc252dd65b0d1f9b55705c2f54
 git -C .work/ninfer-all am "$patch_repo/patches/0001-volta-prefill.patch"
+git -C .work/ninfer-all am "$patch_repo/patches/0002-sm70-swa-hmma.patch"
+git -C .work/ninfer-all am "$patch_repo/patches/0003-sm70-q4-topk-paired.patch"
 
 git clone https://github.com/drcain1/ninfer-volta.git .work/ninfer-volta
 git -C .work/ninfer-volta checkout --detach ccad49ba1236aeff0fc82e5d806bde1aa9250775

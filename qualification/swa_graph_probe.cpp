@@ -69,6 +69,8 @@ Proposal classify(cudaGraph_t graph) {
         if (named != CUDA_SUCCESS || !name) continue;
         if (std::strstr(name, "sm70_causal_window_partial")) result.kernel = "full";
         if (std::strstr(name, "sliding_window_attention_split_partial_kernel")) result.kernel = "short";
+        // D1: one tensor-core kernel serves both ring states (the ring length is read on device).
+        if (std::strstr(name, "sm70_swa_hmma_partial")) result.kernel = "hmma";
         if (std::strstr(name, "prepare_masked_block_kernel")) masked_block_arguments(params, result);
     }
     return result;
