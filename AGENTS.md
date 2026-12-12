@@ -10,7 +10,7 @@ included in the patch. The historical donor binary's local K8V4 modification
 does not occur in the patch.
 
 The 35B README benchmarks on this host use
-`.work/copy35-prose-final-build/apps/ninfer-serve`. The 27B README benchmarks
+`.work/main-535a04a-build/apps/ninfer-serve`. The 27B README benchmarks
 use `.work/copy27-trial-build/apps/ninfer-serve`. The earlier
 [decode qualification](results/sm70-decode/carbon-review/README.md) records cold
 300-token generations on stock, v14 and ninfer-volta. The v14 executable is
@@ -132,7 +132,7 @@ artifact and fixed-prefix controls.
 
 The runner uses the local artifact paths in `qualification/measure.py`. Check
 `results/artifacts.sha256` against the corresponding files, including the 35B
-IQ4_NL external table. The dense donor pack is derived from the same dense
+BF16 external table (and the archived IQ4_NL table for earlier runs). The dense donor pack is derived from the same dense
 weights. The historical 35B donor used the neroued weight pack and an embedded
 table. Its numbers in `results/donor-reference.json` are reference measurements.
 
@@ -157,7 +157,7 @@ python3 qualification/report.py quality .work/runs/quality/quality
 
 Both speed arms use the bundled prompt fixture, private copies of the same
 device profile, chunk 2048 (`NINFER_PREFILL_ALIGN=0`), one active sequence, CUDA Graphs, no speculation and cold
-prefixes. The 35B table is RAM-resident and its speed and scoring runs keep all sparse KV positions on device. Each round switches the starting
+prefixes. The 35B table uses disk residency (`--ngram-residency disk`) and its speed and scoring runs keep all sparse KV positions on device. Each round switches the starting
 arm. Request logs supply prefill and decode time, the SSE reader timestamps
 first output, and a 100 ms sampler records peak GPU memory. The default three
 rounds produce per-arm ranges and sample standard deviations. The speed gate
@@ -222,7 +222,8 @@ qualification gates.
 
 For the Qwen4-35B-A3B README benchmarks, use the non-abliterated WaveCut
 `Qwen4-35B-A3B-UD-Q4_K_M-DFlash2-Q8_0-ninfer-v3.ninfer` artifact and the
-same external IQ4_NL table in RAM in both `ninfer-all` arms. Use FP8 KV and
+same external BF16 table with disk residency (`--ngram-residency disk`, warm OS
+page cache) in both `ninfer-all` arms. Use FP8 KV and
 the indexed DFlash2 proposal head for these benchmarks and for the patched
 Qwen4 llama-swap startup profile `qwen4-35b-a3b-q4-1m-nvp`. The historical 35B donor
 results use the donor's neroued weights, embedded table and full proposal head.

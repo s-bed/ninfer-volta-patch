@@ -8,7 +8,7 @@ The patch adds dense INT8 prefill for Qwen3.8-27B, sparse FP8 prefill for Qwen4-
 
 Each cell reports **prefill / decode / copy** in tokens per second on one 32 GiB Tesla PG500-216 at 150 W. Prefill and decode come from a cold 1,000-token prose generation with one active sequence, CUDA Graphs, and a 133,120-token context limit. Prefill uses engine compute time. Decode and copy measure the client interval from first streamed text to completion.
 
-For 35B, stock and patched use the same non-abliterated WaveCut `UD-Q4_K_M` artifact with its attached Q8_0 DFlash2 drafter and the external IQ4_NL table in RAM. Both use 4,096-token chunks, FP8 KV on device, indexed-head adaptive DFlash2 K7, a 0.5 confidence floor, and eight-token context lookup with up to seven drafts. The patched Qwen4 llama-swap profile also uses FP8 KV and the indexed proposal head. [Matched Q4 measurements](results/sm70-decode/q4-matched.json)
+For 35B, stock and patched use the same non-abliterated WaveCut `UD-Q4_K_M` artifact with its attached Q8_0 DFlash2 drafter and the external BF16 n-gram table with disk residency (`--ngram-residency disk`, default buffered I/O, warm OS page cache). Both use 4,096-token chunks, FP8 KV on device, indexed-head adaptive DFlash2 K7, a 0.5 confidence floor, and eight-token context lookup with up to seven drafts. The patched Qwen4 llama-swap profile also uses the external BF16 table with disk residency, FP8 KV, and the indexed proposal head. [Matched Q4 measurements](results/sm70-decode/q4-matched.json)
 
 The 27B controls use the same NVFP4 weights, including the donor's Volta-layout repack. Stock and donor use chunk 2048. The patch uses chunk 4096 and optimized-head adaptive MTP K3. [Weight provenance](results/artifact-provenance.json) · [27B launch flags and measurements](results/sm70-decode/long-context.json)
 
@@ -17,13 +17,13 @@ The 27B controls use the same NVFP4 weights, including the donor's Volta-layout 
 | 27B | 32,768 | 836.42 / 51.66 / 93.70 | 292.14 / 14.12 / 64.66 | 829.58 / 48.23 / 172.63 |
 | 27B | 65,536 | 741.14 / 51.32 / 87.09 | 264.67 / 14.21 / 61.68 | 730.71 / 48.21 / 151.15 |
 | 27B | 131,072 | 603.17 / 42.72 / 76.82 | 224.16 / 12.31 / 56.30 | 591.26 / 43.22 / 119.94 |
-| 35B | 32,768 | 3,308.36 / 125.79 / 451.52 † | 2,233.85 / 112.98 / 344.02 | 2,989.42 / 118.87 / 346.72 |
-| 35B | 65,536 | 3,115.85 / 117.86 / 437.74 † | 2,199.86 / 105.10 / 336.84 | 2,899.95 / 107.25 / 343.72 |
-| 35B | 131,072 | 2,889.66 / 113.49 / 422.35 † | 2,130.43 / 60.80 / 322.52 | 2,721.32 / 111.35 / 338.56 |
+| 35B | 32,768 | 3,308.36 / 125.79 / 451.52 † | 2,229.39 / 105.69 / 339.90 | 2,974.71 / 113.71 / 342.18 |
+| 35B | 65,536 | 3,115.85 / 117.86 / 437.74 † | 2,198.56 / 105.72 / 331.28 | 2,899.09 / 116.56 / 340.85 |
+| 35B | 131,072 | 2,889.66 / 113.49 / 422.35 † | 2,128.50 / 100.69 / 318.82 | 2,720.22 / 109.01 / 334.46 |
 
 † The 35B donor uses neroued NVFP4 weights, an embedded NF4 table in RAM, 2,048-token chunks, FP8 KV and full-head adaptive DFlash2 K7. Its prompt token IDs and output lengths match the Q4 runs. The pinned donor loader rejects the WaveCut Q4 artifact during startup, and its optimized proposal mode requires a full-vocabulary head. [Donor prose](results/sm70-decode/long-context.json) · [Donor copy](results/sm70-decode/long-context-copy.json) · [Compatibility probe](results/sm70-decode/q4-matched.json)
 
-At 128K, the Q4 stock prose run accepted 10 of 6,916 drafts in 988 rounds. The patch accepted 485 of 3,591 drafts in 513 rounds. The recorded prose continuations differ between the two builds.
+At 128K, the Q4 stock prose run accepted 434 of 3,955 drafts in 565 rounds. The patch accepted 451 of 3,836 drafts in 548 rounds. The recorded prose continuations differ between the two builds.
 
 **Copy** seeds the assistant with the opening of a Python file and asks it to continue the copy. Each comparison uses identical input token IDs and a 512-token output limit. The 27B stock and patched builds use a 12-token minimum match and draft up to 15 tokens. The 27B donor uses adaptive MTP and zero presence penalty. [27B copy measurements](results/sm70-decode/long-context-copy.json)
 
@@ -35,8 +35,8 @@ On the matched `UD-Q4_K_M` artifact, stock and patched copied all 512 tokens exa
 
 | Prompt tokens | Stock ms/round | Patched ms/round |
 |---:|---:|---:|
-| 32,768 | 23.20 | 23.02 |
-| 131,072 | 24.75 | 23.57 |
+| 32,768 | 23.49 | 23.33 |
+| 131,072 | 25.03 | 23.86 |
 
 ### Warm prompt-cache replay
 
@@ -47,11 +47,11 @@ Each engine primes the prompt with eight generated tokens, then repeats it for 1
 | 27B | 32,768 | 52.80 / 62.00 | 14.06 / 22.00 | 51.64 / 61.00 |
 | 27B | 65,536 | 46.00 / 57.00 | 13.77 / 20.00 | 46.24 / 59.00 |
 | 27B | 131,072 | 43.11 / 55.00 | 12.73 / 20.00 | 44.53 / 54.00 |
-| 35B | 32,768 | 121.38 / 133.00 † | 108.77 / 118.00 | 115.39 / 133.00 |
-| 35B | 65,536 | 117.40 / 129.00 † | 99.46 / 111.00 | 110.42 / 135.00 |
-| 35B | 131,072 | 114.78 / 129.00 † | 77.02 / 105.00 | 105.58 / 113.00 |
+| 35B | 32,768 | 121.38 / 133.00 † | 103.27 / 109.00 | 118.96 / 137.00 |
+| 35B | 65,536 | 117.40 / 129.00 † | 105.39 / 119.00 | 117.50 / 128.00 |
+| 35B | 131,072 | 114.78 / 129.00 † | 99.50 / 109.00 | 115.60 / 134.00 |
 
-At 128K, patched warm replay reduced time to first text from 221.73 s to 0.15 s on 27B and from 48.19 s to 0.66 s on 35B. [27B cache replay](results/sm70-decode/long-context-warm.json) · [Matched Q4 cache replay](results/sm70-decode/q4-matched.json)
+At 128K, patched warm replay reduced time to first text from 221.73 s to 0.15 s on 27B and from 48.21 s to 0.76 s on 35B. [27B cache replay](results/sm70-decode/long-context-warm.json) · [Matched Q4 cache replay](results/sm70-decode/q4-matched.json)
 
 † The 35B donor warm runs use the same NVFP4 weights and full-head profile as the cold donor runs. [Donor warm runs](results/sm70-decode/long-context-warm.json)
 
@@ -61,12 +61,12 @@ Each run used the same 65,536-token prompt, 2,000 output tokens and patched `UD-
 
 | KV | Proposal head | Prefill | Decode | Peak VRAM (MiB) | Verification rounds |
 |---|---|---:|---:|---:|---:|
-| FP8 | Indexed | 2,899.99 | 108.18 | 31,008 | 1,101 |
-| FP8 | Full | 2,903.96 | 106.18 | 30,732 | 1,097 |
-| INT8 | Indexed | 2,696.90 | 112.96 | 31,078 | 1,038 |
-| INT8 | Full | 2,713.92 | 110.75 | 30,802 | 1,036 |
+| FP8 | Indexed | 2,903.19 | 117.47 | 31,066 | 1,025 |
+| FP8 | Full | 2,903.70 | 115.49 | 30,790 | 1,022 |
+| INT8 | Indexed | 2,694.66 | 116.73 | 31,136 | 1,039 |
+| INT8 | Full | 2,695.59 | 114.09 | 30,860 | 1,037 |
 
-Both heads streamed identical text within each KV format. FP8 and INT8 produced different continuations. With the full head, FP8 completed in 41.41 s and INT8 in 42.22 s.
+Both heads streamed identical text within each KV format. FP8 and INT8 produced different continuations. With the full head, FP8 completed in 39.89 s and INT8 in 41.85 s.
 
 ## Apply and build
 
@@ -97,7 +97,7 @@ The build targets native SM70 with PTX disabled. The server binary is `.work/nin
 
 ## Reproduce the long-context benchmark
 
-The recorded 35B tables ran the verified stock build `.work/stock-v5` (`4a901daf…`, [build manifest](results/sm70-decode/carbon-review/build.json)) and the patched 35B build `.work/copy35-prose-final-build` (`369cbb7b…`, [matched Q4 evidence](results/sm70-decode/q4-matched.json)). The recorded 27B patched tables ran `.work/copy27-trial-build` (`f4f31365…`, [27B build ledger](results/sm70-decode/long-context.json)). When reproducing from fresh builds created with [AGENTS.md](AGENTS.md) or the build commands above, substitute `.work/baseline` for `--stock` and `.work/patched` (or `.work/ninfer-all-sm70`) for `--patched`. The 35B runs load the same non-abliterated Q4 artifact through `--dflash35`, which defaults to the host's WaveCut `UD-Q4_K_M` with DFlash2 attached. Use the pinned [prompt token fixtures](qualification/long-context-prompts.json.gz).
+The recorded 35B tables ran the verified stock build `.work/stock-v5` (`4a901daf…`, [build manifest](results/sm70-decode/carbon-review/build.json)) and the patched 35B build `.work/main-535a04a-build` (`6fd61b0b…`, applying `0001`–`0003`, [matched Q4 evidence](results/sm70-decode/q4-matched.json)). The recorded 27B patched tables ran `.work/copy27-trial-build` (`f4f31365…`, [27B build ledger](results/sm70-decode/long-context.json)). When reproducing from fresh builds created with [AGENTS.md](AGENTS.md) or the build commands above, substitute `.work/baseline` for `--stock` and `.work/patched` (or `.work/ninfer-all-sm70`) for `--patched`. The 35B runs load the same non-abliterated Q4 artifact through `--dflash35`, which defaults to the host's WaveCut `UD-Q4_K_M` with DFlash2 attached, and the external BF16 table with `--ngram-residency disk`. Warm the BF16 table into the Linux page cache before timing the first arm so both arms run without cold-drive stalls (`< 3 ms` total table stall per run). Use the pinned [prompt token fixtures](qualification/long-context-prompts.json.gz).
 
 ```bash
 for mode in cold copy warm; do
@@ -105,13 +105,13 @@ for mode in cold copy warm; do
   if [[ $mode == copy ]]; then mode_args+=(--copy); fi
   if [[ $mode == warm ]]; then mode_args+=(--warm-cache); fi
   python3 qualification/window.py ".work/runs/q4-$mode" -- \
-    python3 qualification/long_context.py --stock .work/stock-v5 --patched .work/copy35-prose-final-build \
+    python3 qualification/long_context.py --stock .work/stock-v5 --patched .work/main-535a04a-build \
       --cases 35b-stock 35b-patched --depths 32768 65536 131072 \
       --prefill-chunk 4096 --indexed-draft-head --draft-min-p 0.5 --kv-dtype fp8 "${mode_args[@]}" || break
 done
 ```
 
-FP8 with the indexed head is the runner default for 35B. For the 64K head and KV experiments, use `--patched .work/copy35-prose-final-build --cases 35b-patched --depths 65536 --output-tokens 2000` with the same profile. Use `--full-draft-head` for full-head runs and `--kv-dtype int8` for INT8 runs. Use a new evidence directory for each run.
+FP8 with the indexed head is the runner default for 35B. For the 64K head and KV experiments, use `--patched .work/main-535a04a-build --cases 35b-patched --depths 65536 --output-tokens 2000` with the same profile. Use `--full-draft-head` for full-head runs and `--kv-dtype int8` for INT8 runs. Use a new evidence directory for each run.
 
 For 27B, use `--patched .work/copy27-trial-build --cases 27b-patched --prefill-chunk 4096` or `--stock .work/stock-v5 --cases 27b-stock 27b-volta --prefill-chunk 2048`. Pass the [prepared donor Messages fixtures](AGENTS.md#refresh-the-readme-benchmarks) for donor copy runs. Use a new evidence directory and add `--copy` or `--warm-cache` for each workload.
 
