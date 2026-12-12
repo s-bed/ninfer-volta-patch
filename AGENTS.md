@@ -9,7 +9,9 @@ The donor vendors the CUTLASS v4.4.2 headers at
 included in the patch. The historical donor binary's local K8V4 modification
 does not occur in the patch.
 
-The 35B README benchmarks on this host use
+The 35B README cold prefill/decode benchmarks on this host use
+`.work/p1-build/apps/ninfer-serve` (applying `0001`–`0004`); the 35B copy,
+warm-replay, and 64K head/KV sweep tables use
 `.work/main-535a04a-build/apps/ninfer-serve`. The 27B README benchmarks
 use `.work/copy27-trial-build/apps/ninfer-serve`. The earlier
 [decode qualification](results/sm70-decode/carbon-review/README.md) records cold
@@ -42,6 +44,7 @@ git -C .work/verified checkout --detach b38f001951f94dfc252dd65b0d1f9b55705c2f54
 git -C .work/verified am "$repo/patches/0001-volta-prefill.patch"
 git -C .work/verified am "$repo/patches/0002-sm70-swa-hmma.patch"
 git -C .work/verified am "$repo/patches/0003-sm70-q4-topk-paired.patch"
+git -C .work/verified am "$repo/patches/0004-sm70-qsa-block-union.patch"
 export MEDIA_DIR="$repo/.work/media"
 export CUDA_ROOT=/usr/local/cuda-12.9
 .work/baseline-src/scripts/fetch-media-sources.sh "$MEDIA_DIR"
@@ -265,7 +268,7 @@ git -C .work/verified format-patch -1 --stdout --full-index --base="$new_base" \
   > patches/0001-volta-prefill.patch
 ```
 
-`patches/0002-sm70-swa-hmma.patch` (D1) and `0003-sm70-q4-topk-paired.patch`
-(D8a) apply on top of 0001 in that order. Regenerate them
-from their own commits after refreshing 0001, or fold them into 0001 for the next
-mail-patch version.
+`patches/0002-sm70-swa-hmma.patch` (D1), `0003-sm70-q4-topk-paired.patch`
+(D8a), and `0004-sm70-qsa-block-union.patch` (P1) apply on top of 0001 in that
+order. Regenerate them from their own commits after refreshing 0001, or fold
+them into 0001 for the next mail-patch version.

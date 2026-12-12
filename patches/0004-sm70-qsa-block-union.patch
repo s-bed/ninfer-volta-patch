@@ -1,0 +1,1074 @@
+From 3fb26d24ff2bc8f71311d299f5a62cd0e73fd11e Mon Sep 17 00:00:00 2001
+From: s-bed <1878451+s-bed@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 07:24:39 +0000
+Subject: [PATCH] P1: SM70 BlockUnion 8-query shared-KV QSA prefill and
+ vectorized FP8 dequant
+
+Port the BlockUnion 8-query shared-KV prefill path from drcain1/ninfer-volta
+(ccad49ba, softmax_attention/qsa/sparse_gqa/v100/volta_hmma_q16.cu) to
+ninfer-all's Q16/KV2 FP8 row-scaled sparse attention route on SM70.
+
+- classify_tiles_volta classifies each 8-query group into dense prefix
+  (count == complete && size <= 2048), sparse block union (up to 1280 unique
+  4-token blocks with per-token query membership bitmasks), or fallback.
+- qsa_volta_hmma_union_kernel<Dense> runs 8 warps (1 query per warp) sharing
+  one 16-byte vectorized FP8 K/V load and transposed V_t tile per 32-key step
+  under 96 KiB SMEM carveout, with reversed LPT group launch order.
+- Preserves per-head power-of-two query scaling, pv_scale = 2^15, NaN-safe
+  online softmax across empty warp tiles, and exact FP32 accumulation for
+  subnormal FP16 probabilities while eliminating the prior STACK:256 spill
+  (all four SM70 kernels compile with STACK:0 LOCAL:0).
+- Upgrades sparse_volta_q16_fallback to vectorized 16-byte FP8 dequantization,
+  STACK:0 accumulation, and 96 KiB carveout (3 CTAs/SM at 128 threads).
+- Extends test_sparse_attention with sparse probability_tail (pos=2052),
+  disjoint empty-first-tile union, dense-to-sparse transition (p=2040, T=72),
+  and union-overflow fallback (p=10000, T=64) regression cases.
+---
+ src/ops/sparse_attention/sparse_attention.cu |  24 +-
+ src/ops/sparse_attention/volta.cu            | 652 +++++++++++++++++--
+ src/ops/sparse_attention/volta.h             |   5 +-
+ tests/ops/test_sparse_attention.cpp          | 176 ++++-
+ 4 files changed, 775 insertions(+), 82 deletions(-)
+
+diff --git a/src/ops/sparse_attention/sparse_attention.cu b/src/ops/sparse_attention/sparse_attention.cu
+index fa171e17dac4d1b2770c03d9cd5bac6abf15b5e2..e9f1dea4659e3948a5bdc3ccec815abbb49ee721 100644
+--- a/src/ops/sparse_attention/sparse_attention.cu
++++ b/src/ops/sparse_attention/sparse_attention.cu
+@@ -1160,7 +1160,14 @@ std::size_t sparse_softmax_attention_workspace_bytes(std::int32_t tokens) {
+     WorkspaceLayoutBuilder layout;
+     (void)layout.alloc(DType::FP32,
+                        {kPartialFloats, kQueryHeads, kSplits, std::min(tokens, kSplitTokens)});
+-    return layout.peak_bytes(1);
++    std::size_t bytes = layout.peak_bytes(1);
++    const std::size_t volta_bytes = detail::sparse_attention_volta_workspace_bytes(tokens);
++    if (volta_bytes > 0) {
++        WorkspaceLayoutBuilder volta_layout;
++        (void)volta_layout.alloc_bytes(volta_bytes, 256);
++        bytes = std::max(bytes, volta_layout.peak_bytes(1));
++    }
++    return bytes;
+ }
+ 
+ void sparse_softmax_attention(const Tensor& q, const Tensor& first_position, const Tensor& selected,
+@@ -1226,11 +1233,22 @@ void sparse_softmax_attention(const Tensor& q, const Tensor& first_position, con
+                           .heads   = heads};
+     if (tokens >= 64 && !streamed && group == 8 && heads == 2 &&
+         reinterpret_cast<std::uintptr_t>(out_p) % alignof(__nv_bfloat162) == 0 &&
++        ((reinterpret_cast<std::uintptr_t>(planes.k) |
++          reinterpret_cast<std::uintptr_t>(planes.v)) %
++             16 ==
++         0) &&
+         cache.storage == KvCacheStorage::Fp8E4M3Row256 && current_device_volta() &&
+         detail::current_device_compute_capability(0) == 70) {
++        auto scope = workspace.scope();
++        const std::size_t union_bytes = detail::sparse_attention_volta_workspace_bytes(tokens);
++        const std::size_t aligned_used = (workspace.used() + 255u) & ~std::size_t(255);
++        void* union_ws = (union_bytes > 0 && aligned_used <= workspace.capacity() &&
++                          workspace.capacity() - aligned_used >= union_bytes)
++                             ? workspace.alloc_bytes(union_bytes, 256).data
++                             : nullptr;
+         detail::sparse_attention_volta_fp8(q_p, first_p, select_p, counts_p, planes.k, planes.v,
+-                                          planes.k_scale, planes.v_scale, table_p, scale, tokens,
+-                                          out_p, stream);
++                                           planes.k_scale, planes.v_scale, table_p, scale, tokens,
++                                           union_ws, out_p, stream);
+         return;
+     }
+     auto scope       = workspace.scope();
+diff --git a/src/ops/sparse_attention/volta.cu b/src/ops/sparse_attention/volta.cu
+index ce2c9db1d4da36b453e306e74545509ac4e6e0cf..0d084716a2c8a21e2d2163e4b2a4e35d6e0764d8 100644
+--- a/src/ops/sparse_attention/volta.cu
++++ b/src/ops/sparse_attention/volta.cu
+@@ -1,6 +1,6 @@
+-// Port of the unsplit Q16/KV2 Volta HMMA route from drcain1/ninfer-volta ccad49ba,
+-// softmax_attention/qsa/sparse_gqa/v100/volta_hmma_q16.cu. Page and scale addressing
+-// follow ninfer-all's FP8 row codec. Selected IDs are local to each query.
++// Port of the Q16/KV2 Volta HMMA and BlockUnion 8-query shared-KV prefill routes
++// from drcain1/ninfer-volta ccad49ba, softmax_attention/qsa/sparse_gqa/v100/volta_hmma_q16.cu.
++// Page and scale addressing follow ninfer-all's FP8 row codec.
+ #include "ops/sparse_attention/volta.h"
+ 
+ #include "core/device_launch.h"
+@@ -9,22 +9,485 @@
+ #include "ops/kv_cache/hadamard_d256.cuh"
+ #include "ops/softmax_attention/dense/causal_cache/sm70/small_t_common.cuh"
+ 
++#include <atomic>
++
+ namespace ninfer::ops::detail {
+ namespace {
+-constexpr int kThreads = 128;
+-constexpr int kTile    = 32;
+-constexpr int kDim     = 256;
++constexpr int kFallbackThreads = 128;
++constexpr int kUnionThreads    = 256;
++constexpr int kTile            = 32;
++constexpr int kDim             = 256;
++constexpr int kVTStride        = kTile + 8;
++constexpr float kPvScale       = 0x1p15f;
+ 
+-__device__ constexpr int swizzle(int row, int d) { return d ^ ((row & 7) << 3); }
++struct VoltaUnionBlock {
++    int id;
++    unsigned membership;
++};
+ 
+-__global__ __launch_bounds__(kThreads) void sparse_volta_q16(
+-    const __nv_bfloat16* query, const int* first, const int* ids, const int* counts,
++struct alignas(16) VoltaUnionTile {
++    static constexpr int kQueries  = 8;
++    static constexpr int kCapacity = 1280;
++    static constexpr int kDense    = -2;
++    static constexpr int kFallback = -1;
++    int count;
++    unsigned live;
++    VoltaUnionBlock blocks[kCapacity];
++};
++
++struct VoltaUnionStorage {
++    static constexpr int kWarps = 8;
++    alignas(16) half q[kWarps * 8 * kDim];
++    union {
++        alignas(16) half k[kTile * kDim];
++        alignas(16) half vt[kDim * kVTStride];
++    };
++    alignas(16) half p[kWarps][8][kVTStride];
++    alignas(16) float tiny[kWarps][8][kTile];
++    std::int64_t block_row[kTile / 4];
++    unsigned mask[kTile / 4];
++};
++
++__device__ __forceinline__ constexpr int swizzle(int row, int d) { return d ^ ((row & 7) << 3); }
++
++// Vectorized 16-byte FP8 E4M3FN + FP16 row-scale dequantization to 16 FP16 values.
++// Bit-identical to kv_cache_fp8_dequant_code2_to_half2 for every finite E4M3 code and
++// every finite FP16 scale: multiplying by 256 is exact when |scale| <= 255.875 (0x5bff).
++__device__ __forceinline__ void dequant_fp8_16(const std::uint8_t* ptr, __half scale, uint4& lo,
++                                               uint4& hi) {
++    const uint4 raw = __ldg(reinterpret_cast<const uint4*>(ptr));
++    const unsigned ws[4]{raw.x, raw.y, raw.z, raw.w};
++    unsigned h[8];
++#pragma unroll
++    for (int i = 0; i < 4; ++i) {
++        const unsigned b01 = __byte_perm(ws[i], 0u, 0x4140);
++        const unsigned b23 = __byte_perm(ws[i], 0u, 0x4342);
++        h[2 * i + 0]       = ((b01 & 0x00800080u) << 8) | ((b01 & 0x007f007fu) << 7);
++        h[2 * i + 1]       = ((b23 & 0x00800080u) << 8) | ((b23 & 0x007f007fu) << 7);
++    }
++    const __half2 bias256 = __float2half2_rn(256.0f);
++    const __half2 s2_raw  = __halves2half2(scale, scale);
++    if ((__half_as_ushort(scale) & 0x7fffu) <= 0x5bffu) {
++        const __half2 s2 = __hmul2(s2_raw, bias256);
++#pragma unroll
++        for (int i = 0; i < 8; ++i) {
++            const __half2 v = __hmul2(*reinterpret_cast<const __half2*>(&h[i]), s2);
++            h[i]            = *reinterpret_cast<const unsigned*>(&v);
++        }
++    } else {
++#pragma unroll
++        for (int i = 0; i < 8; ++i) {
++            const __half2 v =
++                __hmul2(__hmul2(*reinterpret_cast<const __half2*>(&h[i]), bias256), s2_raw);
++            h[i] = *reinterpret_cast<const unsigned*>(&v);
++        }
++    }
++    lo = make_uint4(h[0], h[1], h[2], h[3]);
++    hi = make_uint4(h[4], h[5], h[6], h[7]);
++}
++
++__global__ __launch_bounds__(kUnionThreads) void classify_tiles_volta(
++    const int* first, const int* ids, const int* counts, int tokens, VoltaUnionTile* union_tiles) {
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ != 700
++    return;
++#endif
++    const int tid    = threadIdx.x;
++    const int m      = tid >> 5;
++    const int lane   = tid & 31;
++    const int offset = int(blockIdx.x) * VoltaUnionTile::kQueries;
++    const int n      = min(VoltaUnionTile::kQueries, tokens - offset);
++    auto& tile       = union_tiles[blockIdx.x];
++
++    int count = 0, complete = 0, tail = 0, size = 0;
++    const int tok = offset + m;
++    if (m < n) {
++        const int pos = *first + tok;
++        complete      = (pos + 1) >> 2;
++        tail          = (pos + 1) & 3;
++        count         = counts[tok];
++        size          = count * 4 + tail;
++    }
++
++    const unsigned any_live = __syncthreads_or(size > 0);
++    if (!any_live) {
++        if (tid == 0) {
++            tile.count = 0;
++            tile.live  = 0;
++        }
++        return;
++    }
++
++    if (__syncthreads_and((m >= n) || (count == complete && size <= 2048))) {
++        if (tid == 0) {
++            tile.count = VoltaUnionTile::kDense;
++            tile.live  = (1u << n) - 1u;
++        }
++        return;
++    }
++
++    constexpr int kSlots = 2048;
++    __shared__ int s_ids[kSlots];
++    __shared__ unsigned s_masks[kSlots];
++    __shared__ int s_used, s_written;
++    __shared__ unsigned s_active;
++    for (int i = tid; i < kSlots; i += kUnionThreads) {
++        s_ids[i]   = -1;
++        s_masks[i] = 0u;
++    }
++    if (tid == 0) {
++        s_used    = 0;
++        s_written = 0;
++        s_active  = 0u;
++    }
++    __syncthreads();
++
++    if (lane == 0 && size > 0) atomicOr(&s_active, 1u << m);
++    for (int base = 0; base < 513; base += 32) {
++        const int i = base + lane;
++        if (m < n && (i < count || (i == count && tail > 0))) {
++            const int id = (i == count) ? complete : ids[std::int64_t(tok) * 512 + i];
++            const unsigned mask =
++                (0x01010101u << m) & (i == count ? (~0u >> ((4 - tail) * 8)) : ~0u);
++            unsigned slot = (unsigned(id) * 2654435761u) >> 21;
++            for (;;) {
++                const int prior = atomicCAS(&s_ids[slot], -1, id);
++                if (prior == -1 || prior == id) {
++                    if (prior == -1) atomicAdd(&s_used, 1);
++                    atomicOr(&s_masks[slot], mask);
++                    break;
++                }
++                slot = (slot + 1) & (kSlots - 1);
++            }
++        }
++        __syncthreads();
++        if (s_used > VoltaUnionTile::kCapacity) {
++            if (tid == 0) tile.count = VoltaUnionTile::kFallback;
++            return;
++        }
++        __syncthreads();
++    }
++
++    for (int i = tid; i < kSlots; i += kUnionThreads) {
++        const unsigned occupied = __ballot_sync(0xffffffffu, s_ids[i] >= 0);
++        int base                = 0;
++        if (lane == 0 && occupied) base = atomicAdd(&s_written, __popc(occupied));
++        base = __shfl_sync(0xffffffffu, base, 0);
++        if (s_ids[i] >= 0) {
++            tile.blocks[base + __popc(occupied & ((1u << lane) - 1u))] = {s_ids[i], s_masks[i]};
++        }
++    }
++    if (tid == 0) {
++        tile.count = s_used;
++        tile.live  = s_active;
++    }
++}
++
++template <bool Dense>
++__device__ __forceinline__ void load_k_tile(const std::uint8_t* keys, const half* ks,
++                                            const std::int64_t* block_row, const unsigned* mask,
++                                            half* k_smem, int k0, int end) {
++    for (int idx = threadIdx.x; idx < kTile * 16; idx += kUnionThreads) {
++        const int row  = idx >> 4;
++        const int d    = (idx & 15) * 16;
++        half* dst0     = k_smem + row * kDim + swizzle(row, d);
++        half* dst1     = k_smem + row * kDim + swizzle(row, d + 8);
++        const int blk  = row >> 2;
++        const int off  = row & 3;
++        const bool ok  = (k0 + row < end) &&
++                         (Dense || (((mask[blk] >> (off * 8)) & 0xffu) != 0u));
++        if (ok) {
++            const std::int64_t kv_row = block_row[blk] + off;
++            uint4 lo, hi;
++            dequant_fp8_16(keys + kv_row * kDim + d, __ldg(ks + kv_row), lo, hi);
++            *reinterpret_cast<uint4*>(dst0) = lo;
++            *reinterpret_cast<uint4*>(dst1) = hi;
++        } else {
++            *reinterpret_cast<uint4*>(dst0) = make_uint4(0u, 0u, 0u, 0u);
++            *reinterpret_cast<uint4*>(dst1) = make_uint4(0u, 0u, 0u, 0u);
++        }
++    }
++}
++
++template <bool Dense>
++__device__ __forceinline__ void load_vt_tile(const std::uint8_t* values, const half* vs,
++                                             const std::int64_t* block_row, const unsigned* mask,
++                                             half* vt_smem, int k0, int end) {
++    const int idx    = threadIdx.x;
++    const int r_pair = idx >> 4;
++    const int row0   = r_pair * 2;
++    const int row1   = row0 + 1;
++    const int d      = (idx & 15) * 16;
++    const int blk    = row0 >> 2;
++    const int off0   = row0 & 3;
++    const int off1   = row1 & 3;
++    uint4 lo0{}, hi0{}, lo1{}, hi1{};
++    const bool ok0 =
++        (k0 + row0 < end) && (Dense || (((mask[blk] >> (off0 * 8)) & 0xffu) != 0u));
++    const bool ok1 =
++        (k0 + row1 < end) && (Dense || (((mask[blk] >> (off1 * 8)) & 0xffu) != 0u));
++    if (ok0) {
++        const std::int64_t kv_row0 = block_row[blk] + off0;
++        dequant_fp8_16(values + kv_row0 * kDim + d, __ldg(vs + kv_row0), lo0, hi0);
++    }
++    if (ok1) {
++        const std::int64_t kv_row1 = block_row[blk] + off1;
++        dequant_fp8_16(values + kv_row1 * kDim + d, __ldg(vs + kv_row1), lo1, hi1);
++    }
++    const int pk = row0 ^ (((d >> 4) & 3) << 3);
++    const unsigned w0[8]{lo0.x, lo0.y, lo0.z, lo0.w, hi0.x, hi0.y, hi0.z, hi0.w};
++    const unsigned w1[8]{lo1.x, lo1.y, lo1.z, lo1.w, hi1.x, hi1.y, hi1.z, hi1.w};
++#pragma unroll
++    for (int j = 0; j < 8; ++j) {
++        const unsigned p0 = __byte_perm(w0[j], w1[j], 0x5410);
++        const unsigned p1 = __byte_perm(w0[j], w1[j], 0x7632);
++        *reinterpret_cast<unsigned*>(&vt_smem[(d + 2 * j + 0) * kVTStride + pk]) = p0;
++        *reinterpret_cast<unsigned*>(&vt_smem[(d + 2 * j + 1) * kVTStride + pk]) = p1;
++    }
++}
++
++__device__ __forceinline__ void accumulate_tiny_tile(const float (*tiny)[kTile], const half* vt_smem,
++                                                     int m0, int m1, int qp, int lane,
++                                                     float (&acc)[8][8]) {
++    for (int kr = 0; kr < kTile; ++kr) {
++        const float p0 = tiny[m0][kr];
++        const float p1 = tiny[m1][kr];
++        if (p0 != 0.f || p1 != 0.f) {
++#pragma unroll
++            for (int dt = 0; dt < 8; ++dt) {
++#pragma unroll
++                for (int i = 0; i < 8; ++i) {
++                    const int d  = dt * 32 + qp * 8 + (lane & 2) + (i & 5);
++                    const int pk = kr ^ (((d >> 4) & 3) << 3);
++                    acc[dt][i]   = fmaf((i & 2) ? p1 : p0,
++                                        __half2float(vt_smem[d * kVTStride + pk]), acc[dt][i]);
++                }
++            }
++        }
++    }
++}
++
++template <bool Dense>
++__global__ __launch_bounds__(kUnionThreads, 1) void qsa_volta_hmma_union_kernel(
++    const __nv_bfloat16* query, const int* first, const VoltaUnionTile* union_tiles,
+     const std::uint8_t* keys, const std::uint8_t* values, const half* ks, const half* vs,
+-    const int* table, float scale, __nv_bfloat16* out) {
++    const int* table, float scale, int tokens, __nv_bfloat16* out) {
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ != 700
++    return;
++#endif
++    const int groups = (tokens + VoltaUnionTile::kQueries - 1) / VoltaUnionTile::kQueries;
++    // Reverse group order so longer prefix groups launch first (LPT wave balance).
++    const int group = groups - 1 - int(blockIdx.x);
++    const int head  = int(blockIdx.z);
++    const int count = union_tiles[group].count;
++    if (Dense ? count != VoltaUnionTile::kDense : count < 0) return;
++
++    extern __shared__ __align__(16) unsigned char smem[];
++    auto& s = *reinterpret_cast<VoltaUnionStorage*>(smem);
++
++    const int lane   = threadIdx.x & 31;
++    const int warp   = threadIdx.x >> 5;
++    const int qp     = (lane >> 2) & 3;
++    const int r      = (lane & 3) + 4 * (lane >> 4);
++    const int m0     = 4 * (lane >> 4) + (lane & 1);
++    const int m1     = m0 + 2;
++    const int offset = group * VoltaUnionTile::kQueries;
++    const int packed = min(VoltaUnionTile::kQueries, tokens - offset);
++    const unsigned active = Dense ? ((1u << packed) - 1u) : union_tiles[group].live;
++    const bool live       = (warp < packed) && (((active >> warp) & 1u) != 0u);
++    const int tok         = offset + warp;
++    const int first_pos   = *first;
++    const int position    = Dense && live ? (first_pos + tok) : -1;
++    const int end         = Dense ? (first_pos + offset + packed) : (count * 4);
++    const std::int64_t first_row = (std::int64_t(tok) * 16 + head * 8) * kDim;
++
++    float qs0 = 1.f, qs1 = 1.f;
++    if (live) {
++        half* q_dst = s.q + warp * 8 * kDim;
++        for (int h = 0; h < 8; ++h) {
++            float v[8];
++#pragma unroll
++            for (int i = 0; i < 8; ++i) {
++                v[i] = __bfloat162float(query[first_row + h * kDim + lane + i * 32]);
++            }
++            normalized_hadamard_d256_inplace(v, lane);
++            float peak = 0.f;
++#pragma unroll
++            for (float x : v) peak = fmaxf(peak, fabsf(x));
++#pragma unroll
++            for (int bit = 16; bit; bit >>= 1)
++                peak = fmaxf(peak, __shfl_xor_sync(0xffffffffu, peak, bit));
++            const int shift       = peak > 0.f ? max(-120, min(120, 8 - ilogbf(peak))) : 0;
++            const float inv_scale = ldexpf(1.f, -shift);
++            if (h == m0) qs0 = inv_scale;
++            if (h == m1) qs1 = inv_scale;
++#pragma unroll
++            for (int i = 0; i < 8; ++i) {
++                q_dst[h * kDim + swizzle(h, lane + i * 32)] = __float2half_rn(ldexpf(v[i], shift));
++            }
++        }
++    }
++
++    float acc[8][8]{};
++    float maximum[2]{-CUDART_INF_F, -CUDART_INF_F};
++    float sum[2]{};
++    const float scale_log2 = scale * 1.4426950408889634f;
++    const int q_row        = warp * 8 + r;
++
++    for (int k0 = 0; k0 < end; k0 += kTile) {
++        if (threadIdx.x < kTile / 4) {
++            const int i = threadIdx.x;
++            if (k0 + 4 * i < end) {
++                int id = (k0 >> 2) + i;
++                if constexpr (!Dense) {
++                    const auto blk = union_tiles[group].blocks[id];
++                    id             = blk.id;
++                    s.mask[i]      = blk.membership;
++                }
++                s.block_row[i] =
++                    paged_kv_element_offset<1, 2>(table[id >> 4], head, (id & 15) * 4, 0);
++            } else {
++                s.block_row[i] = -1;
++                if constexpr (!Dense) s.mask[i] = 0u;
++            }
++        }
++        __syncthreads();
++
++        load_k_tile<Dense>(keys, ks, s.block_row, s.mask, s.k, k0, end);
++        __syncthreads();
++
++        float alpha[2]{1.f, 1.f};
++        bool has_tiny = false;
++        if (live) {
++            float score[8]{};
++#pragma unroll 4
++            for (int d = 0; d < kDim; d += 8) {
++                const uint4 qv = *reinterpret_cast<const uint4*>(s.q + q_row * kDim + swizzle(r, d));
++                const int kr   = qp * 8 + r;
++                const uint4 kv =
++                    *reinterpret_cast<const uint4*>(s.k + kr * kDim + swizzle(kr, d));
++                sm70_attention::hmma<false>(score, qv.x, qv.y, kv.x, kv.y);
++                sm70_attention::hmma<false>(score, qv.z, qv.w, kv.z, kv.w);
++            }
++            float highest[2]{-CUDART_INF_F, -CUDART_INF_F};
++#pragma unroll
++            for (int i = 0; i < 8; ++i) {
++                const int h   = (i >> 1) & 1;
++                const int col = qp * 8 + (lane & 2) + (i & 5);
++                bool valid;
++                if constexpr (Dense) {
++                    valid = (k0 + col <= position);
++                } else {
++                    valid = (k0 + col < end) &&
++                            ((s.mask[col >> 2] & (1u << (8 * (col & 3) + warp))) != 0u);
++                }
++                score[i]   = valid ? score[i] * (h ? qs1 : qs0) : -CUDART_INF_F;
++                highest[h] = fmaxf(highest[h], score[i]);
++            }
++            float safe_max[2];
++#pragma unroll
++            for (int h = 0; h < 2; ++h) {
++#pragma unroll
++                for (int bit = 2; bit <= 8; bit *= 2)
++                    highest[h] = fmaxf(highest[h], __shfl_xor_sync(0xffffffffu, highest[h], bit));
++                const float prev = maximum[h];
++                const float next = fmaxf(prev, highest[h]);
++                maximum[h]       = next;
++                safe_max[h]      = (next == -CUDART_INF_F) ? 0.f : next;
++                alpha[h]         = (prev == -CUDART_INF_F)
++                                       ? 0.f
++                                       : exp2f((prev - safe_max[h]) * scale_log2);
++                sum[h] *= alpha[h];
++            }
++            float tile_tiny[8];
++#pragma unroll
++            for (int i = 0; i < 8; ++i) {
++                const int h        = (i >> 1) & 1;
++                const int col      = qp * 8 + (lane & 2) + (i & 5);
++                const float p      = exp2f((score[i] - safe_max[h]) * scale_log2);
++                const float scaled = p * kPvScale;
++                const bool small   = scaled > 0.f && scaled < 0x1p-14f;
++                tile_tiny[i]       = small ? scaled : 0.f;
++                has_tiny |= small;
++                s.p[warp][h ? m1 : m0][col] = __float2half_rn(small ? 0.f : scaled);
++                sum[h] += p;
++            }
++            has_tiny = __any_sync(0xffffffffu, has_tiny);
++            if (__builtin_expect(has_tiny, 0)) {
++#pragma unroll
++                for (int i = 0; i < 8; ++i) {
++                    const int h   = (i >> 1) & 1;
++                    const int col = qp * 8 + (lane & 2) + (i & 5);
++                    s.tiny[warp][h ? m1 : m0][col] = tile_tiny[i];
++                }
++            }
++        }
++        __syncthreads();
++
++        load_vt_tile<Dense>(values, vs, s.block_row, s.mask, s.vt, k0, end);
++        __syncthreads();
++
++        if (live) {
++#pragma unroll
++            for (int dt = 0; dt < 8; ++dt) {
++#pragma unroll
++                for (int i = 0; i < 8; ++i) acc[dt][i] *= alpha[(i >> 1) & 1];
++            }
++            for (int k8 = 0; k8 < kTile; k8 += 8) {
++                const uint4 pv = *reinterpret_cast<const uint4*>(&s.p[warp][r][k8]);
++#pragma unroll
++                for (int dt = 0; dt < 8; ++dt) {
++                    const int d   = dt * 32 + qp * 8 + r;
++                    const int pk  = k8 ^ (((d >> 4) & 3) << 3);
++                    const uint4 v = *reinterpret_cast<const uint4*>(s.vt + d * kVTStride + pk);
++                    sm70_attention::hmma<false>(acc[dt], pv.x, pv.y, v.x, v.y);
++                    sm70_attention::hmma<false>(acc[dt], pv.z, pv.w, v.z, v.w);
++                }
++            }
++            if (__builtin_expect(has_tiny, 0)) {
++                accumulate_tiny_tile(s.tiny[warp], s.vt, m0, m1, qp, lane, acc);
++            }
++        }
++    }
++
++    if (warp >= packed) return;
++    if (!live) {
++        for (int i = lane; i < 8 * 128; i += 32) {
++            *reinterpret_cast<unsigned*>(out + first_row + (i / 128) * kDim + (i % 128) * 2) = 0u;
++        }
++        return;
++    }
++#pragma unroll
++    for (int h = 0; h < 2; ++h) {
++#pragma unroll
++        for (int bit = 2; bit <= 8; bit *= 2) sum[h] += __shfl_xor_sync(0xffffffffu, sum[h], bit);
++    }
++#pragma unroll
++    for (int dt = 0; dt < 8; ++dt) {
++#pragma unroll
++        for (int i = 0; i < 8; i += 2) {
++            const int h     = (i >> 1) & 1;
++            const int d     = dt * 32 + qp * 8 + (lane & 2) + (i & 4);
++            const float inv = sum[h] > 0.f ? (1.f / kPvScale) / sum[h] : 0.f;
++            *reinterpret_cast<__nv_bfloat162*>(out + first_row + (h ? m1 : m0) * kDim + d) =
++                __floats2bfloat162_rn(acc[dt][i] * inv, acc[dt][i + 1] * inv);
++        }
++    }
++}
++
++// 128-thread N=32 Volta HMMA fallback (3 CTAs/SM under 96 KiB SMEM carveout = 384 threads/SM).
++// Handles groups whose 8-query block union exceeds kCapacity.
++__global__ __launch_bounds__(kFallbackThreads, 3) void sparse_volta_q16_fallback(
++    const __nv_bfloat16* query, const int* first, const int* ids, const int* counts,
++    const VoltaUnionTile* union_tiles, const std::uint8_t* keys, const std::uint8_t* values,
++    const half* ks, const half* vs, const int* table, float scale, __nv_bfloat16* out) {
+ #if defined(__CUDA_ARCH__) && __CUDA_ARCH__ != 700
+     return;
+ #endif
+     const int token = blockIdx.x, head = blockIdx.y;
++    if (union_tiles != nullptr &&
++        union_tiles[token / VoltaUnionTile::kQueries].count != VoltaUnionTile::kFallback) {
++        return;
++    }
+     const int lane = threadIdx.x & 31, warp = threadIdx.x >> 5;
+     const int qp = (lane >> 2) & 3, r = (lane & 3) + 4 * (lane >> 4);
+     const int m0 = 4 * (lane >> 4) + (lane & 1), m1 = m0 + 2;
+@@ -34,15 +497,12 @@ __global__ __launch_bounds__(kThreads) void sparse_volta_q16(
+     const std::int64_t first_row = (std::int64_t(token) * 16 + head * 8) * kDim;
+ 
+     __shared__ __align__(16) half q[8][kDim];
+-    __shared__ __align__(16) half tile[kDim * (kTile + 8)];
+-    __shared__ __align__(16) half prob[8][kTile + 8];
+-    // We scale the PV numerator uniformly across tiles. Weights below the normal
+-    // half range use the same decoded V tile in an FP32 correction.
+-    constexpr float pv_scale = 0x1p15f;
++    __shared__ __align__(16) half tile[kDim * kVTStride];
++    __shared__ __align__(16) half prob[8][kVTStride];
+     __shared__ float tiny[8][kTile];
+     __shared__ std::int64_t rows[kTile];
+     __shared__ float qscale[8];
+-    for (int h = warp; h < 8; h += kThreads / 32) {
++    for (int h = warp; h < 8; h += kFallbackThreads / 32) {
+         float v[8];
+ #pragma unroll
+         for (int i = 0; i < 8; ++i)
+@@ -72,16 +532,26 @@ __global__ __launch_bounds__(kThreads) void sparse_volta_q16(
+                 const int pos = i < 4 * count ? ids[std::int64_t(token) * 512 + i / 4] * 4 + i % 4
+                                               : tail + (i - 4 * count);
+                 rows[threadIdx.x] = paged_kv_element_offset<1, 2>(table, head, pos, 0);
+-            } else
++            } else {
+                 rows[threadIdx.x] = -1;
++            }
+         }
+         __syncthreads();
+-        for (int i = threadIdx.x; i < kTile * 32; i += kThreads) {
+-            const int kr = i >> 5, d = (i & 31) * 8;
++        for (int i = threadIdx.x; i < kTile * 16; i += kFallbackThreads) {
++            const int kr   = i >> 4;
++            const int d    = (i & 15) * 16;
+             const auto row = rows[kr];
+-            const int4 v   = row < 0 ? make_int4(0, 0, 0, 0)
+-                                     : kv_cache_fp8_dequant_f16x8(keys + row * kDim + d, ks[row]);
+-            *reinterpret_cast<int4*>(tile + kr * kDim + swizzle(kr, d)) = v;
++            half* dst0     = tile + kr * kDim + swizzle(kr, d);
++            half* dst1     = tile + kr * kDim + swizzle(kr, d + 8);
++            if (row >= 0) {
++                uint4 lo, hi;
++                dequant_fp8_16(keys + row * kDim + d, __ldg(ks + row), lo, hi);
++                *reinterpret_cast<uint4*>(dst0) = lo;
++                *reinterpret_cast<uint4*>(dst1) = hi;
++            } else {
++                *reinterpret_cast<uint4*>(dst0) = make_uint4(0u, 0u, 0u, 0u);
++                *reinterpret_cast<uint4*>(dst1) = make_uint4(0u, 0u, 0u, 0u);
++            }
+         }
+         __syncthreads();
+ 
+@@ -105,45 +575,60 @@ __global__ __launch_bounds__(kThreads) void sparse_volta_q16(
+                 score[i]      = k0 + col < end ? score[i] * qscale[h ? m1 : m0] : -CUDART_INF_F;
+                 highest[h]    = fmaxf(highest[h], score[i]);
+             }
++            float safe_max[2];
+ #pragma unroll
+             for (int h = 0; h < 2; ++h) {
+ #pragma unroll
+                 for (int bit = 2; bit <= 8; bit *= 2)
+                     highest[h] = fmaxf(highest[h], __shfl_xor_sync(0xffffffffu, highest[h], bit));
+-                float next = fmaxf(maximum[h], highest[h]);
+-                alpha[h]   = exp2f((maximum[h] - next) * scale_log2);
+-                maximum[h] = next;
++                const float prev = maximum[h];
++                const float next = fmaxf(prev, highest[h]);
++                maximum[h]       = next;
++                safe_max[h]      = (next == -CUDART_INF_F) ? 0.f : next;
++                alpha[h]         = (prev == -CUDART_INF_F)
++                                       ? 0.f
++                                       : exp2f((prev - safe_max[h]) * scale_log2);
+                 sum[h] *= alpha[h];
+             }
++            float tile_tiny[8];
+ #pragma unroll
+             for (int i = 0; i < 8; ++i) {
+-                const int h            = (i >> 1) & 1;
+-                const int col          = qp * 8 + (lane & 2) + (i & 5);
+-                const float p          = exp2f((score[i] - maximum[h]) * scale_log2);
+-                const float scaled = p * pv_scale;
+-                const bool small = scaled > 0.f && scaled < 0x1p-14f;
+-                tiny[h ? m1 : m0][col] = small ? scaled : 0.f;
++                const int h        = (i >> 1) & 1;
++                const int col      = qp * 8 + (lane & 2) + (i & 5);
++                const float p      = exp2f((score[i] - safe_max[h]) * scale_log2);
++                const float scaled = p * kPvScale;
++                const bool small   = scaled > 0.f && scaled < 0x1p-14f;
++                tile_tiny[i]       = small ? scaled : 0.f;
+                 has_tiny |= small;
+                 prob[h ? m1 : m0][col] = __float2half_rn(small ? 0.f : scaled);
+                 sum[h] += p;
+             }
+-            has_tiny = __any_sync(0xffffffff, has_tiny);
++            has_tiny = __any_sync(0xffffffffu, has_tiny);
++            if (__builtin_expect(has_tiny, 0)) {
++#pragma unroll
++                for (int i = 0; i < 8; ++i) {
++                    const int h   = (i >> 1) & 1;
++                    const int col = qp * 8 + (lane & 2) + (i & 5);
++                    tiny[h ? m1 : m0][col] = tile_tiny[i];
++                }
++            }
+         }
+         __syncthreads();
+-        // Transpose each pair of rows on store, preserving the donor's padded, XOR-swizzled V tile.
+-        for (int i = threadIdx.x; i < kTile / 2 * 32; i += kThreads) {
+-            const int kr = (i >> 5) * 2, d = (i & 31) * 8;
++        for (int i = threadIdx.x; i < kTile / 2 * 16; i += kFallbackThreads) {
++            const int kr = (i >> 4) * 2, d = (i & 15) * 16;
+             const auto a = rows[kr], b = rows[kr + 1];
+-            const int4 lo = a < 0 ? make_int4(0, 0, 0, 0)
+-                                  : kv_cache_fp8_dequant_f16x8(values + a * kDim + d, vs[a]);
+-            const int4 hi = b < 0 ? make_int4(0, 0, 0, 0)
+-                                  : kv_cache_fp8_dequant_f16x8(values + b * kDim + d, vs[b]);
+-            const int pk  = kr ^ (((d >> 4) & 3) << 3);
++            uint4 lo0{}, hi0{}, lo1{}, hi1{};
++            if (a >= 0) dequant_fp8_16(values + a * kDim + d, __ldg(vs + a), lo0, hi0);
++            if (b >= 0) dequant_fp8_16(values + b * kDim + d, __ldg(vs + b), lo1, hi1);
++            const int pk = kr ^ (((d >> 4) & 3) << 3);
++            const unsigned w0[8]{lo0.x, lo0.y, lo0.z, lo0.w, hi0.x, hi0.y, hi0.z, hi0.w};
++            const unsigned w1[8]{lo1.x, lo1.y, lo1.z, lo1.w, hi1.x, hi1.y, hi1.z, hi1.w};
+ #pragma unroll
+             for (int j = 0; j < 8; ++j) {
+-                const half2 pair = __halves2half2(reinterpret_cast<const half*>(&lo)[j],
+-                                                  reinterpret_cast<const half*>(&hi)[j]);
+-                *reinterpret_cast<half2*>(tile + (d + j) * (kTile + 8) + pk) = pair;
++                const unsigned p0 = __byte_perm(w0[j], w1[j], 0x5410);
++                const unsigned p1 = __byte_perm(w0[j], w1[j], 0x7632);
++                *reinterpret_cast<unsigned*>(tile + (d + 2 * j + 0) * kVTStride + pk) = p0;
++                *reinterpret_cast<unsigned*>(tile + (d + 2 * j + 1) * kVTStride + pk) = p1;
+             }
+         }
+         __syncthreads();
+@@ -158,27 +643,15 @@ __global__ __launch_bounds__(kThreads) void sparse_volta_q16(
+                 const uint4 p = *reinterpret_cast<const uint4*>(&prob[r][k]);
+ #pragma unroll
+                 for (int dt = 0; dt < 8; ++dt) {
+-                    int d         = dt * 32 + qp * 8 + r;
++                    const int d   = dt * 32 + qp * 8 + r;
+                     const int pk  = k ^ (((d >> 4) & 3) << 3);
+-                    const uint4 v = *reinterpret_cast<const uint4*>(tile + d * (kTile + 8) + pk);
++                    const uint4 v = *reinterpret_cast<const uint4*>(tile + d * kVTStride + pk);
+                     sm70_attention::hmma<false>(acc[dt], p.x, p.y, v.x, v.y);
+                     sm70_attention::hmma<false>(acc[dt], p.z, p.w, v.z, v.w);
+                 }
+             }
+-            if (has_tiny) {
+-                for (int dt = 0; dt < 8; ++dt) {
+-                    for (int i = 0; i < 8; ++i) {
+-                        const int row = (i & 2) ? m1 : m0;
+-                        const int d = dt * 32 + qp * 8 + (lane & 2) + (i & 5);
+-                        for (int kr = 0; kr < kTile; ++kr) {
+-                            const float p = tiny[row][kr];
+-                            if (p != 0.f) {
+-                                const int pk = kr ^ (((d >> 4) & 3) << 3);
+-                                acc[dt][i] = fmaf(p, __half2float(tile[d * (kTile + 8) + pk]), acc[dt][i]);
+-                            }
+-                        }
+-                    }
+-                }
++            if (__builtin_expect(has_tiny, 0)) {
++                accumulate_tiny_tile(tiny, tile, m0, m1, qp, lane, acc);
+             }
+         }
+         __syncthreads();
+@@ -193,24 +666,71 @@ __global__ __launch_bounds__(kThreads) void sparse_volta_q16(
+     for (int dt = 0; dt < 8; ++dt) {
+ #pragma unroll
+         for (int i = 0; i < 8; i += 2) {
+-            const int h = (i >> 1) & 1, d = dt * 32 + qp * 8 + (lane & 2) + (i & 4);
+-            const float inv = sum[h] > 0 ? (1.f / pv_scale) / sum[h] : 0.f;
++            const int h     = (i >> 1) & 1;
++            const int d     = dt * 32 + qp * 8 + (lane & 2) + (i & 4);
++            const float inv = sum[h] > 0.f ? (1.f / kPvScale) / sum[h] : 0.f;
+             *reinterpret_cast<__nv_bfloat162*>(out + first_row + (h ? m1 : m0) * kDim + d) =
+                 __floats2bfloat162_rn(acc[dt][i] * inv, acc[dt][i + 1] * inv);
+         }
+     }
+ }
++
++template <auto Kernel, int DynamicBytes>
++void ensure_smem_carveout() {
++    static std::atomic<std::uint32_t> configured_mask{0};
++    int dev = 0;
++    CUDA_CHECK(cudaGetDevice(&dev));
++    const std::uint32_t bit = (dev >= 0 && dev < 32) ? (1u << dev) : 0u;
++    if (bit != 0u && (configured_mask.load(std::memory_order_acquire) & bit) != 0u) return;
++    if constexpr (DynamicBytes > 48 * 1024) {
++        CUDA_CHECK(
++            cudaFuncSetAttribute(Kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, DynamicBytes));
++    }
++    CUDA_CHECK(cudaFuncSetAttribute(Kernel, cudaFuncAttributePreferredSharedMemoryCarveout,
++                                    cudaSharedmemCarveoutMaxShared));
++    if (bit != 0u) configured_mask.fetch_or(bit, std::memory_order_release);
++}
+ } // namespace
+ 
++std::size_t sparse_attention_volta_workspace_bytes(std::int32_t tokens) {
++    if (tokens < 64) return 0;
++    const std::size_t groups =
++        static_cast<std::size_t>((tokens + VoltaUnionTile::kQueries - 1) / VoltaUnionTile::kQueries);
++    return groups * sizeof(VoltaUnionTile);
++}
++
+ void sparse_attention_volta_fp8(const __nv_bfloat16* query, const int* first, const int* selected,
+                                 const int* counts, const void* keys, const void* values,
+                                 const void* key_scales, const void* value_scales,
+                                 const std::int32_t* table, float scale, int tokens,
+-                                __nv_bfloat16* out, cudaStream_t stream) {
+-    sparse_volta_q16<<<dim3(tokens, 2), kThreads, 0, stream>>>(
+-        query, first, selected, counts, static_cast<const std::uint8_t*>(keys),
+-        static_cast<const std::uint8_t*>(values), static_cast<const half*>(key_scales),
+-        static_cast<const half*>(value_scales), table, scale, out);
++                                void* union_workspace, __nv_bfloat16* out, cudaStream_t stream) {
++    const auto* k_p  = static_cast<const std::uint8_t*>(keys);
++    const auto* v_p  = static_cast<const std::uint8_t*>(values);
++    const auto* ks_p = static_cast<const half*>(key_scales);
++    const auto* vs_p = static_cast<const half*>(value_scales);
++    ensure_smem_carveout<sparse_volta_q16_fallback, 0>();
++
++    if (union_workspace == nullptr) {
++        sparse_volta_q16_fallback<<<dim3(tokens, 2), kFallbackThreads, 0, stream>>>(
++            query, first, selected, counts, nullptr, k_p, v_p, ks_p, vs_p, table, scale, out);
++        CUDA_CHECK(cudaGetLastError());
++        return;
++    }
++
++    auto* tiles      = static_cast<VoltaUnionTile*>(union_workspace);
++    const int groups = (tokens + VoltaUnionTile::kQueries - 1) / VoltaUnionTile::kQueries;
++    constexpr int kUnionSmem = static_cast<int>(sizeof(VoltaUnionStorage));
++    ensure_smem_carveout<qsa_volta_hmma_union_kernel<true>, kUnionSmem>();
++    ensure_smem_carveout<qsa_volta_hmma_union_kernel<false>, kUnionSmem>();
++
++    classify_tiles_volta<<<groups, kUnionThreads, 0, stream>>>(first, selected, counts, tokens,
++                                                               tiles);
++    qsa_volta_hmma_union_kernel<true><<<dim3(groups, 1, 2), kUnionThreads, kUnionSmem, stream>>>(
++        query, first, tiles, k_p, v_p, ks_p, vs_p, table, scale, tokens, out);
++    qsa_volta_hmma_union_kernel<false><<<dim3(groups, 1, 2), kUnionThreads, kUnionSmem, stream>>>(
++        query, first, tiles, k_p, v_p, ks_p, vs_p, table, scale, tokens, out);
++    sparse_volta_q16_fallback<<<dim3(tokens, 2), kFallbackThreads, 0, stream>>>(
++        query, first, selected, counts, tiles, k_p, v_p, ks_p, vs_p, table, scale, out);
+     CUDA_CHECK(cudaGetLastError());
+ }
+ } // namespace ninfer::ops::detail
+diff --git a/src/ops/sparse_attention/volta.h b/src/ops/sparse_attention/volta.h
+index 32a49c185190300023d61356cf96d88d3ed8b8a2..7bfb913ff7c1f9abe0026cdd1b73f73cd938722f 100644
+--- a/src/ops/sparse_attention/volta.h
++++ b/src/ops/sparse_attention/volta.h
+@@ -2,12 +2,15 @@
+ 
+ #include <cuda_bf16.h>
+ #include <cuda_runtime.h>
++#include <cstddef>
+ #include <cstdint>
+ 
+ namespace ninfer::ops::detail {
++[[nodiscard]] std::size_t sparse_attention_volta_workspace_bytes(std::int32_t tokens);
++
+ void sparse_attention_volta_fp8(const __nv_bfloat16* query, const int* first, const int* selected,
+                                 const int* counts, const void* keys, const void* values,
+                                 const void* key_scales, const void* value_scales,
+                                 const std::int32_t* table, float scale, int tokens,
+-                                __nv_bfloat16* out, cudaStream_t stream);
++                                void* union_workspace, __nv_bfloat16* out, cudaStream_t stream);
+ } // namespace ninfer::ops::detail
+diff --git a/tests/ops/test_sparse_attention.cpp b/tests/ops/test_sparse_attention.cpp
+index c5fa3400aa5ec679228115875affbf006c3a4454..f1cfe8d39a10c6db69e26fc83be9c57038e661a3 100644
+--- a/tests/ops/test_sparse_attention.cpp
++++ b/tests/ops/test_sparse_attention.cpp
+@@ -493,9 +493,11 @@ int run(KvCacheStorage storage, int first_position, int tokens, std::uint32_t se
+ 
+ // A full 512-block sparse selection with exactly one dominant key. Each selected
+ // tail value is 4096. The offset and scale are exactly representable in the cache.
+-int probability_tail(int gap, int dominant) {
+-    constexpr int tokens = 64, positions = 2048, pages = positions / kPage;
+-    std::vector<std::uint8_t> keys(positions * 2 * kDim, 0xb8), values(keys.size(), 0x38);
++int probability_tail(int gap, int dominant, int positions = 2048) {
++    constexpr int tokens = 64;
++    const int pages      = (positions + kPage - 1) / kPage;
++    std::vector<std::uint8_t> keys(std::size_t(pages) * kPage * 2 * kDim, 0xb8),
++        values(keys.size(), 0x38);
+     for (int h = 0; h < 2; ++h) {
+         const int row = (dominant / kPage * 2 + h) * kPage + dominant % kPage;
+         std::fill_n(keys.begin() + row * kDim, kDim, 0);
+@@ -506,13 +508,15 @@ int probability_tail(int gap, int dominant) {
+     std::vector<int> table(pages), ids(tokens * kTop), counts(tokens);
+     std::iota(table.begin(), table.end(), 0);
+     for (int t = 0; t < tokens; ++t) {
+-        counts[t] = (positions - tokens + t + 1) / 4;
+-        std::iota(ids.begin() + t * kTop, ids.begin() + (t + 1) * kTop, 0);
++        const int blocks = (positions - tokens + t + 1) / 4;
++        counts[t]        = std::min(blocks, kTop);
++        std::iota(ids.begin() + t * kTop, ids.begin() + t * kTop + counts[t], 0);
+     }
+     auto dk = to_device(keys), dv = to_device(values), dq = to_device(query), dt = to_device(table);
+     auto ds = to_device(ids), dc = to_device(counts), df = to_device(std::vector<int>{positions-tokens});
+-    auto dks = to_device(std::vector<std::uint16_t>(positions * 2, gap == 18 ? 0x3c80 : 0x4000));
+-    auto dvs = to_device(std::vector<std::uint16_t>(positions * 2, 0x6c00));
++    auto dks = to_device(std::vector<std::uint16_t>(std::size_t(pages) * kPage * 2,
++                                                    gap == 18 ? 0x3c80 : 0x4000));
++    auto dvs = to_device(std::vector<std::uint16_t>(std::size_t(pages) * kPage * 2, 0x6c00));
+     PagedKVLayerView cache{};
+     const auto layout = paged_kv_storage_layout(KvCacheStorage::Fp8E4M3Row256, kDim);
+     cache.k_pages = Tensor(dk.p, layout.key.data_dtype, {kDim, kPage, 2, pages});
+@@ -530,14 +534,157 @@ int probability_tail(int gap, int dominant) {
+         Tensor(df.p, DType::I32, {1}), Tensor(ds.p, DType::I32, {kTop,tokens}),
+         Tensor(dc.p, DType::I32, {tokens}), cache, 1.f/16, workspace, result, nullptr);
+     cuda_synchronize();
+-    const double tail = (positions-1) * std::exp(-double(gap));
++    const int last_pos  = positions - 1;
++    const int attended  = counts[tokens - 1] * 4 + (last_pos + 1) % 4;
++    const double tail   = (attended - 1) * std::exp(-double(gap));
+     const auto expected = f32_to_bf16(float(4096 * tail / (1 + tail)));
+-    const auto* last = static_cast<const std::uint16_t*>(output.p) + (tokens-1)*16*kDim;
++    const auto* last    = static_cast<const std::uint16_t*>(output.p) + (tokens-1)*16*kDim;
+     return verify_exact(("sparse probability gap=" + std::to_string(gap) + " peak=" +
+-                         std::to_string(dominant)).c_str(), from_device<std::uint16_t>(last, 16*kDim),
++                         std::to_string(dominant) + " pos=" + std::to_string(positions)).c_str(),
++                        from_device<std::uint16_t>(last, 16*kDim),
+                         std::vector<std::uint16_t>(16*kDim, expected));
+ }
+ 
++// Sparse BlockUnion edge case: 8 adjacent queries select mostly disjoint small subsets of blocks
++// so some warps have empty tiles (including tile 0) while sharing the union CTA.
++int sparse_union_disjoint() {
++    constexpr int tokens = 64, first_position = 2560, length = first_position + tokens;
++    constexpr int pages = (length + kPage - 1) / kPage;
++    std::mt19937 rng(9876u);
++    std::vector<float> q(std::size_t(kDim) * 16 * tokens),
++        k(std::size_t(kDim) * 2 * length), v(std::size_t(kDim) * 2 * length);
++    fill_uniform(q, 9876u, -1.5f, 1.5f);
++    fill_uniform(k, 9877u, -1.5f, 1.5f);
++    fill_uniform(v, 9878u, -1.5f, 1.5f);
++    const auto encode = [](const std::vector<float>& src) {
++        std::vector<std::uint16_t> dst(src.size());
++        for (std::size_t i = 0; i < src.size(); ++i) dst[i] = f32_to_bf16(src[i]);
++        return dst;
++    };
++    const auto logical = [](int pos, int h) -> std::size_t {
++        return (std::size_t(pos) * 2 + h) * kDim;
++    };
++    std::vector<std::int32_t> table(pages);
++    std::iota(table.begin(), table.end(), 0);
++    std::shuffle(table.begin(), table.end(), rng);
++    const auto layout = paged_kv_storage_layout(KvCacheStorage::Fp8E4M3Row256, kDim);
++    const auto plane_elems = [&](std::int32_t lead) {
++        return std::size_t(lead) * kPage * 2 * pages;
++    };
++    GuardedDeviceBuffer d_k(plane_elems(layout.key.data_leading_extent)),
++        d_v(plane_elems(layout.value.data_leading_extent)),
++        d_ks(plane_elems(layout.key.scale_leading_extent) * 2),
++        d_vs(plane_elems(layout.value.scale_leading_extent) * 2),
++        d_table(table.size() * 4), d_first(4), d_q(q.size() * 2), d_out(q.size() * 2);
++    d_table.copy_from_host(table.data(), d_table.bytes());
++    d_first.copy_from_host(&first_position, 4);
++    PagedKVLayerView cache{};
++    cache.k_pages       = Tensor(d_k.data(), layout.key.data_dtype, {kDim, kPage, 2, pages});
++    cache.v_pages       = Tensor(d_v.data(), layout.value.data_dtype, {kDim, kPage, 2, pages});
++    cache.k_scale_pages = Tensor(d_ks.data(), DType::FP16, {1, kPage, 2, pages});
++    cache.v_scale_pages = Tensor(d_vs.data(), DType::FP16, {1, kPage, 2, pages});
++    cache.block_table   = Tensor(d_table.data(), DType::I32, {pages});
++    cache.head_dim      = kDim;
++    cache.num_kv_heads  = 2;
++    cache.storage       = KvCacheStorage::Fp8E4M3Row256;
++
++    const auto kb = encode(k), vb = encode(v);
++    GuardedDeviceBuffer d_kin(k.size() * 2), d_vin(v.size() * 2), d_pos(length * 4);
++    d_kin.copy_from_host(kb.data(), d_kin.bytes());
++    d_vin.copy_from_host(vb.data(), d_vin.bytes());
++    std::vector<std::int32_t> pos_vec(length);
++    std::iota(pos_vec.begin(), pos_vec.end(), 0);
++    d_pos.copy_from_host(pos_vec.data(), d_pos.bytes());
++    for (int begin = 0; begin < length; begin += 1024) {
++        const int cnt = std::min(1024, length - begin);
++        ops::kv_cache_append(
++            Tensor(static_cast<std::uint16_t*>(d_kin.data()) + logical(begin, 0), DType::BF16,
++                   {kDim, 2, cnt}),
++            Tensor(static_cast<std::uint16_t*>(d_vin.data()) + logical(begin, 0), DType::BF16,
++                   {kDim, 2, cnt}),
++            Tensor(static_cast<std::int32_t*>(d_pos.data()) + begin, DType::I32, {cnt}), cache,
++            nullptr);
++    }
++    cuda_synchronize();
++
++    const auto read_plane = [&](GuardedDeviceBuffer& buf, std::int32_t lead, std::size_t elem) {
++        HostPlane out;
++        out.leading = lead;
++        out.element = elem;
++        out.heads   = 2;
++        out.bytes   = from_device<std::uint8_t>(buf.data(), plane_elems(lead) * elem);
++        return out;
++    };
++    const HostPlane hk = read_plane(d_k, kDim, 1), hv = read_plane(d_v, kDim, 1),
++                    hks = read_plane(d_ks, 1, 2), hvs = read_plane(d_vs, 1, 2);
++    std::vector<double> key(k.size()), value(v.size());
++    for (int p = 0; p < length; ++p)
++        for (int h = 0; h < 2; ++h)
++            decode_row(KvCacheStorage::Fp8E4M3Row256, hk, hv, hks, hvs, table[p / kPage], h,
++                       p % kPage, &key[logical(p, h)], &value[logical(p, h)]);
++
++    // Give each lane in an 8-query group a disjoint slice of 64 blocks so union has 512+ blocks
++    // and each warp encounters many empty tiles (including tile 0).
++    std::vector<int> selected(std::size_t(kTop) * tokens, -1), counts(tokens);
++    for (int t = 0; t < tokens; ++t) {
++        const int lane = t & 7;
++        counts[t]      = 64;
++        for (int i = 0; i < 64; ++i)
++            selected[std::size_t(t) * kTop + i] = lane * 64 + i;
++    }
++    const float scale = 1.0f / 16.0f;
++    std::vector<double> expected(q.size());
++    for (int t = 0; t < tokens; ++t) {
++        const int p = first_position + t, tail = (p + 1) / 4 * 4;
++        std::vector<int> positions;
++        for (int i = 0; i < counts[t]; ++i)
++            for (int j = 0; j < 4; ++j)
++                positions.push_back(selected[std::size_t(t) * kTop + i] * 4 + j);
++        for (int j = tail; j <= p; ++j) positions.push_back(j);
++        for (int h = 0; h < 16; ++h) {
++            const int kv = h / 8;
++            std::array<double, kDim> query{};
++            for (int d = 0; d < kDim; ++d) query[d] = q[(std::size_t(t) * 16 + h) * kDim + d];
++            hadamard(query.data());
++            std::vector<double> logits(positions.size());
++            double maximum = -INFINITY;
++            for (std::size_t i = 0; i < positions.size(); ++i) {
++                double dot = 0;
++                for (int d = 0; d < kDim; ++d) dot += query[d] * key[logical(positions[i], kv) + d];
++                logits[i] = dot * scale;
++                maximum   = std::max(maximum, logits[i]);
++            }
++            double sum = 0;
++            for (double& l : logits) sum += (l = std::exp(l - maximum));
++            for (int d = 0; d < kDim; ++d) {
++                double o = 0;
++                for (std::size_t i = 0; i < positions.size(); ++i)
++                    o += logits[i] * value[logical(positions[i], kv) + d];
++                expected[(std::size_t(t) * 16 + h) * kDim + d] = o / sum;
++            }
++        }
++    }
++    const auto qb = encode(q);
++    d_q.copy_from_host(qb.data(), d_q.bytes());
++    GuardedDeviceBuffer d_sel(selected.size() * 4), d_cnt(counts.size() * 4);
++    d_sel.copy_from_host(selected.data(), d_sel.bytes());
++    d_cnt.copy_from_host(counts.data(), d_cnt.bytes());
++    WorkspaceArena ws(ops::sparse_softmax_attention_workspace_bytes(tokens));
++    Tensor t_out(d_out.data(), DType::BF16, {kDim, 16, tokens});
++    ops::sparse_softmax_attention(Tensor(d_q.data(), DType::BF16, {kDim, 16, tokens}),
++                                  Tensor(d_first.data(), DType::I32, {1}),
++                                  Tensor(d_sel.data(), DType::I32, {kTop, tokens}),
++                                  Tensor(d_cnt.data(), DType::I32, {tokens}), cache, scale, ws,
++                                  t_out, nullptr);
++    cuda_synchronize();
++    int failures = verify_reduction("sparse union disjoint empty tiles",
++                                    from_device_bf16(d_out.data(), q.size()), expected,
++                                    {4.0e-3, 1.0e-4, 2.0 * 3.90625e-3});
++    for (auto* buf : {&d_k, &d_v, &d_ks, &d_vs, &d_table, &d_first, &d_q, &d_out, &d_sel, &d_cnt})
++        failures += buf->verify_guards("sparse union disjoint empty tiles");
++    return failures;
++}
++
+ // sparse_attention_enter writes the queries and the cache rows of rmsnorm_rope and kv_cache_append,
+ // byte for byte, over a page boundary too, and nothing else of the cache.
+ int enter(int first_position, int tokens, int kv_heads, int group, std::uint32_t seed) {
+@@ -633,13 +780,18 @@ int main() {
+     }
+     int failures = 0;
+     if (!std::getenv("NINFER_TEST_VOLTA_ALIGNMENT")) {
+-        for (int gap : {18, 32})
+-            for (int dominant : {0, 64}) failures += probability_tail(gap, dominant);
++        for (int positions : {2048, 2052})
++            for (int gap : {18, 32})
++                for (int dominant : {0, 64})
++                    failures += probability_tail(gap, dominant, positions);
++        failures += sparse_union_disjoint();
+     }
+     for (int width : {63, 64, 65}) {
+         for (bool offset : {false, true})
+             failures += run(KvCacheStorage::Fp8E4M3Row256, 0, width, 1337, 2, 8, false, false, offset);
+     }
++    failures += run(KvCacheStorage::Fp8E4M3Row256, 2040, 72, 9172u, 2, 8);
++    failures += run(KvCacheStorage::Fp8E4M3Row256, 10000, 64, 9173u, 2, 8);
+     if (std::getenv("NINFER_TEST_VOLTA_ALIGNMENT") || std::getenv("NINFER_TEST_VOLTA_REGRESSIONS"))
+         return failures;
+     for (const KvCacheStorage storage :
+-- 
+2.53.0
+
