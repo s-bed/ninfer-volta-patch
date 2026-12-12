@@ -1,0 +1,249 @@
+{
+  "patch": {
+    "file": "patches/0004-sm70-qsa-block-union.patch",
+    "sha256": "31424ab67daaccae25a0031ff4e25ebcbeed9d81d67ef39b2a7e66ad6b049925"
+  },
+  "tree_sha": "7768c031bbcc35ca556862b72e8d92e080a9c03a",
+  "binaries": {
+    "p1_ninfer_serve": {
+      "path": ".work/p1-build/apps/ninfer-serve",
+      "sha256": "3980a457d09ba6a0d22a3b51a5f0d5411de949aa59a036c9552e93e1f6eaa236"
+    },
+    "baseline_patched_ninfer_serve": {
+      "path": ".work/main-535a04a-build/apps/ninfer-serve",
+      "sha256": "6fd61b0b2f2d991d766f8fa4c015a0c69e3b749dd8ebb98cbce15b59eda40615"
+    }
+  },
+  "cubin_sm70": {
+    "classify_tiles_volta": {
+      "reg": 23,
+      "stack": 0,
+      "local": 0,
+      "shared": 16400
+    },
+    "qsa_volta_hmma_union_kernel_sparse": {
+      "reg": 134,
+      "stack": 0,
+      "local": 0,
+      "dynamic_shared": 66944
+    },
+    "qsa_volta_hmma_union_kernel_dense": {
+      "reg": 135,
+      "stack": 0,
+      "local": 0,
+      "dynamic_shared": 66944
+    },
+    "sparse_volta_q16_fallback": {
+      "reg": 127,
+      "stack": 0,
+      "local": 0,
+      "shared": 26528
+    }
+  },
+  "nsight_8k_profile": {
+    "total_cuda_ms": 2496.89,
+    "qsa_total_ms": 270.65,
+    "qsa_kernels": {
+      "union_sparse_ms": 222.78,
+      "fallback_ms": 26.38,
+      "union_dense_ms": 20.74,
+      "classify_ms": 0.75
+    },
+    "baseline_total_cuda_ms": 2754.43,
+    "baseline_qsa_ms": 525.96
+  },
+  "paired_speed_chunk2048": {
+    "main_535a04a": {
+      "8192": {
+        "prefill_tps": 2955.37,
+        "engine_ttft_s": 2.772,
+        "peak_vram_mib": 24868,
+        "tokens_sha256": "2a31d4cdc7dedae7b9a4bee580850d803d7cb1044c6f8ab6a2cb64cf169090b1"
+      },
+      "32768": {
+        "prefill_tps": 2938.7,
+        "engine_ttft_s": 11.151,
+        "peak_vram_mib": 24868,
+        "tokens_sha256": "38d6bb36705e78b93d29afa472e9fa56c1e41cbeb19e3dab5cdc24ebb1185dfe"
+      }
+    },
+    "p1": {
+      "8192": {
+        "prefill_tps": 3248.27,
+        "engine_ttft_s": 2.522,
+        "peak_vram_mib": 24868,
+        "tokens_sha256": "2a31d4cdc7dedae7b9a4bee580850d803d7cb1044c6f8ab6a2cb64cf169090b1"
+      },
+      "32768": {
+        "prefill_tps": 3148.65,
+        "engine_ttft_s": 10.408,
+        "peak_vram_mib": 24868,
+        "tokens_sha256": "38d6bb36705e78b93d29afa472e9fa56c1e41cbeb19e3dab5cdc24ebb1185dfe"
+      }
+    }
+  },
+  "matched_q4_long_context_chunk4096": [
+    {
+      "depth": 32768,
+      "prompt_tokens": 32768,
+      "output_tokens": 1000,
+      "prefill_tps": 3219.18,
+      "prefill_s": 10.179,
+      "client_decode_tps": 123.22,
+      "engine_decode_tps": 123.23,
+      "peak_vram_mib": 31066,
+      "tokens_sha256": "147e9a328eb7183a67e37ee4cd8aac9a54b794ac1a9cc80fa77d3d47e718dfea",
+      "speculative": {
+        "accepted_per_position": [
+          291,
+          125,
+          59,
+          22,
+          6,
+          3,
+          0
+        ],
+        "accepted_tokens": 506,
+        "backend": "dflash2",
+        "draft_window": 7,
+        "drafted_tokens": 3444,
+        "fallback_steps": 1,
+        "ngram_accepted_tokens": 0,
+        "ngram_archive": {
+          "bound": false,
+          "enabled": false,
+          "generation": 0,
+          "published": false,
+          "sampling_seed": null,
+          "session_bytes": 0,
+          "sources": 0,
+          "total_bytes": 0
+        },
+        "ngram_archive_accepted_tokens": 0,
+        "ngram_archive_drafted_tokens": 0,
+        "ngram_archive_rounds": 0,
+        "ngram_drafted_tokens": 0,
+        "ngram_rounds": 0,
+        "rounds": 492,
+        "rounds_per_window": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          492
+        ],
+        "window_transitions": 34
+      }
+    },
+    {
+      "depth": 65536,
+      "prompt_tokens": 65536,
+      "output_tokens": 1000,
+      "prefill_tps": 3142.07,
+      "prefill_s": 20.858,
+      "client_decode_tps": 107.09,
+      "engine_decode_tps": 107.09,
+      "peak_vram_mib": 31066,
+      "tokens_sha256": "47cf90bab08754316cdb388e7dc1bc77d41c34768c77d4b2f4629b57d91184ce",
+      "speculative": {
+        "accepted_per_position": [
+          291,
+          92,
+          30,
+          8,
+          1,
+          0,
+          0
+        ],
+        "accepted_tokens": 422,
+        "backend": "dflash2",
+        "draft_window": 7,
+        "drafted_tokens": 4039,
+        "fallback_steps": 0,
+        "ngram_accepted_tokens": 0,
+        "ngram_archive": {
+          "bound": false,
+          "enabled": false,
+          "generation": 0,
+          "published": false,
+          "sampling_seed": null,
+          "session_bytes": 0,
+          "sources": 0,
+          "total_bytes": 0
+        },
+        "ngram_archive_accepted_tokens": 0,
+        "ngram_archive_drafted_tokens": 0,
+        "ngram_archive_rounds": 0,
+        "ngram_drafted_tokens": 0,
+        "ngram_rounds": 0,
+        "rounds": 577,
+        "rounds_per_window": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          577
+        ],
+        "window_transitions": 34
+      }
+    },
+    {
+      "depth": 131072,
+      "prompt_tokens": 131072,
+      "output_tokens": 1000,
+      "prefill_tps": 3000.69,
+      "prefill_s": 43.681,
+      "client_decode_tps": 117.66,
+      "engine_decode_tps": 117.67,
+      "peak_vram_mib": 31066,
+      "tokens_sha256": "3777ba2118786375f57ea269988f93b7b24a23ea39b4c55ea63dba72b22e886d",
+      "speculative": {
+        "accepted_per_position": [
+          281,
+          121,
+          57,
+          24,
+          12,
+          6,
+          3
+        ],
+        "accepted_tokens": 504,
+        "backend": "dflash2",
+        "draft_window": 7,
+        "drafted_tokens": 3465,
+        "fallback_steps": 0,
+        "ngram_accepted_tokens": 0,
+        "ngram_archive": {
+          "bound": false,
+          "enabled": false,
+          "generation": 0,
+          "published": false,
+          "sampling_seed": null,
+          "session_bytes": 0,
+          "sources": 0,
+          "total_bytes": 0
+        },
+        "ngram_archive_accepted_tokens": 0,
+        "ngram_archive_drafted_tokens": 0,
+        "ngram_archive_rounds": 0,
+        "ngram_drafted_tokens": 0,
+        "ngram_rounds": 0,
+        "rounds": 495,
+        "rounds_per_window": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          495
+        ],
+        "window_transitions": 23
+      }
+    }
+  ]
+}

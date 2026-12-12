@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+### 35B sparse QSA BlockUnion prefill (P1)
+
+`patches/0004-sm70-qsa-block-union.patch` ports the 8-query `BlockUnion`
+shared-KV prefill path from `drcain1/ninfer-volta` (`ccad49ba`) to
+`ninfer-all`'s `Q16/KV2` FP8 row-scaled sparse attention route (`tokens >= 64`)
+on SM70. `classify_tiles_volta` groups eight consecutive queries into dense
+prefix, sparse block union (up to `1,280` unique 4-token blocks), or fallback
+tiles using the existing `WorkspaceArena` (`0 MiB` peak VRAM change).
+`qsa_volta_hmma_union_kernel` shares one vectorized 16-byte FP8 dequantization
+and transposed `V_t` tile across all eight warps under 96 KiB SMEM carveout
+while preserving per-head power-of-two query scaling, `pv_scale = 2^15`, and
+exact FP32 subnormal-probability accumulation without stack spills (`STACK:0
+LOCAL:0` on all four kernels, eliminating the prior `STACK:256` spill).
+
+In the 35B 8K Nsight prefill trace, QSA kernel time fell from `526.0 ms` to
+`270.7 ms` (`1.94×` faster; total CUDA time `2,754.4 → 2,496.9 ms`). Paired
+warm-cache chunk-2048 NVFP4 prefill rose `+9.9%` at 8K (`2,955.37 → 3,248.27
+tok/s`) and `+7.1%` at 32K (`2,938.70 → 3,148.65 tok/s`). Matched Q4 chunk-4096
+cold prefill rose to `3,219.18` (+8.2%), `3,142.07` (+8.4%), and `3,000.69`
+(+10.3%) tok/s at 32K, 64K, and 128K. `ninfer_sparse_attention_test`,
+`compute-sanitizer` `memcheck` and `racecheck`, and 35B 8,191-token perplexity
+(`38.8114` vs stock `38.8504`) all pass. [P1 results](results/sm70-p1/README.md)
+
 ### 35B BF16 n-gram table with disk residency baseline
 
 Switched Qwen4-35B-A3B from the RAM-resident `IQ4_NL` n-gram table to the

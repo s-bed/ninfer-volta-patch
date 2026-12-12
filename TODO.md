@@ -228,7 +228,8 @@ Ordered by `(expected ms/round saved) / (implementation & token cost)`.
 
 ## 3. Priority Tier 2 — High-ROI Prefill Optimizations
 
-### `[ ]` P1. 35B Sparse QSA `BlockUnion` (8-Query KV Sharing) + Transposed `V_t` (`526 ms → ~201 ms` at 8K)
+### `[x]` P1. 35B Sparse QSA `BlockUnion` (8-Query KV Sharing) + Transposed `V_t` (`526 ms → 270.7 ms` at 8K)
+- **Status (2026-12-12, complete)**: `patches/0004-sm70-qsa-block-union.patch` ports `classify_tiles_volta` (`REG:23 STACK:0`), `qsa_volta_hmma_union_kernel<Dense>` (`REG:134–135 STACK:0 LOCAL:0`, 8 queries sharing vectorized 16-byte FP8 `dequant_fp8_16` K/V loads and transposed `V_t` under 96 KiB SMEM carveout), and a `STACK:0` 128-thread 3-CTA/SM fallback (`REG:127`) while preserving `pv_scale = 2^15`, per-head power-of-two `qscale`, and exact FP32 accumulation of subnormal FP16 probabilities. 8K QSA dropped `526.0 → 270.7 ms` (`1.94×` faster; total 8K CUDA time `2,754.4 → 2,496.9 ms`). Paired chunk-2048 NVFP4 prefill rose `+9.9%` at 8K (`2,955 → 3,248 tok/s`) and `+7.1%` at 32K (`2,939 → 3,149 tok/s`) with `0 MiB` extra VRAM. Matched Q4 chunk-4096 prefill rose `+8.2% / +8.4% / +10.3%` at 32K/64K/128K (`3,219 / 3,142 / 3,001 tok/s`, surpassing the archived donor at 64K and 128K). `ninfer_sparse_attention_test` (+dense/sparse/empty-tile/fallback/sparse-tail cases), `memcheck` (0 errors), `racecheck` (0 hazards), and 35B 8,191-token perplexity (`38.8114` vs stock `38.8504`) all pass. [Results](results/sm70-p1/README.md)
 - **Budget**: Medium (~30K context tokens; `src/ops/sparse_attention/volta.cu`).
 - **Expected gain**: **`-300 to -325 ms` on 35B 8K prefill (+11–13% total 35B prefill throughput, `2,963 → ~3,350+ tok/s`)**, scaling linearly to `-1.3 s` at 32K and `-5.2 s` at 128K.
 - **Evidence & root cause**:
