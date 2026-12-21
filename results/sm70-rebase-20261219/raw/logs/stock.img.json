@@ -1,0 +1,45 @@
+{
+ "label": "stock",
+ "1024": {
+  "runs": [
+   0.392,
+   0.385,
+   0.394,
+   0.403
+  ],
+  "median": 0.39,
+  "min": 0.385
+ },
+ "1920": {
+  "runs": [
+   4.656,
+   0.914,
+   0.893,
+   0.901
+  ],
+  "median": 0.91,
+  "min": 0.893
+ },
+ "2560": {
+  "runs": [
+   11.649,
+   1.519,
+   1.516,
+   1.516
+  ],
+  "median": 1.52,
+  "min": 1.516
+ },
+ "read2560": [
+  {
+   "s": 1.89,
+   "correct": true,
+   "text": "Based on the provided log:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Status:** WARN"
+  },
+  {
+   "s": 1.85,
+   "correct": true,
+   "text": "Based on the provided log:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Status:** WARN"
+  }
+ ]
+}

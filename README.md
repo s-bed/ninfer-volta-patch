@@ -1,6 +1,6 @@
 # ninfer-volta-patch
 
-This repository carries a Git mail patch for running `ninfer-all` on the Tesla PG500-216 (Volta, SM70). It targets `iamwavecut/ninfer-all` release `2026-12-09.1` at `b38f001951f94dfc252dd65b0d1f9b55705c2f54`. The kernel donor is `drcain1/ninfer-volta` at `ccad49ba1236aeff0fc82e5d806bde1aa9250775`. The build uses the donor's vendored CUTLASS v4.4.2 headers at `da5e086dab31d63815acafdac9a9c5893b1c69e2`. Source attributions and license notices are included in the patch. [Mail patch](patches/0001-volta-prefill.patch)
+This repository carries a Git mail patch for running `ninfer-all` on the Tesla PG500-216 (Volta, SM70). It targets `iamwavecut/ninfer-all` release `2026-12-19.11` at `474a055cb43a3327ef132fbf3a3e3333b9585fa7`. The benchmark tables below were measured on the previous base, release `2026-12-09.1` (`b38f0019`); the [2026-12-19.11 rebase qualification](results/sm70-rebase-20261219/README.md) covers the current base. The kernel donor is `drcain1/ninfer-volta` at `ccad49ba1236aeff0fc82e5d806bde1aa9250775`. The build uses the donor's vendored CUTLASS v4.4.2 headers at `da5e086dab31d63815acafdac9a9c5893b1c69e2`. Source attributions and license notices are included in the patch. [Mail patch](patches/0001-volta-prefill.patch)
 
 The patch adds dense INT8 prefill for Qwen3.8-27B, sparse FP8 prefill for Qwen4-35B-A3B, two-stage gated delta net kernels, and CUTLASS FP16 projections with FP32 accumulation. It also adds packed projections for narrow decode and specialized kernels for MTP and DFlash2. Eligible weight tiles are packed as the engine loads or restores them on the device. Both models use the upstream `ninfer-all` artifact format. [Native build and decode qualification](results/sm70-decode/carbon-review/README.md)
 
@@ -78,13 +78,20 @@ Run these commands from the root of this repository in Bash. Install Git, CUDA T
 patch_repo=$PWD
 mkdir -p .work
 
-git clone --branch 2026-12-09.1 https://github.com/iamwavecut/ninfer-all.git .work/ninfer-all
-git -C .work/ninfer-all switch -c volta-sm70 b38f001951f94dfc252dd65b0d1f9b55705c2f54
+git clone --branch 2026-12-19.11 https://github.com/iamwavecut/ninfer-all.git .work/ninfer-all
+git -C .work/ninfer-all switch -c volta-sm70 474a055cb43a3327ef132fbf3a3e3333b9585fa7
 git -C .work/ninfer-all am "$patch_repo/patches/0001-volta-prefill.patch"
 git -C .work/ninfer-all am "$patch_repo/patches/0002-sm70-swa-hmma.patch"
 git -C .work/ninfer-all am "$patch_repo/patches/0003-sm70-q4-topk-paired.patch"
 git -C .work/ninfer-all am "$patch_repo/patches/0004-sm70-qsa-block-union.patch"
 git -C .work/ninfer-all am "$patch_repo/patches/0005-sm70-q6k-moe-prefill.patch"
+git -C .work/ninfer-all am "$patch_repo/patches/0006-sm70-vision-packed-attn-hmma.patch"
+git -C .work/ninfer-all am "$patch_repo/patches/0007-sm70-vision-attn-single-pass.patch"
+git -C .work/ninfer-all am "$patch_repo/patches/0008-sm70-vision-attn-kv-prefetch.patch"
+git -C .work/ninfer-all am "$patch_repo/patches/0009-sm70-bf16-wide-route-odd-k.patch"
+git -C .work/ninfer-all am "$patch_repo/patches/0010-tests-softmax-plain-packed-only.patch"
+git -C .work/ninfer-all am "$patch_repo/patches/0011-sm70-vision-attn-fp32-score-scale.patch"
+git -C .work/ninfer-all am "$patch_repo/patches/0012-sm70-vision-attn-tail-and-range.patch"
 
 git clone https://github.com/drcain1/ninfer-volta.git .work/ninfer-volta
 git -C .work/ninfer-volta checkout --detach ccad49ba1236aeff0fc82e5d806bde1aa9250775

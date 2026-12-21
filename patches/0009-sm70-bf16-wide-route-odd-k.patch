@@ -1,0 +1,118 @@
+From edfc9873dd81cf077517d50128a79f088545a487 Mon Sep 17 00:00:00 2001
+From: RodrigoR78 <RodrigoR78@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 23:41:46 +0000
+Subject: [PATCH 09/11] sm70: FP16 wide route for BF16 weights whose K is not a
+ multiple of 64 (vision fc2)
+
+Counterpart of our earlier sm70 vision-tower change (linears -> FP16 expand +
+CUTLASS SM70 GEMM). With 0001-0005 the Q4/Q5 part of that change is already
+covered by s-bed's sm70 wide route (CUTLASS FP16 GEMM, sm70_gemm.cu), so what
+is ported is the remaining hole it leaves: the Qwen vision tower's fc2 has a
+BF16 weight with K = 4304 (not a multiple of the small-T route's 64-value
+chunk), so sm70::covers() was false and the call fell to cublasGemmEx on BF16,
+which Volta runs as a SIMT magma_sgemmEx kernel: 17.6 ms x 27 layers = 494 ms
+of a 2560 px image.
+
+sm70::wide_only_format() admits BF16 with K % 8 == 0 and K % 64 != 0 to the
+wide FP16 route from sm70::takes(tokens) (65+ columns) up; smaller widths keep
+the format's own kernels. capacity() sizes it through split_capacity(), so
+linear_workspace_capacity_bytes stays exact. Same saturation handling as every
+other covered BF16 weight. NINFER_VOLTA_Q45_GEMM=0 disables it.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ src/ops/linear/sm70/sm70_project.cu | 14 +++++++++++++-
+ src/ops/linear/sm70/sm70_project.h  | 15 +++++++++++++--
+ tests/ops/linear/test_bf16_a16.cpp  |  4 ++--
+ 3 files changed, 28 insertions(+), 5 deletions(-)
+
+diff --git a/src/ops/linear/sm70/sm70_project.cu b/src/ops/linear/sm70/sm70_project.cu
+index a3b704da121326ca69034b6e703a186a525f6569..74313f4c3fcd2736e3b3049217d85913f7480268 100644
+--- a/src/ops/linear/sm70/sm70_project.cu
++++ b/src/ops/linear/sm70/sm70_project.cu
+@@ -12,6 +12,7 @@
+ #include "ops/linear/sm70/sm70_small.h"
+ 
+ #include <algorithm>
++#include <cstdlib>
+ #include <stdexcept>
+ 
+ namespace ninfer::ops::detail::sm70 {
+@@ -272,8 +273,19 @@ bool covered_format(QType format, std::int32_t k) {
+     return dequantizable_format(format) && k % chunk == 0;
+ }
+ 
++bool wide_only_format(QType format, std::int32_t k) {
++    // NINFER_VOLTA_Q45_GEMM=0 restores the BF16 cuBLAS route (SIMT on Volta) for these shapes.
++    static const bool enabled_by_env = [] {
++        const char* v = std::getenv("NINFER_VOLTA_Q45_GEMM");
++        return !(v != nullptr && v[0] == '0');
++    }();
++    return enabled_by_env && format == QType::BF16 && k % 8 == 0 && k % 64 != 0;
++}
++
+ bool covers(const Weight& w, std::int32_t tokens) {
+-    return enabled() && tokens >= 1 && covered_format(w.qtype, w.k) && dequantizable(w);
++    if (!enabled() || tokens < 1) { return false; }
++    if (covered_format(w.qtype, w.k)) { return dequantizable(w); }
++    return wide_only_format(w.qtype, w.k) && takes(tokens) && dequantizable(w);
+ }
+ 
+ std::size_t covered_bytes(QType format, std::int32_t max_rows, std::int32_t k,
+diff --git a/src/ops/linear/sm70/sm70_project.h b/src/ops/linear/sm70/sm70_project.h
+index 1dc7dd9e5866b0fe86793efaf81e6c22953a6af3..dd174041f8421bd842a97a0027e0eaa3e956fb8d 100644
+--- a/src/ops/linear/sm70/sm70_project.h
++++ b/src/ops/linear/sm70/sm70_project.h
+@@ -92,6 +92,11 @@ void swiglu(const Activation& x, const Weight& gate, const Weight* up, Tensor& o
+ // Whether a dense weight of this format and input width has both routes (whole chunks of the
+ // small-T route: 128 values for T2, 64 for the other formats).
+ [[nodiscard]] bool covered_format(QType format, std::int32_t k);
++// Dense formats the small-T route cannot take (K not a whole 64-value chunk) but the wide route can:
++// BF16 weights with K a multiple of 8, such as the Qwen vision tower's fc2 (K = 4304). They take the
++// FP16 route from sm70::takes(tokens) up and stay on the format's own kernels below it.
++// NINFER_VOLTA_Q45_GEMM=0 turns this route off.
++[[nodiscard]] bool wide_only_format(QType format, std::int32_t k);
+ [[nodiscard]] bool covers(const Weight& w, std::int32_t tokens);
+ 
+ // Workspace over [min_tokens, max_tokens] for parents of up to `max_rows` rows when the format is
+@@ -126,8 +131,14 @@ void swiglu_for(const Activation& x, const Weight& gate, const Weight* up, Tenso
+ template <class Routes>
+ std::size_t capacity(QType format, std::int32_t max_rows, std::int32_t k, std::int32_t min_tokens,
+                      std::int32_t max_tokens, LinearPolicy policy, Routes&& routes) {
+-    if (!enabled() || !covered_format(format, k)) { return routes(min_tokens, max_tokens); }
+-    return covered_bytes(format, max_rows, k, min_tokens, max_tokens, policy);
++    if (enabled() && covered_format(format, k)) {
++        return covered_bytes(format, max_rows, k, min_tokens, max_tokens, policy);
++    }
++    if (enabled() && wide_only_format(format, k)) {
++        return split_capacity(min_tokens, max_tokens, workspace_bytes(max_rows, k, max_tokens),
++                              routes);
++    }
++    return routes(min_tokens, max_tokens);
+ }
+ 
+ } // namespace ninfer::ops::detail::sm70
+diff --git a/tests/ops/linear/test_bf16_a16.cpp b/tests/ops/linear/test_bf16_a16.cpp
+index 477fbfc9bdb7d38c9ca8a7b2bb7745eff6c89119..43fc63bfbf6a7585242d52e7fb3f9cca68d28645 100644
+--- a/tests/ops/linear/test_bf16_a16.cpp
++++ b/tests/ops/linear/test_bf16_a16.cpp
+@@ -314,14 +314,14 @@ int run_general_bf16_linear() {
+         // shapes take a few tower widths (a 70-token frame has 630 patches).
+         const std::vector<int> widths =
+             n > 4096 && k > 4096 ? std::vector<int>{1, 2}
+-            : k == 1152 || k == 768 || k == 4304 ? std::vector<int>{9, 63, 64, 70, 630}
++            : k == 1152 || k == 768 || k == 4304 ? std::vector<int>{9, 63, 64, 65, 70, 300, 630}
+                                                  : std::vector<int>{1, 2, 3, 7, 8, 9, 12, 15, 16,
+                                                                     17, 32, 33, 128};
+         for (int tokens : widths) { failures += run_bf16_linear_case(weight, tokens); }
+         // FP32 results: the vision tower's projections at its widths and the small shapes at the
+         // GEMV, SIMT and cuBLAS widths.
+         if (n <= 4096 || k <= 4096) {
+-            for (int tokens : k == 1152 || k == 768 || k == 4304 ? std::vector<int>{9, 64, 630}
++            for (int tokens : k == 1152 || k == 768 || k == 4304 ? std::vector<int>{9, 64, 65, 630}
+                                                                  : std::vector<int>{1, 8, 9, 16, 17, 33,
+                                                                                     128}) {
+                 failures += run_bf16_linear_case(weight, tokens, false, true);
+-- 
+2.43.0
+

@@ -1,0 +1,7 @@
+NUMCHECK T=512 S=2 maxlogit_log2=139.20 max_abs=0.00417 max_abs/maxref=0.00209 max_rel(floor5%)=0.00512 relL2=0.001140
+NUMCHECK T=1000 S=3 maxlogit_log2=145.68 max_abs=0.00465 max_abs/maxref=0.00232 max_rel(floor5%)=0.00674 relL2=0.001148
+packed_softmax_attention D=72 T=4096 S=1 contiguous plain probability-tail: reduction criterion failed at index 0 actual=0 reference=0.108509
+packed_softmax_attention D=72 T=2100 S=2 interleaved-qkv cu-arena probability-tail: reduction criterion failed at index 1152000 actual=10.4375 reference=10.5247
+packed_softmax_attention D=72 T=1000 S=3 interleaved-qkv cu-arena wide-range: non-finite value at index 0
+packed_softmax_attention D=72 T=960 S=3 contiguous uniform wide-range: non-finite value at index 0
+packed_softmax_attention failures=4

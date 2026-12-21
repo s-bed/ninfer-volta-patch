@@ -1,27 +1,6 @@
---- a/src/runtime/engine/model_instance.cpp
-+++ b/src/runtime/engine/model_instance.cpp
-@@ -368,7 +368,7 @@
-         options.max_concurrency      = 1;
-         options.max_concurrency_auto = false;
-         options.max_pending_requests = 1;
--        options.prefill_chunk        = 1024;
-+        options.prefill_chunk        = 2048;
-         options.kv_capacity          = KvCapacityPolicy::explicit_capacity(options.max_context);
-         options.speculative          = {};
-         options.enable_vision        = false;
---- a/src/models/qwen3_5/program/program_impl.cpp
-+++ b/src/models/qwen3_5/program/program_impl.cpp
-@@ -1164,6 +1164,7 @@
-                 result.processed_tokens > nominal) {
-                 throw std::logic_error("causal score Prefill made invalid progress");
-             }
-+            std::fprintf(stderr, "QUAL_FORWARD %u\n", result.processed_tokens);
-             const std::uint32_t chunk_begin = cursor;
-             cursor += result.processed_tokens;
-             text_kv_addresses->commit_frontier(*address, cursor);
 --- a/apps/perplexity/main.cpp
 +++ b/apps/perplexity/main.cpp
-@@ -735,8 +735,7 @@
+@@ -779,8 +779,7 @@
            {"fast_prefill_kernel", options.fast_prefill_kernel},
            {"stride_tokens", options.disjoint ? options.context : options.stride},
            {"windows", options.disjoint ? "disjoint" : "sliding"},
@@ -29,16 +8,26 @@
 -          {"score_tile_tokens", 1024},
 +          {"prefill_chunk_tokens", 2048},
            {"kv_dtype", kv_name(kv)},
+           {"qsa_indexer_dtype", ninfer::qsa_indexer_dtype_name(options.qsa_indexer_dtype)},
            {"loop_kv", ninfer::product::loop_kv_name(options.loop_kv)},
-           {"loop_adapter", options.loop_depth.adapter.empty()
+--- a/src/models/qwen3_5/program/program_impl.cpp
++++ b/src/models/qwen3_5/program/program_impl.cpp
+@@ -1181,6 +1181,7 @@
+                 result.processed_tokens > nominal) {
+                 throw std::logic_error("causal score Prefill made invalid progress");
+             }
++            std::fprintf(stderr, "QUAL_FORWARD %u\n", result.processed_tokens);
+             const std::uint32_t chunk_begin = cursor;
+             cursor += result.processed_tokens;
+             text_kv_addresses->commit_frontier(*address, cursor);
 --- a/src/models/qwen4_exp/executor.cpp
 +++ b/src/models/qwen4_exp/executor.cpp
 @@ -1,3 +1,4 @@
 +#include "qualification_head.h"
  #include "models/qwen4_exp/executor.h"
- 
- #include "core/arena.h"
-@@ -6628,6 +6629,17 @@
+ #include "models/qwen4_exp/verification.h"
+ #include "models/qwen4_exp/expert_budget.h"
+@@ -8697,6 +8698,17 @@
      // last column in a branch pass.
      void run_head(std::span<const Part> parts, RankState& rank, std::int32_t t,
                    std::uint32_t logit_rows) {
@@ -56,85 +45,42 @@
          const Tensor head_mixed = head_input(parts, rank, final_mixer, t, logit_rows);
          Tensor logits(rank.logits, DType::BF16,
                        {static_cast<std::int32_t>(config.vocab_size), head_mixed.ne[1]});
---- a/src/runtime/engine/qwen4_exp_core.cpp
-+++ b/src/runtime/engine/qwen4_exp_core.cpp
-@@ -1,3 +1,4 @@
-+#include "qualification_head.h"
- #include "runtime/engine/qwen4_exp_core.h"
- 
- #include "artifact/formats.h"
-@@ -3799,7 +3800,7 @@
-             throw std::invalid_argument("score: invalid token window");
-         }
-         // Logits for position p predict token p + 1; the executor keeps at most 512 logit rows.
--        const std::uint32_t chunk = std::min<std::uint32_t>(executor.options().prefill_chunk, 512);
-+        const std::uint32_t chunk = executor.options().prefill_chunk;
-         executor.reset(0);
-         // Scoring reads the model as a completion runs it, LoopCD-Hidden on.
-         executor.set_loop_cd(0, true);
-@@ -3809,33 +3810,38 @@
-         RankBinding bind(device, executor.head_rank());
-         for (std::uint32_t at = 0; at + 1 < n; at += chunk) {
-             const std::uint32_t count = std::min(chunk, n - 1 - at);
--            // A chunk before the first target only extends the context.
--            executor.forward(0, std::span<const TokenId>(tokens).subspan(at, count),
--                             first_target > at + count ? 0 : count);
--            // Rows predicting targets [at + 1, at + count].
--            const std::uint32_t first_row = first_target > at + 1 ? first_target - at - 1 : 0;
--            if (first_row >= count) { continue; }
--            const std::uint32_t rows = count - first_row;
--            std::vector<std::int32_t> targets(rows);
--            for (std::uint32_t i = 0; i < rows; ++i) {
--                targets[i] = tokens[at + 1 + first_row + i];
--            }
--            const cudaStream_t stream = executor.head_stream();
--            CUDA_CHECK(cudaMemcpyAsync(score_targets.p, targets.data(), rows * 4,
--                                       cudaMemcpyHostToDevice, stream));
--            const Tensor all = executor.logits(count);
--            const Tensor logits(static_cast<__nv_bfloat16*>(all.data) +
--                                    std::size_t(first_row) * all.ne[0],
--                                DType::BF16, {all.ne[0], static_cast<std::int32_t>(rows)});
--            const Tensor target_ids(score_targets.p, DType::I32, {static_cast<std::int32_t>(rows)});
--            Tensor result(score_out.p, DType::FP32, {static_cast<std::int32_t>(rows)});
--            ops::target_logprobs(logits, target_ids, static_cast<std::int32_t>(domain), result,
--                                 stream);
--            std::vector<float> host(rows);
--            CUDA_CHECK(cudaMemcpyAsync(host.data(), score_out.p, rows * 4, cudaMemcpyDeviceToHost,
--                                       stream));
--            CUDA_CHECK(ninfer::wait_for_stream(stream));
--            out.insert(out.end(), host.begin(), host.end());
-+            const auto ids = std::span<const TokenId>(tokens).subspan(at, count);
-+            const std::uint32_t begin = first_target > at + 1 ? first_target - at - 1 : 0;
-+            if (begin >= count) {
-+                executor.forward(0, ids, 0);
+@@ -10201,6 +10213,27 @@
+     // Executor::score.
+     void score(std::uint32_t s, std::span<const std::int32_t> tokens, std::size_t first_row,
+                const LogitRows& take) {
++        // Qualification: prompt calls of the full prefill chunk; run_head hands the scored rows
++        // over in head tiles of at most max_logit_rows (upstream scores in min(chunk, 512) calls).
++        for (std::size_t at = 0; at < tokens.size(); at += options.prefill_chunk) {
++            const auto part = tokens.subspan(at, std::min<std::size_t>(options.prefill_chunk, tokens.size() - at));
++            if (first_row >= at + part.size()) {
++                forward(s, part, 0, {});
 +                continue;
 +            }
-+            qualification::first_row = begin;
-+            qualification::tile_sink = [&](const Tensor& logits, int first_row, cudaStream_t stream) {
-+                const auto rows = static_cast<std::uint32_t>(logits.ne[1]);
-+                std::vector<std::int32_t> targets(rows);
-+                for (std::uint32_t i = 0; i < rows; ++i) {
-+                    targets[i] = tokens[at + 1 + first_row + i];
-+                }
-+                CUDA_CHECK(cudaMemcpyAsync(score_targets.p, targets.data(), rows * 4,
-+                                           cudaMemcpyHostToDevice, stream));
-+                const Tensor target_ids(score_targets.p, DType::I32, {static_cast<std::int32_t>(rows)});
-+                Tensor result(score_out.p, DType::FP32, {static_cast<std::int32_t>(rows)});
-+                ops::target_logprobs(logits, target_ids, static_cast<std::int32_t>(domain), result,
-+                                     stream);
-+                std::vector<float> host(rows);
-+                CUDA_CHECK(cudaMemcpyAsync(host.data(), score_out.p, rows * 4, cudaMemcpyDeviceToHost,
-+                                           stream));
-+                CUDA_CHECK(ninfer::wait_for_stream(stream));
-+                out.insert(out.end(), host.begin(), host.end());
++            qualification::first_row = first_row > at ? static_cast<int>(first_row - at) : 0;
++            qualification::tile_sink = [&](const Tensor& tile, int row, cudaStream_t) {
++                take(at + std::size_t(row), tile);
 +            };
 +            try {
-+                executor.forward(0, ids, 1);
++                forward(s, part, 1, {});
 +            } catch (...) {
 +                qualification::tile_sink = {};
 +                throw;
 +            }
 +            qualification::tile_sink = {};
-         }
-         executor.save_expert_profile();
-         return out;
++        }
++        return;
+         const ScoreRows rows{.take = &take, .first = first_row};
+         if (span_tokens == 0 || !options.hybrid_experts.record_profile.empty()) {
+             score_chunks(tokens, std::min(options.prefill_chunk, kScoreRows), rows,
+--- a/src/runtime/engine/model_instance.cpp
++++ b/src/runtime/engine/model_instance.cpp
+@@ -372,7 +372,7 @@
+         options.max_concurrency      = 1;
+         options.max_concurrency_auto = false;
+         options.max_pending_requests = 1;
+-        options.prefill_chunk        = 1024;
++        options.prefill_chunk        = 2048;
+         options.kv_capacity          = KvCapacityPolicy::explicit_capacity(options.max_context);
+         options.speculative          = {};
+         options.enable_vision        = false;

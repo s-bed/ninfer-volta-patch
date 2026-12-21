@@ -1,0 +1,625 @@
+[
+  {
+    "request_sha256": "e8db978a533ed341075d934a30549d50eb214c7c108584fcbed71974ae5f4278",
+    "tokens_sha256": "7eb30080b14f533d4729645f4eb0407473780232b03e0cd4d294776ba5495599",
+    "prompt_tokens": 131072,
+    "cached": 131071,
+    "computed": 1,
+    "output": 1000,
+    "prefill_tps": 3.3681121109527803,
+    "ttft_s": 0.3578513980610296,
+    "engine_ttft_s": 0.311940134,
+    "decode_tps": 26.97256881513933,
+    "wall_s": 37.440306011005305,
+    "peak_vram_mib": 22526,
+    "path": "shared_stable_prefix",
+    "text": "The city of Oakhaven had long suffered from the fragmentation of its public transit system. For decades, the network had been a patchwork of underfunded bus routes and a single, aging light rail line that served only the downtown core. As the population swelled and traffic congestion reached critical levels, the municipal council recognized that incremental fixes were no longer sufficient. The decision to rebuild the public transit network from the ground up was not made in a single meeting, but rather through a series of strategic deliberations that spanned three years. The primary objective was to create a seamless, high-frequency system that connected the sprawling suburban neighborhoods with the dense urban center. This required a shift from a hub-and-spoke model, which favored downtown commuters, to a grid-based network that prioritized connectivity between all major residential and commercial zones. The council established a dedicated Transit Rebuild Authority (TRA) to oversee the project, granting it the autonomy to make rapid decisions and bypass the usual bureaucratic hurdles. The initial feasibility studies indicated that a hybrid system, combining heavy rail for long-distance travel with light rail and bus rapid transit (BRT) for local connections, would offer the best balance of cost and capacity. This decision was controversial, as some advocates pushed for an all-rail solution, arguing that buses were inherently less reliable. However, the TRA\u2019s data showed that the cost of extending heavy rail to the outer suburbs was prohibitive, whereas BRT could be implemented quickly and at a fraction of the cost, providing immediate relief to the most congested corridors. The final plan, known as the \"Oakhaven Connect\" initiative, was approved by a narrow margin in a citywide referendum, signaling a cautious but hopeful public mandate for change.\n\nThe timeline for the Oakhaven Connect project was ambitious, designed to minimize disruption while maximizing efficiency. The project was divided into three distinct phases, each with specific milestones and deliverables. Phase One, lasting from 2024 to 2026, focused on the core infrastructure upgrades and the construction of the central light rail extension. This phase included the widening of existing tracks, the installation of new signaling systems, and the construction of three new stations in the downtown area. Phase Two, spanning 2026 to 2028, involved the rollout of the BRT network. This required the designation of dedicated bus lanes on major arterial roads, the construction of bus-only terminals, and the installation of smart traffic signal priority systems. Phase Three, from 2028 to 2030, was dedicated to the integration of the entire system, including the deployment of a unified ticketing system, the finalization of suburban rail links, and the full operational launch of the new network. The timeline was tight, with little room for error. To manage this, the TRA implemented a critical path method schedule, identifying the most time-sensitive tasks and allocating additional resources to them. Regular progress reviews were held with all stakeholders, including construction firms, utility companies, and local businesses, to ensure that any delays were identified and mitigated immediately. The project also included a robust public communication strategy, with monthly updates distributed through digital platforms and community town halls, keeping the residents informed about the progress and the expected disruptions.\n\nFinancing the Oakhaven Connect project was a complex challenge that required a multi-layered approach. The total estimated cost of the project was $4.5 billion, a figure that far exceeded the city\u2019s annual budget. To secure the necessary funds, the TRA developed a financing plan that combined federal grants, state infrastructure bonds, private investment, and local revenue streams. The federal government provided $1.2 billion in grants, primarily for the light rail components, which were deemed essential for reducing carbon emissions and improving air quality. The state government issued $1.5 billion in infrastructure bonds, backed by a dedicated sales tax increase on fuel and vehicle registrations. This tax increase was controversial but was supported by a promise that the revenue would be ring-fenced for transit purposes only. Private investment accounted for $800 million, attracted through public-private partnerships (PPPs) for the construction and operation of the new stations and terminals. These PPPs allowed private firms to design, build, and operate the facilities, with the city retaining ownership and receiving a share of the revenue from retail and advertising spaces. The remaining $1 billion was raised through a combination of municipal bonds and a dedicated transit fund, which was funded by a small surcharge on property taxes in the areas directly benefiting from the new infrastructure. This diversified financing strategy reduced the risk of any single source failing to deliver, ensuring that the project could proceed even if one stream of funding was delayed.\n\nThe fleet selection for the Oakhaven Connect system was a critical decision that would determine the long-term sustainability and user experience of the network. The TRA opted for a fully electric fleet, aligning with the city\u2019s broader climate goals. For the light rail,",
+    "generated_ids": null,
+    "model": "27b",
+    "engine": "ninfer-volta-patch",
+    "arm": "patched",
+    "depth": 131072,
+    "backend": "mtp",
+    "prefill_s": 0.296902231,
+    "decode_s": 37.03762911299999,
+    "finish": "output_limit",
+    "client_decode_tps": 26.93996420752799,
+    "speculative": {
+      "accepted_per_position": [
+        299,
+        176,
+        101,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted_tokens": 576,
+      "backend": "mtp",
+      "draft_window": 3,
+      "drafted_tokens": 1251,
+      "fallback_steps": 1,
+      "ngram_accepted_tokens": 0,
+      "ngram_archive": {
+        "bound": false,
+        "enabled": false,
+        "generation": 0,
+        "published": false,
+        "sampling_seed": null,
+        "session_bytes": 0,
+        "sources": 0,
+        "total_bytes": 0
+      },
+      "ngram_archive_accepted_tokens": 0,
+      "ngram_archive_drafted_tokens": 0,
+      "ngram_archive_rounds": 0,
+      "ngram_drafted_tokens": 0,
+      "ngram_rounds": 0,
+      "rounds": 417,
+      "rounds_per_window": [
+        0,
+        0,
+        418
+      ],
+      "window_transitions": 0
+    },
+    "endpoint": "/v1/completions",
+    "decode_intervals": [
+      {
+        "seconds": 0.999999961,
+        "committed_tokens": 30
+      },
+      {
+        "seconds": 0.999931136,
+        "committed_tokens": 24
+      },
+      {
+        "seconds": 0.999935458,
+        "committed_tokens": 27
+      },
+      {
+        "seconds": 1.000057417,
+        "committed_tokens": 30
+      },
+      {
+        "seconds": 0.999936518,
+        "committed_tokens": 31
+      },
+      {
+        "seconds": 1.00005937,
+        "committed_tokens": 20
+      },
+      {
+        "seconds": 0.999933098,
+        "committed_tokens": 25
+      },
+      {
+        "seconds": 1.000060207,
+        "committed_tokens": 17
+      },
+      {
+        "seconds": 0.999961434,
+        "committed_tokens": 30
+      },
+      {
+        "seconds": 0.999998109,
+        "committed_tokens": 26
+      },
+      {
+        "seconds": 1.000045233,
+        "committed_tokens": 33
+      },
+      {
+        "seconds": 0.999950215,
+        "committed_tokens": 25
+      },
+      {
+        "seconds": 1.000039442,
+        "committed_tokens": 27
+      },
+      {
+        "seconds": 0.999980975,
+        "committed_tokens": 24
+      },
+      {
+        "seconds": 1.000027164,
+        "committed_tokens": 34
+      },
+      {
+        "seconds": 0.999971218,
+        "committed_tokens": 28
+      },
+      {
+        "seconds": 0.999973401,
+        "committed_tokens": 33
+      },
+      {
+        "seconds": 1.000064912,
+        "committed_tokens": 27
+      },
+      {
+        "seconds": 1.000045354,
+        "committed_tokens": 37
+      },
+      {
+        "seconds": 0.999983169,
+        "committed_tokens": 23
+      },
+      {
+        "seconds": 0.999899929,
+        "committed_tokens": 22
+      },
+      {
+        "seconds": 1.00007998,
+        "committed_tokens": 24
+      },
+      {
+        "seconds": 0.999990006,
+        "committed_tokens": 28
+      },
+      {
+        "seconds": 0.999947476,
+        "committed_tokens": 27
+      },
+      {
+        "seconds": 1.000050246,
+        "committed_tokens": 26
+      },
+      {
+        "seconds": 0.999954918,
+        "committed_tokens": 26
+      },
+      {
+        "seconds": 1.000015235,
+        "committed_tokens": 26
+      },
+      {
+        "seconds": 0.999977933,
+        "committed_tokens": 23
+      },
+      {
+        "seconds": 0.999994834,
+        "committed_tokens": 27
+      },
+      {
+        "seconds": 1.000146629,
+        "committed_tokens": 26
+      },
+      {
+        "seconds": 0.999910119,
+        "committed_tokens": 30
+      },
+      {
+        "seconds": 1.000006494,
+        "committed_tokens": 25
+      },
+      {
+        "seconds": 1.000005615,
+        "committed_tokens": 29
+      },
+      {
+        "seconds": 0.999985125,
+        "committed_tokens": 29
+      },
+      {
+        "seconds": 1.000010244,
+        "committed_tokens": 24
+      },
+      {
+        "seconds": 0.99999825,
+        "committed_tokens": 27
+      }
+    ],
+    "peak_decode_tps": 36.998321978105004
+  },
+  {
+    "request_sha256": "02d7b5a70204b51edafd1ca87465503f38e95f66d7cea3951922dc7daf8edca1",
+    "tokens_sha256": "ed46d1235e430a7548be06542c9f52127abccfcb35da2f7638b39d406b9ef5cd",
+    "prompt_tokens": 32768,
+    "cached": 32767,
+    "computed": 1,
+    "output": 1000,
+    "prefill_tps": 15.391714753846692,
+    "ttft_s": 0.0810935040935874,
+    "engine_ttft_s": 0.067997078,
+    "decode_tps": 31.61514764488892,
+    "wall_s": 31.735626064008102,
+    "peak_vram_mib": 22526,
+    "path": "shared_stable_prefix",
+    "text": "The city of Oakhaven had long suffered from the fragmentation of its public transit system. For decades, the network had been a patchwork of underfunded bus routes, a single aging light rail line that rarely ran on time, and a lack of coordination between municipal agencies. The decision to rebuild the entire public transit network was not made in a single moment of inspiration, but rather emerged from a decade of escalating crises. The catalyst was the \"Winter of 2019,\" a severe cold snap that froze the old diesel buses and halted the light rail due to ice accumulation on the tracks. For three weeks, the city\u2019s workforce was stranded, leading to a measurable drop in economic output and a surge in traffic congestion that paralyzed the downtown core. This event shattered the political consensus that the existing system was merely inefficient; it revealed that it was fundamentally obsolete. The City Council, facing mounting pressure from business leaders, environmental groups, and frustrated commuters, convened a special task force in early 2020. Their mandate was clear: design a new, integrated, and sustainable transit network that could withstand extreme weather, reduce carbon emissions by fifty percent, and connect the sprawling suburban periphery to the urban core within thirty minutes. The resulting plan, known as the \"Oakhaven Mobility Initiative\" (OMI), was not just an infrastructure project; it was a social contract, promising equity, reliability, and modernity to a city that had been left behind by the rapid growth of its neighboring regions.\n\nThe decision-making process was fraught with intense debate and compromise. The primary point of contention was the mode of transport for the new backbone lines. The initial proposal favored a heavy rail system, modeled after major metropolitan hubs. However, a detailed cost-benefit analysis revealed that the population density in Oakhaven\u2019s outer districts did not justify the massive capital expenditure of heavy rail. Instead, the task force settled on a hybrid model: a central rapid transit corridor using electric multiple units (EMUs) on dedicated rights-of-way, supplemented by a high-frequency bus rapid transit (BRT) network for the feeder routes. This decision was controversial. Heavy rail advocates argued that it would signal permanence and prestige, while BRT proponents pointed to the flexibility and lower cost of buses. The compromise was reached after a series of public hearings where residents in the northern suburbs expressed fear that a heavy rail line would require extensive land acquisition, displacing small businesses. The BRT option, which could utilize existing arterial roads with dedicated lanes, was seen as less disruptive. Furthermore, the decision to electrify the entire fleet was driven by the city\u2019s aggressive climate goals. The task force determined that the grid could support the energy demand if paired with a new renewable energy procurement strategy, ensuring that the transit system would not merely reduce emissions but actively contribute to the city\u2019s net-zero target.\n\nThe timeline for the OMI was ambitious, stretching from 2021 to 2028. The first phase, focused on planning and environmental impact assessments, took eighteen months. This period was critical for securing federal and state grants, which required rigorous documentation of the project\u2019s social and environmental benefits. The second phase, from 2022 to 2025, was dedicated to the construction of the central rapid transit corridor. This involved the demolition of a disused freight rail line that ran through the city\u2019s industrial heartland. The third phase, from 2025 to 2027, focused on the deployment of the BRT network and the integration of digital ticketing systems. The final year, 2028, was reserved for soft launches, staff training, and full operational integration. The timeline was tight, leaving little room for error. To mitigate delays, the city adopted an accelerated permitting process, working with state regulators to streamline environmental reviews. This approach was not without risk; it required constant negotiation with community groups who were concerned about noise and construction disruption. The city established a dedicated community liaison office to address these concerns in real-time, offering temporary relocation assistance to businesses directly affected by the construction. This proactive approach helped maintain public support, even as the construction sites became a constant presence in the city\u2019s landscape.\n\nFinancing the OMI was a complex puzzle that required a multi-layered strategy. The city could not rely solely on its general fund, as the project\u2019s estimated cost of $4.2 billion far exceeded its annual budget. The primary source of funding was a combination of federal infrastructure grants and state matching funds, which covered approximately forty percent of the total cost. To secure these funds, the city had to demonstrate that the project would generate long-term economic benefits, such as increased property values and reduced healthcare costs due to improved air quality. The remaining sixty percent was financed through a mix of municipal bonds and a dedicated transit tax. The transit tax, a small surcharge on local sales, was controversial but ultimately approved by voters in",
+    "generated_ids": null,
+    "model": "27b",
+    "engine": "ninfer-volta-patch",
+    "arm": "patched",
+    "depth": 32768,
+    "backend": "mtp",
+    "prefill_s": 0.064970019,
+    "decode_s": 31.59877699200003,
+    "finish": "output_limit",
+    "client_decode_tps": 31.559461448660795,
+    "speculative": {
+      "accepted_per_position": [
+        306,
+        181,
+        87,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted_tokens": 574,
+      "backend": "mtp",
+      "draft_window": 3,
+      "drafted_tokens": 1271,
+      "fallback_steps": 1,
+      "ngram_accepted_tokens": 0,
+      "ngram_archive": {
+        "bound": false,
+        "enabled": false,
+        "generation": 0,
+        "published": false,
+        "sampling_seed": null,
+        "session_bytes": 0,
+        "sources": 0,
+        "total_bytes": 0
+      },
+      "ngram_archive_accepted_tokens": 0,
+      "ngram_archive_drafted_tokens": 0,
+      "ngram_archive_rounds": 0,
+      "ngram_drafted_tokens": 0,
+      "ngram_rounds": 0,
+      "rounds": 424,
+      "rounds_per_window": [
+        0,
+        0,
+        425
+      ],
+      "window_transitions": 0
+    },
+    "endpoint": "/v1/completions",
+    "decode_intervals": [
+      {
+        "seconds": 0.999994231,
+        "committed_tokens": 30
+      },
+      {
+        "seconds": 1.000001728,
+        "committed_tokens": 28
+      },
+      {
+        "seconds": 1.000172343,
+        "committed_tokens": 28
+      },
+      {
+        "seconds": 0.99989346,
+        "committed_tokens": 34
+      },
+      {
+        "seconds": 0.999972491,
+        "committed_tokens": 26
+      },
+      {
+        "seconds": 0.999967019,
+        "committed_tokens": 27
+      },
+      {
+        "seconds": 1.000077984,
+        "committed_tokens": 31
+      },
+      {
+        "seconds": 0.99997068,
+        "committed_tokens": 28
+      },
+      {
+        "seconds": 1.000001525,
+        "committed_tokens": 24
+      },
+      {
+        "seconds": 0.999958646,
+        "committed_tokens": 34
+      },
+      {
+        "seconds": 1.000001287,
+        "committed_tokens": 28
+      },
+      {
+        "seconds": 1.000006112,
+        "committed_tokens": 34
+      },
+      {
+        "seconds": 0.999987475,
+        "committed_tokens": 35
+      },
+      {
+        "seconds": 0.999999651,
+        "committed_tokens": 30
+      },
+      {
+        "seconds": 1.000005648,
+        "committed_tokens": 28
+      },
+      {
+        "seconds": 1.000057608,
+        "committed_tokens": 32
+      },
+      {
+        "seconds": 0.999950418,
+        "committed_tokens": 32
+      },
+      {
+        "seconds": 0.999991639,
+        "committed_tokens": 33
+      },
+      {
+        "seconds": 1.000019313,
+        "committed_tokens": 36
+      },
+      {
+        "seconds": 0.999981896,
+        "committed_tokens": 33
+      },
+      {
+        "seconds": 1.000157573,
+        "committed_tokens": 36
+      },
+      {
+        "seconds": 0.999890679,
+        "committed_tokens": 43
+      },
+      {
+        "seconds": 0.999945518,
+        "committed_tokens": 34
+      },
+      {
+        "seconds": 1.00005924,
+        "committed_tokens": 30
+      },
+      {
+        "seconds": 0.999943278,
+        "committed_tokens": 29
+      },
+      {
+        "seconds": 1.000060112,
+        "committed_tokens": 30
+      },
+      {
+        "seconds": 0.999995883,
+        "committed_tokens": 38
+      },
+      {
+        "seconds": 1.000085538,
+        "committed_tokens": 28
+      },
+      {
+        "seconds": 0.999919097,
+        "committed_tokens": 39
+      },
+      {
+        "seconds": 0.999996201,
+        "committed_tokens": 34
+      }
+    ],
+    "peak_decode_tps": 43.00470131695267
+  },
+  {
+    "request_sha256": "d3c845c9b4afeedad75a2bb2d001ef6c3b123ea8cf9dc475d2cfed6bee607146",
+    "tokens_sha256": "f8abc6502c8f264b647990178956826ce165c32a7524c3ae932e1611ab5455ae",
+    "prompt_tokens": 65536,
+    "cached": 65535,
+    "computed": 1,
+    "output": 1000,
+    "prefill_tps": 14.627572995575262,
+    "ttft_s": 0.09818436997011304,
+    "engine_ttft_s": 0.072860249,
+    "decode_tps": 30.496137271504303,
+    "wall_s": 32.92166738898959,
+    "peak_vram_mib": 22526,
+    "path": "shared_stable_prefix",
+    "text": "The city of Oakhaven had long suffered from the fragmentation of its public transit system. For decades, the network had been a patchwork of underfunded bus routes, a single aging light rail line, and a subway system that had not expanded since the 1970s. Commuters faced unpredictable delays, overcrowded vehicles, and a lack of connectivity between the dense urban core and the sprawling suburban peripheries. The decision to rebuild the entire public transit network was not made in a vacuum; it was the culmination of a twenty-year study on urban mobility, a series of catastrophic infrastructure failures, and a growing political consensus that the city\u2019s economic vitality depended on reliable, efficient, and sustainable transportation. The initiative, dubbed the \"Oakhaven Horizon Project,\" was ambitious in scope, aiming to integrate existing infrastructure with new high-capacity corridors, modernize the fleet, and overhaul the operational management structure. The primary goal was to reduce average commute times by thirty percent, increase ridership by fifty percent, and lower carbon emissions from the transport sector by seventy-five percent within a decade. This was not merely a construction project; it was a fundamental restructuring of how the city moved its people, requiring a holistic approach that balanced engineering precision with social equity and financial prudence.\n\nThe decision-making process was characterized by intense public engagement and rigorous technical analysis. The city council established a dedicated Transit Rebuild Commission, composed of urban planners, environmental engineers, financial experts, and community representatives from all districts. The commission\u2019s first task was to define the network\u2019s topology. They rejected the idea of simply extending existing lines, recognizing that the current geometry was inefficient for the city\u2019s current demographic distribution. Instead, they adopted a hub-and-spoke model centered on three major interchange stations: the Central Terminal, the Northgate Hub, and the Southport Depot. These hubs would serve as transfer points for high-frequency local services and long-distance regional trains. The decision to prioritize electric propulsion over diesel or hybrid systems was driven by both environmental mandates and long-term operational cost savings. Although the initial capital expenditure for electrification was higher, the commission projected that the lower maintenance costs and fuel savings would break even within eight years. Furthermore, the choice of technology was influenced by the availability of local manufacturing capabilities, ensuring that the project would stimulate the local economy. The commission also made the critical decision to separate the construction of the physical infrastructure from the procurement of the rolling stock, allowing for greater flexibility in vendor selection and reducing the risk of supply chain bottlenecks.\n\nThe timeline for the Oakhaven Horizon Project was aggressive but carefully phased to minimize disruption to daily life. The project was divided into three distinct phases, each lasting approximately three years. Phase One, known as the \"Core Integration,\" focused on the renovation of the existing subway lines and the construction of the Central Terminal. This phase began with extensive archaeological surveys and utility relocation, which took longer than anticipated due to the discovery of historical artifacts and outdated gas lines. Despite these delays, the team managed to keep the core subway lines operational by implementing temporary track closures during off-peak hours. Phase Two, the \"Peripheral Expansion,\" involved the construction of new light rail lines connecting the suburbs to the Northgate and Southport hubs. This phase required significant land acquisition and environmental mitigation, particularly in the wetlands surrounding the Southport area. The team employed a \"build-operate-transfer\" model for these new lines, allowing private partners to handle the construction while the city retained ownership and operational control. Phase Three, the \"Network Optimization,\" focused on the integration of the bus network with the rail system, the implementation of a unified ticketing system, and the final commissioning of the new fleet. The timeline included built-in buffers for weather-related delays and regulatory approvals, ensuring that the project could adapt to unforeseen challenges without missing critical milestones.\n\nFinancing the Oakhaven Horizon Project required a creative mix of public and private funds. The city could not rely solely on municipal bonds, as the debt burden would have been unsustainable. Instead, a multi-layered financing structure was developed. The primary source of funding was a federal infrastructure grant, which covered forty percent of the total cost. This grant was secured through a competitive bidding process that highlighted the project\u2019s environmental benefits and its potential to reduce traffic congestion. The remaining sixty percent was split between municipal bonds and a public-private partnership (PPP) agreement. The municipal bonds were issued with a low-interest rate, taking advantage of the city\u2019s strong credit rating. The PPP agreement involved a consortium of international infrastructure firms that provided capital in exchange for a long-term concession to operate and maintain the new light rail lines. This arrangement shifted a significant portion of the construction risk to the private sector, which had the expertise and resources to manage complex projects efficiently. Additionally, the city implemented a value capture mechanism, where a portion of the increased property tax revenue from areas near the new transit stations was reinvested into the project. This",
+    "generated_ids": null,
+    "model": "27b",
+    "engine": "ninfer-volta-patch",
+    "arm": "patched",
+    "depth": 65536,
+    "backend": "mtp",
+    "prefill_s": 0.068364041,
+    "decode_s": 32.758247088999994,
+    "finish": "output_limit",
+    "client_decode_tps": 30.435526888512477,
+    "speculative": {
+      "accepted_per_position": [
+        298,
+        186,
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted_tokens": 584,
+      "backend": "mtp",
+      "draft_window": 3,
+      "drafted_tokens": 1245,
+      "fallback_steps": 0,
+      "ngram_accepted_tokens": 0,
+      "ngram_archive": {
+        "bound": false,
+        "enabled": false,
+        "generation": 0,
+        "published": false,
+        "sampling_seed": null,
+        "session_bytes": 0,
+        "sources": 0,
+        "total_bytes": 0
+      },
+      "ngram_archive_accepted_tokens": 0,
+      "ngram_archive_drafted_tokens": 0,
+      "ngram_archive_rounds": 0,
+      "ngram_drafted_tokens": 0,
+      "ngram_rounds": 0,
+      "rounds": 415,
+      "rounds_per_window": [
+        0,
+        0,
+        415
+      ],
+      "window_transitions": 0
+    },
+    "endpoint": "/v1/completions",
+    "decode_intervals": [
+      {
+        "seconds": 1.000132998,
+        "committed_tokens": 33
+      },
+      {
+        "seconds": 0.999862352,
+        "committed_tokens": 30
+      },
+      {
+        "seconds": 1.000025558,
+        "committed_tokens": 27
+      },
+      {
+        "seconds": 0.999973431,
+        "committed_tokens": 30
+      },
+      {
+        "seconds": 1.000059621,
+        "committed_tokens": 32
+      },
+      {
+        "seconds": 1.000007992,
+        "committed_tokens": 29
+      },
+      {
+        "seconds": 0.999933931,
+        "committed_tokens": 39
+      },
+      {
+        "seconds": 0.999997336,
+        "committed_tokens": 29
+      },
+      {
+        "seconds": 1.000002424,
+        "committed_tokens": 32
+      },
+      {
+        "seconds": 0.999998794,
+        "committed_tokens": 27
+      },
+      {
+        "seconds": 1.000060973,
+        "committed_tokens": 27
+      },
+      {
+        "seconds": 1.000007586,
+        "committed_tokens": 28
+      },
+      {
+        "seconds": 0.999955193,
+        "committed_tokens": 28
+      },
+      {
+        "seconds": 1.000055701,
+        "committed_tokens": 32
+      },
+      {
+        "seconds": 1.000143199,
+        "committed_tokens": 29
+      },
+      {
+        "seconds": 0.999768392,
+        "committed_tokens": 29
+      },
+      {
+        "seconds": 1.000015797,
+        "committed_tokens": 37
+      },
+      {
+        "seconds": 0.999987857,
+        "committed_tokens": 30
+      },
+      {
+        "seconds": 1.000059417,
+        "committed_tokens": 33
+      },
+      {
+        "seconds": 1.000000338,
+        "committed_tokens": 24
+      },
+      {
+        "seconds": 1.000021636,
+        "committed_tokens": 28
+      },
+      {
+        "seconds": 0.999940767,
+        "committed_tokens": 39
+      },
+      {
+        "seconds": 1.000076676,
+        "committed_tokens": 20
+      },
+      {
+        "seconds": 0.999982423,
+        "committed_tokens": 29
+      },
+      {
+        "seconds": 0.999979451,
+        "committed_tokens": 30
+      },
+      {
+        "seconds": 0.999999866,
+        "committed_tokens": 34
+      },
+      {
+        "seconds": 0.999994427,
+        "committed_tokens": 31
+      },
+      {
+        "seconds": 1.00000587,
+        "committed_tokens": 34
+      },
+      {
+        "seconds": 0.999938122,
+        "committed_tokens": 31
+      },
+      {
+        "seconds": 1.000098906,
+        "committed_tokens": 34
+      },
+      {
+        "seconds": 0.999961366,
+        "committed_tokens": 25
+      },
+      {
+        "seconds": 0.999942506,
+        "committed_tokens": 32
+      }
+    ],
+    "peak_decode_tps": 39.002576861250645
+  }
+]

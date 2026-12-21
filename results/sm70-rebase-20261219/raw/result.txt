@@ -1,0 +1,8 @@
+21:39:15Z 16:39ET START
+21:39:18Z 16:39ET am OK: tree f0b984b8a08fb6d47b7062217637b8d3f4cab42c head a6de18b91 (11 commits)
+22:26:54Z 17:26ET serve BUILD OK 47 min: ninfer-serve 2026-12-19.11+2026-12-19.11-11-ga6de18b91 (nvcc 12.9.86, 70)
+22:27:28Z 17:27ET CHECKS FAILED:   File ".work/sbpr/qualification/build_checks.py", line 64, in <module>     sp.run(["patch", "--batch", "--fuzz=0", "-p1", "-i", overlay], cwd=tmp, check=True)   File "/usr/lib/python3.12/subprocess.py", line 571, in run     raise CalledProcessError(retcode, process.args, subprocess.CalledProcessError: Command '['patch', '--batch', '--fuzz=0', '-p1', '-i', PosixPath('.work/sbpr/qualification/scoring.patch')]' returned non-zero exit status 1. 
+DONE
+22:28:17Z 17:28ET STOCK START
+23:17:23Z 18:17ET STOCK BUILD OK 49 min
+STOCKDONE

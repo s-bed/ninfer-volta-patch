@@ -1,0 +1,3 @@
+4e41bfe9ff86def9dccd43a1ea49973bb933da351ad21a93be37bf90ea2e9adf  25064599808  nall-q4km-mtp1207-dflash2.ninfer  (35B Qwen4-35B-A3B UD-Q4_K_M + MTP + DFlash2 Q8 drafter, local conversion)
+2dae82829102881527d4f8401146638d121c784cdbd622dd7661d9a6ae3d5c7b  40960921600  nall-table-bf16.ninfer  (35B BF16 n-gram table, disk residency)
+38304957e3e8b43122ef109e05bad1e18600f8f300e3347fda3092fc51acc381  18979828480  qwen3_8_27b.ninfer  (27B Qwen3.8-27B mixed Q4/Q5/Q6 g64 + MTP, local conversion)

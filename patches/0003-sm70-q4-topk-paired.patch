@@ -1,8 +1,8 @@
-From c8aba0ceb5f16bc34c30e1a8e81efb9c59b1851c Mon Sep 17 00:00:00 2001
+From 7653d8972edae1aced9af005e0a677461c289e43 Mon Sep 17 00:00:00 2001
 From: RodrigoR78 <RodrigoR78@users.noreply.github.com>
 Date: Fri, 11 Dec 2026 14:22:01 +0000
-Subject: [PATCH] D8a: issue two groups of Q4 proposal-head loads per step on
- SM70
+Subject: [PATCH 03/11] D8a: issue two groups of Q4 proposal-head loads per
+ step on SM70
 
 q4_quad_topk loads two 64-value groups (codes and scale) before their
 products. The FP32 group scaling and global-ID tie order are unchanged.
@@ -123,5 +123,5 @@ index 0913914908ee665e9495fdf54bd8a260cfc50ea3..133b1622868095e30877fc627fb4f650
          info, input, static_cast<const std::int32_t*>(ids.data),
          static_cast<std::uint64_t*>(ws.partial_keys.data), hidden.ne[1]);
 -- 
-2.53.0
+2.43.0
 

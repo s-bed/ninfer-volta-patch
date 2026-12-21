@@ -1,0 +1,14 @@
+nvfp4-g16 quantized-vs-bf16 oracle quality mae=0.0053698 rmse=0.00664472 rel_rmse=0.0956876 max_abs=0.0218758
+k8v4 quantized-vs-bf16 oracle quality mae=0.00537442 rmse=0.0067174 rel_rmse=0.0965647 max_abs=0.0243407
+  rk8v4 (INT8-G64 rotated keys + packed INT4 G32 values):
+  rk4v4 (Lloyd-Max 4-bit rotated keys + packed INT4 G32 values):
+  rk4v4-e8 (E8 lattice INT4-G64 rotated keys + packed INT4 G32 values):
+rk4v4-e8 quantized-vs-bf16 oracle quality mae=0.00383278 rmse=0.00482587 rel_rmse=0.0712398 max_abs=0.0211202
+  rk2v4-e8 (E8 root rotated keys, two bytes per octet + packed INT4 G32 values):
+rk2v4-e8 quantized-vs-bf16 oracle quality mae=0.00390814 rmse=0.00491669 rel_rmse=0.0676835 max_abs=0.0179659
+PASS causal_softmax_attention public-contract correctness
+NUMCHECK T=512 S=2 maxlogit_log2=139.20 max_abs=0.00417 max_abs/maxref=0.00209 max_rel(floor5%)=0.00512 relL2=0.001140
+NUMCHECK T=1000 S=3 maxlogit_log2=145.68 max_abs=0.00465 max_abs/maxref=0.00232 max_rel(floor5%)=0.00674 relL2=0.001148
+packed_softmax_attention: PASS
+context_softmax_attention: PASS
+softmax_attention: PASS

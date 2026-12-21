@@ -1,0 +1,62 @@
+[
+  {
+    "position": 127,
+    "domain": 248077,
+    "mae": 0.018312856169852527,
+    "rmse": 0.023139821407500132,
+    "max_abs": 0.1147809624671936,
+    "stock_top1": 279,
+    "patched_top1": 279,
+    "stock_max": 21.10228157043457,
+    "patched_max": 21.069406509399414,
+    "stock_at_patched_top1": 21.10228157043457,
+    "patched_at_stock_top1": 21.069406509399414,
+    "stock_ties": 1,
+    "patched_ties": 1
+  },
+  {
+    "position": 2047,
+    "domain": 248077,
+    "mae": 0.010434019832809914,
+    "rmse": 0.013152828129081215,
+    "max_abs": 0.07871031761169434,
+    "stock_top1": 1857,
+    "patched_top1": 1857,
+    "stock_max": 16.124868392944336,
+    "patched_max": 16.129676818847656,
+    "stock_at_patched_top1": 16.124868392944336,
+    "patched_at_stock_top1": 16.129676818847656,
+    "stock_ties": 1,
+    "patched_ties": 1
+  },
+  {
+    "position": 4095,
+    "domain": 248077,
+    "mae": 0.013179274496991234,
+    "rmse": 0.016282509573740677,
+    "max_abs": 0.10070610046386719,
+    "stock_top1": 1528,
+    "patched_top1": 1528,
+    "stock_max": 17.065256118774414,
+    "patched_max": 17.074337005615234,
+    "stock_at_patched_top1": 17.065256118774414,
+    "patched_at_stock_top1": 17.074337005615234,
+    "stock_ties": 1,
+    "patched_ties": 1
+  },
+  {
+    "position": 8189,
+    "domain": 248077,
+    "mae": 0.009334727528077236,
+    "rmse": 0.011813274449631388,
+    "max_abs": 0.0676342248916626,
+    "stock_top1": 1528,
+    "patched_top1": 1528,
+    "stock_max": 17.014175415039062,
+    "patched_max": 17.021240234375,
+    "stock_at_patched_top1": 17.014175415039062,
+    "patched_at_stock_top1": 17.021240234375,
+    "stock_ties": 1,
+    "patched_ties": 1
+  }
+]

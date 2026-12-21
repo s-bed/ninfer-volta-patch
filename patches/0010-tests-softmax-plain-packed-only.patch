@@ -1,0 +1,32 @@
+From 776b0560e0961d7ec3076fcbd132cc9128e10a55 Mon Sep 17 00:00:00 2001
+From: RodrigoR78 <RodrigoR78@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 23:54:02 +0000
+Subject: [PATCH 10/11] tests: --plain-packed-only selector for
+ ninfer_softmax_attention_test
+
+Runs just the plain/packed suite (the D=72 vision-attention cases, including the
+Volta route's LargeLogits cases) without the causal-cache suite, whose host
+oracle takes ~15 min.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ tests/ops/softmax_attention/main.cpp | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/tests/ops/softmax_attention/main.cpp b/tests/ops/softmax_attention/main.cpp
+index 88f7d600940f52482a2d304692b27ae4e74e0f16..39cbfce5cdab36e011e7da4ac85d79eb9b86fdf4 100644
+--- a/tests/ops/softmax_attention/main.cpp
++++ b/tests/ops/softmax_attention/main.cpp
+@@ -101,6 +101,9 @@ int main(int argc, char** argv) {
+     if (argc == 2 && std::string_view(argv[1]) == "--invariant-only") {
+         return run_guarded("invariant", run_softmax_attention_invariant_tests);
+     }
++    if (argc == 2 && std::string_view(argv[1]) == "--plain-packed-only") {
++        return run_guarded("plain/packed", run_softmax_attention_plain_and_packed_tests);
++    }
+     if (argc == 2 && std::string_view(argv[1]) == "--history-rescale-only") {
+         return run_guarded("history rescale", run_softmax_attention_history_rescale_tests);
+     }
+-- 
+2.43.0
+

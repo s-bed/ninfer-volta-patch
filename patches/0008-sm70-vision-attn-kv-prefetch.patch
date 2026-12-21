@@ -1,0 +1,105 @@
+From 41e2ee79ac6d3a3bd44929d34c4e72a433f88457 Mon Sep 17 00:00:00 2001
+From: RodrigoR78 <RodrigoR78@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 23:27:00 +0000
+Subject: [PATCH 08/11] ops: prefetch the next K/V block into registers in the
+ Volta vision attention
+
+Ported from our earlier sm70 engine work.
+
+K/V staging is split into a global load into registers and a BF16->FP16 store
+into shared memory. The loads for key block b+1 are issued after the block-b
+barrier so they fly while block b computes; the store runs at the top of the
+next iteration. 247 registers/thread, STACK:0 LOCAL:0, still 2 blocks/SM.
+Same kill switch: NINFER_VOLTA_PACKED_ATTN=0.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .../dense/packed/volta_wmma.cuh               | 55 ++++++++++++++++++-
+ 1 file changed, 52 insertions(+), 3 deletions(-)
+
+diff --git a/src/ops/softmax_attention/dense/packed/volta_wmma.cuh b/src/ops/softmax_attention/dense/packed/volta_wmma.cuh
+index 35d04e13cedb5922bfd1dcd2eec124085ae6c401..d7d77b7aa81e237cad578f301b66b5a61e29d460 100644
+--- a/src/ops/softmax_attention/dense/packed/volta_wmma.cuh
++++ b/src/ops/softmax_attention/dense/packed/volta_wmma.cuh
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ // Volta (sm_70) route for the vision tower's packed (segment-local, non-causal) softmax attention,
+-// head_dim 72 / 16 heads. Single-pass version (2026-12-13).
++// head_dim 72 / 16 heads. K/V prefetch version (2026-12-13).
+ //
+ // The generic noncausal kernel (kernel.cuh) is written in sm_80 m16n8k16 BF16 MMA + ldmatrix; on
+ // sm_70 both are emulated with shuffles and FMA, which made it ~77 % of a large image's GPU time
+@@ -82,6 +82,48 @@ __device__ __forceinline__ void volta_packed_stage(__half* dst, const __nv_bfloa
+     }
+ }
+ 
++// K/V staging split in two so the next key block's global loads overlap this block's math:
++// volta_packed_load issues the 16-byte loads into registers (zeros past `end` / column 72),
++// volta_packed_store converts them BF16->FP16 into the tile. Chunks: Bc rows x 11 vectors.
++inline constexpr int kVoltaPackedChunks = kVoltaPackedBc * (kVoltaPackedLdh / 8);
++inline constexpr int kVoltaPackedChunksPerThread =
++    (kVoltaPackedChunks + kVoltaPackedThreads - 1) / kVoltaPackedThreads;
++
++__device__ __forceinline__ void volta_packed_load(int4 (&raw)[kVoltaPackedChunksPerThread],
++                                                     const __nv_bfloat16* src, int row0, int end,
++                                                     int head, std::int64_t stride_d,
++                                                     std::int64_t stride_h, std::int64_t stride_t) {
++    constexpr int Vecs = kVoltaPackedLdh / 8;
++#pragma unroll
++    for (int i = 0; i < kVoltaPackedChunksPerThread; ++i) {
++        const int chunk = static_cast<int>(threadIdx.x) + i * kVoltaPackedThreads;
++        const int row   = chunk / Vecs;
++        const int d     = (chunk % Vecs) * 8;
++        raw[i]          = make_int4(0, 0, 0, 0);
++        if (chunk < kVoltaPackedChunks && row0 + row < end && d < kVoltaPackedHeadDim) {
++            raw[i] = __ldg(reinterpret_cast<const int4*>(
++                packed_attention_ptr(src, stride_d, stride_h, stride_t, d, head, row0 + row)));
++        }
++    }
++}
++
++__device__ __forceinline__ void volta_packed_store(__half* dst,
++                                                      const int4 (&raw)[kVoltaPackedChunksPerThread]) {
++    constexpr int Vecs = kVoltaPackedLdh / 8;
++#pragma unroll
++    for (int i = 0; i < kVoltaPackedChunksPerThread; ++i) {
++        const int chunk = static_cast<int>(threadIdx.x) + i * kVoltaPackedThreads;
++        if (chunk < kVoltaPackedChunks) {
++            const __nv_bfloat162* b = reinterpret_cast<const __nv_bfloat162*>(&raw[i]);
++            __half2 out[4];
++#pragma unroll
++            for (int j = 0; j < 4; ++j) { out[j] = __float22half2_rn(__bfloat1622float2(b[j])); }
++            *reinterpret_cast<int4*>(&dst[(chunk / Vecs) * kVoltaPackedLdh + (chunk % Vecs) * 8]) =
++                *reinterpret_cast<int4*>(out);
++        }
++    }
++}
++
+ // static: this header is included by launch.cu and v100/uniform.cu; each gets its own copy.
+ static __launch_bounds__(kVoltaPackedThreads) __global__ void packed_attention_volta_wmma_kernel(
+     const __nv_bfloat16* __restrict__ q, const __nv_bfloat16* __restrict__ k,
+@@ -161,11 +203,18 @@ static __launch_bounds__(kVoltaPackedThreads) __global__ void packed_attention_v
+     for (int nt = 0; nt < Ks; ++nt) { wmma::fill_fragment(of[nt], 0.0f); }
+     float row_max = -CUDART_INF_F; // the row's current offset m (lane pair agrees)
+     float row_sum = 0.0f;          // this lane's half of l, in units of 2^-m
++    int4 k_raw[kVoltaPackedChunksPerThread], v_raw[kVoltaPackedChunksPerThread];
++    volta_packed_load(k_raw, k, tile.begin, tile.end, head, k_stride_d, k_stride_h, k_stride_t);
++    volta_packed_load(v_raw, v, tile.begin, tile.end, head, v_stride_d, v_stride_h, v_stride_t);
+     for (int kb = 0; kb < key_blocks; ++kb) {
+         const int key0 = tile.begin + kb * Bc;
+-        volta_packed_stage(k_s, k, key0, tile.end, head, k_stride_d, k_stride_h, k_stride_t, 1.0f);
+-        volta_packed_stage(v_s, v, key0, tile.end, head, v_stride_d, v_stride_h, v_stride_t, 1.0f);
++        volta_packed_store(k_s, k_raw); // the previous iteration ended on __syncthreads()
++        volta_packed_store(v_s, v_raw);
+         __syncthreads();
++        if (kb + 1 < key_blocks) { // next block's loads fly while this one computes
++            volta_packed_load(k_raw, k, key0 + Bc, tile.end, head, k_stride_d, k_stride_h, k_stride_t);
++            volta_packed_load(v_raw, v, key0 + Bc, tile.end, head, v_stride_d, v_stride_h, v_stride_t);
++        }
+         scores();
+         const int valid = min(Bc, tile.end - key0);
+         float p[32];
+-- 
+2.43.0
+

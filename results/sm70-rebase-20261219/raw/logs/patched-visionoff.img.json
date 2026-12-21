@@ -1,0 +1,45 @@
+{
+ "label": "patched-visionoff",
+ "1024": {
+  "runs": [
+   0.368,
+   0.368,
+   0.368,
+   0.379
+  ],
+  "median": 0.37,
+  "min": 0.368
+ },
+ "1920": {
+  "runs": [
+   4.493,
+   0.794,
+   0.786,
+   0.782
+  ],
+  "median": 0.79,
+  "min": 0.782
+ },
+ "2560": {
+  "runs": [
+   11.334,
+   1.253,
+   1.249,
+   1.25
+  ],
+  "median": 1.25,
+  "min": 1.249
+ },
+ "read2560": [
+  {
+   "s": 1.51,
+   "correct": true,
+   "text": "Based on the provided text:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Status:** WARN"
+  },
+  {
+   "s": 1.53,
+   "correct": true,
+   "text": "Based on the provided log:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Status:** WARN"
+  }
+ ]
+}

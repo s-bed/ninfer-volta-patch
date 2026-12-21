@@ -1,0 +1,36 @@
+wide FP8 range and capacity failures 0
+SKIP gdn_input_proj NVFP4 A4 T=1: NVFP4 A4 execution requires an sm_120a GPU
+SKIP gdn_input_proj NVFP4 A4 T=2: NVFP4 A4 execution requires an sm_120a GPU
+SKIP gdn_input_proj NVFP4 A4 T=17: NVFP4 A4 execution requires an sm_120a GPU
+SKIP gdn_input_proj NVFP4 A4 T=1023: NVFP4 A4 execution requires an sm_120a GPU
+SKIP gdn_input_proj NVFP4 A4 T=1024: NVFP4 A4 execution requires an sm_120a GPU
+SKIP gdn_input_proj NVFP4 A4 T=1025: NVFP4 A4 execution requires an sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=17: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=32: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=33: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=48: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=64: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=65: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=127: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=128: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=129: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=191: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=192: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=193: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=255: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=256: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=257: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=383: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=384: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=385: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=511: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=512: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=513: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=1024: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 T=1025: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 replay T=17: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 replay T=128: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 replay T=385: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 replay T=512: FP8 A8 execution requires an sm_100a or sm_120a GPU
+SKIP gdn_input_proj FP8 A8 replay T=1025: FP8 A8 execution requires an sm_100a or sm_120a GPU
+OK gdn_input_proj

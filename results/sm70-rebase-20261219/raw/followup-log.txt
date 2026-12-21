@@ -1,0 +1,37 @@
+02:12:20Z 21:12ET START
+02:12:21Z 21:12ET src -> 37a9cd489 vision: stage Q unscaled, scale FP32 scores (large tree c661979b3
+02:13:07Z 21:13ET rebuild OK
+02:13:27Z 21:13ET tests relinked
+02:26:32Z 21:26ET   ninfer_softmax_attention_test rc=0 softmax_attention: PASS
+02:26:40Z 21:26ET   softmax --plain-packed-only rc=0 packed_softmax_attention: PASS
+02:28:05Z 21:28ET   patched2 img 1024 [0.429, 0.412, 0.388, 0.39] img 1920 [1.723, 0.796, 0.788, 0.792] img 2560 [3.283, 1.25, 1.248, 1.248] 
+02:28:05Z 21:28ET   parity patched2 == stock
+02:28:05Z 21:28ET hashes
+02:29:39Z 21:29ET   4e41bfe9ff86def9dccd43a1ea49973bb933da351ad21a93be37bf90ea2e9adf 25064599808 nall-q4km-mtp1207-dflash2.ninfer
+02:32:07Z 21:32ET   2dae82829102881527d4f8401146638d121c784cdbd622dd7661d9a6ae3d5c7b 40960921600 nall-table-bf16.ninfer
+02:33:19Z 21:33ET   38304957e3e8b43122ef109e05bad1e18600f8f300e3347fda3092fc51acc381 18979828480 qwen3_8_27b.ninfer
+02:33:19Z 21:33ET cache checks
+02:37:56Z 21:37ET   rc=0 cache 35b PASS cache 27b PASS 
+02:37:56Z 21:37ET long prose
+02:37:57Z 21:37ET   rc=1            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ FileNotFoundError: [Errno 2] No such file or directory: '.work/sbpr/results/donor-reference.json' 
+02:37:57Z 21:37ET long copy
+02:37:57Z 21:37ET   rc=1            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ FileNotFoundError: [Errno 2] No such file or directory: '.work/sbpr/results/donor-reference.json' 
+02:37:57Z 21:37ET long warm
+02:37:57Z 21:37ET   rc=1            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ FileNotFoundError: [Errno 2] No such file or directory: '.work/sbpr/results/donor-reference.json' 
+02:37:57Z 21:37ET GPU2 DONE
+02:39:41Z 21:39ET START
+02:39:41Z 21:39ET long prose
+03:01:47Z 22:01ET   rc=0 Measuring ninfer-volta-patch 27b at 65,536 tokens 27b-patched 65536: 630.12 prefill, 30.12 client decode tok/s, 1000 output, 416 rounds 
+03:01:47Z 22:01ET long copy
+03:10:00Z 22:10ET   rc=0 27b-patched 65536: 629.07 prefill, 127.43 client decode tok/s, 512 output, 32 rounds 27b-patched 65536: 479/479 n-gram drafts accepted in 32 rounds 
+03:10:00Z 22:10ET long warm
+03:19:11Z 22:19ET   rc=0 Measuring ninfer-volta-patch 27b at 65,536 tokens 27b-patched 65536: 14.63 prefill, 30.44 client decode tok/s, 1000 output, 415 rounds 
+03:19:11Z 22:19ET GPU3 DONE
+03:19:56Z 22:19ET START
+03:19:56Z 22:19ET 35b prose
+03:27:01Z 22:27ET   rc=0 Measuring ninfer-volta-patch 35b at 65,536 tokens 35b-patched 65536: 2774.09 prefill, 112.66 client decode tok/s, 1000 output, 531 rounds 
+03:27:01Z 22:27ET 35b copy
+03:29:57Z 22:29ET   rc=0 35b-patched 65536: 2773.76 prefill, 335.60 client decode tok/s, 512 output, 64 rounds 35b-patched 65536: 447/447 n-gram drafts accepted in 64 rounds 
+03:29:57Z 22:29ET 35b warm
+03:33:09Z 22:33ET   rc=0 Measuring ninfer-volta-patch 35b at 65,536 tokens 35b-patched 65536: 954.53 prefill, 114.72 client decode tok/s, 1000 output, 517 rounds 
+03:33:09Z 22:33ET GPU4 DONE

@@ -1,0 +1,68 @@
+GDN_CASE opposing exponents H=16/32 T=66 raw distinct-state calls=2
+GDN_CASE opposing exponents H=16/48 T=66 raw inplace calls=2
+GDN_CASE 27b recurrent H=16/48 T=1 normalized inplace calls=1
+GDN_CASE 27b recurrent H=16/48 T=7 raw distinct-state calls=1
+GDN_CASE 35b recurrent H=16/32 T=15 normalized distinct-state calls=1
+GDN_CASE qwen-27b H=16/48 T=1025 raw inplace calls=1
+GDN_CASE qwen-27b H=16/48 T=1025 normalized distinct-state calls=1
+GDN_CASE qwen-35b-a3b H=16/32 T=1025 raw inplace calls=1
+GDN_CASE qwen-35b-a3b H=16/32 T=1025 normalized distinct-state calls=1
+GDN_CASE kimi-k3 H=96/96 T=1025 raw inplace calls=1
+GDN_CASE kimi-k3 H=96/96 T=1025 normalized distinct-state calls=1
+GDN_CASE glm5.3-flash H=64/64 T=1025 raw inplace calls=1
+GDN_CASE glm5.3-flash H=64/64 T=1025 normalized distinct-state calls=1
+GDN_CASE dexter-1 H=16/16 T=1114 raw inplace calls=1
+GDN_CASE dexter-1 H=16/16 T=1114 normalized distinct-state calls=1
+GDN_CASE single-head H=1/1 T=65 raw inplace calls=1
+GDN_CASE single-head H=1/1 T=65 normalized distinct-state calls=1
+GDN_CASE shared-qk H=1/3 T=65 raw inplace calls=1
+GDN_CASE shared-qk H=1/3 T=65 normalized distinct-state calls=1
+GDN_CASE generic-grouped-map H=5/15 T=65 raw inplace calls=1
+GDN_CASE generic-grouped-map H=5/15 T=65 normalized distinct-state calls=1
+GDN_CASE prefill boundary H=1/3 T=15 normalized inplace calls=1
+GDN_CASE prefill boundary H=1/3 T=16 normalized distinct-state calls=1
+GDN_CASE prefill boundary H=1/3 T=17 normalized inplace calls=1
+GDN_CASE prefill boundary H=1/3 T=31 normalized inplace calls=1
+GDN_CASE prefill boundary H=1/3 T=32 normalized distinct-state calls=1
+GDN_CASE prefill boundary H=1/3 T=33 normalized inplace calls=1
+GDN_CASE prefill boundary H=1/3 T=63 normalized inplace calls=1
+GDN_CASE prefill boundary H=1/3 T=64 normalized distinct-state calls=1
+GDN_CASE prefill boundary H=1/3 T=65 normalized inplace calls=1
+GDN_CASE prefill boundary H=1/3 T=1023 normalized inplace calls=1
+GDN_CASE prefill boundary H=1/3 T=1024 normalized distinct-state calls=1
+GDN_CASE prefill boundary H=1/3 T=1025 normalized inplace calls=1
+GDN_CASE prefill boundary H=1/3 T=4095 normalized inplace calls=1
+GDN_CASE prefill boundary H=1/3 T=4096 normalized distinct-state calls=1
+GDN_CASE raw prefill boundary H=5/15 T=15 raw distinct-state calls=1
+GDN_CASE raw prefill boundary H=5/15 T=16 raw distinct-state calls=1
+GDN_CASE raw prefill boundary H=5/15 T=17 raw distinct-state calls=1
+GDN_CASE weak decay H=1/3 T=16385 normalized distinct-state calls=1
+GDN_CASE zero decay H=1/3 T=16385 normalized distinct-state calls=1
+GDN_CASE small beta H=1/3 T=16385 normalized distinct-state calls=1
+GDN_CASE strong decay H=1/3 T=16385 normalized distinct-state calls=1
+GDN_CASE near collinear H=1/3 T=4097 normalized distinct-state calls=1
+GDN_CASE raw weak decay H=1/3 T=16385 raw inplace calls=1
+GDN_CASE raw zero decay H=1/3 T=16385 raw inplace calls=1
+GDN_CASE 35b zero decay H=16/32 T=4097 normalized distinct-state calls=1
+GDN_CASE 35b weak decay H=16/32 T=4097 normalized inplace calls=1
+GDN_CASE 27b strong tail H=16/48 T=65 normalized distinct-state calls=1
+GDN_CASE 27b strong continuation H=16/48 T=65 normalized inplace calls=2
+GDN_CASE 27b prefill continuation H=16/48 T=2049 normalized distinct-state calls=3
+GDN_CASE weak prefill continuation H=1/3 T=4097 normalized inplace calls=5
+GDN_CASE raw uneven continuation H=5/15 T=1025 raw distinct-state calls=4
+GDN_CASE near-zero normalization H=1/3 T=17 normalized distinct-state calls=1
+GDN_CASE zero query H=1/3 T=17 raw distinct-state calls=1
+GDN_CASE zero signal H=1/3 T=17 raw inplace calls=1
+GDN_CASE zero beta H=1/3 T=17 raw distinct-state calls=1
+GDN_CASE unit beta H=1/3 T=257 raw inplace calls=1
+GDN_CASE zero query H=1/3 T=17 normalized distinct-state calls=1
+GDN_CASE zero signal H=1/3 T=17 normalized inplace calls=1
+GDN_CASE zero beta H=1/3 T=17 normalized distinct-state calls=1
+GDN_CASE unit beta H=1/3 T=257 normalized inplace calls=1
+GDN_PROFILE profile=recurrent kind=out heads_checked=176 max_rel_l2=0.001932084089 rel_l2_limit=0.0041 max_gross_ratio=0.4309426026 l2_case=27b recurrent H=16/48 T=1 normalized inplace prefix=1 out head=36 gross_case=27b recurrent H=16/48 T=7 raw distinct-state prefix=7 out head=28
+GDN_PROFILE profile=recurrent kind=state heads_checked=161 max_rel_l2=1.659658568e-07 rel_l2_limit=0.0027 max_gross_ratio=3.755888806e-05 l2_case=35b recurrent H=16/32 T=15 normalized distinct-state prefix=15 state head=1 gross_case=35b recurrent H=16/32 T=15 normalized distinct-state prefix=15 state head=5
+GDN_PROFILE profile=chunked-normalized kind=out heads_checked=966 max_rel_l2=0.004443040997 rel_l2_limit=0.006 max_gross_ratio=0.7878001891 l2_case=weak prefill continuation H=1/3 T=4097 normalized inplace prefix=3072 current out head=1 gross_case=weak prefill continuation H=1/3 T=4097 normalized inplace prefix=3072 current out head=0
+GDN_PROFILE profile=chunked-normalized kind=state heads_checked=711 max_rel_l2=0.003555166798 rel_l2_limit=0.0045 max_gross_ratio=0.5914905371 l2_case=unit beta H=1/3 T=257 normalized inplace prefix=257 state head=0 gross_case=strong decay H=1/3 T=16385 normalized distinct-state prefix=16385 state head=2
+GDN_PROFILE profile=chunked-raw kind=out heads_checked=733 max_rel_l2=0.003495218318 rel_l2_limit=0.0045 max_gross_ratio=0.8267350118 l2_case=raw uneven continuation H=5/15 T=1025 raw distinct-state prefix=1025 current out head=6 gross_case=raw uneven continuation H=5/15 T=1025 raw distinct-state prefix=1024 out head=2
+GDN_PROFILE profile=chunked-raw kind=state heads_checked=528 max_rel_l2=0.002355054334 rel_l2_limit=0.003 max_gross_ratio=0.7249195102 l2_case=unit beta H=1/3 T=257 raw inplace prefix=257 state head=1 gross_case=raw uneven continuation H=5/15 T=1025 raw distinct-state prefix=1025 state head=11
+OK gated_delta_net two-stage correctness

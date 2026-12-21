@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "cold": true,
+    "exact": true,
+    "branch": true,
+    "restored": true,
+    "host": true,
+    "evicted": true,
+    "transferred": true
+  },
+  "capacity_bytes": 110746927104,
+  "occupied_bytes": 1771241472,
+  "host_restore_bytes": 430778368,
+  "evictions": 325
+}

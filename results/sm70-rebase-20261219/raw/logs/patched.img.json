@@ -1,0 +1,45 @@
+{
+ "label": "patched",
+ "1024": {
+  "runs": [
+   0.365,
+   0.366,
+   0.364,
+   0.381
+  ],
+  "median": 0.37,
+  "min": 0.364
+ },
+ "1920": {
+  "runs": [
+   1.711,
+   0.779,
+   0.782,
+   0.781
+  ],
+  "median": 0.78,
+  "min": 0.779
+ },
+ "2560": {
+  "runs": [
+   3.279,
+   1.246,
+   1.248,
+   1.248
+  ],
+  "median": 1.25,
+  "min": 1.246
+ },
+ "read2560": [
+  {
+   "s": 1.5,
+   "correct": true,
+   "text": "Based on the provided log:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Status:** WARN"
+  },
+  {
+   "s": 1.53,
+   "correct": true,
+   "text": "Based on the provided log:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Status:** WARN"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
-From 3fb26d24ff2bc8f71311d299f5a62cd0e73fd11e Mon Sep 17 00:00:00 2001
+From 22ebd9bb953ca3551c2bc64f77d11dcf7580b092 Mon Sep 17 00:00:00 2001
 From: s-bed <1878451+s-bed@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 07:24:39 +0000
-Subject: [PATCH] P1: SM70 BlockUnion 8-query shared-KV QSA prefill and
+Subject: [PATCH 04/11] P1: SM70 BlockUnion 8-query shared-KV QSA prefill and
  vectorized FP8 dequant
 
 Port the BlockUnion 8-query shared-KV prefill path from drcain1/ninfer-volta
@@ -31,10 +31,10 @@ ninfer-all's Q16/KV2 FP8 row-scaled sparse attention route on SM70.
  4 files changed, 775 insertions(+), 82 deletions(-)
 
 diff --git a/src/ops/sparse_attention/sparse_attention.cu b/src/ops/sparse_attention/sparse_attention.cu
-index fa171e17dac4d1b2770c03d9cd5bac6abf15b5e2..e9f1dea4659e3948a5bdc3ccec815abbb49ee721 100644
+index ea37b7ea3526a8a8a1c5ae5ca21412c418054c5a..5dde30928b42fae78557f202180d2e9439fb574e 100644
 --- a/src/ops/sparse_attention/sparse_attention.cu
 +++ b/src/ops/sparse_attention/sparse_attention.cu
-@@ -1160,7 +1160,14 @@ std::size_t sparse_softmax_attention_workspace_bytes(std::int32_t tokens) {
+@@ -1295,7 +1295,14 @@ std::size_t sparse_softmax_attention_workspace_bytes(std::int32_t tokens, KvCach
      WorkspaceLayoutBuilder layout;
      (void)layout.alloc(DType::FP32,
                         {kPartialFloats, kQueryHeads, kSplits, std::min(tokens, kSplitTokens)});
@@ -50,7 +50,7 @@ index fa171e17dac4d1b2770c03d9cd5bac6abf15b5e2..e9f1dea4659e3948a5bdc3ccec815abb
  }
  
  void sparse_softmax_attention(const Tensor& q, const Tensor& first_position, const Tensor& selected,
-@@ -1226,11 +1233,22 @@ void sparse_softmax_attention(const Tensor& q, const Tensor& first_position, con
+@@ -1383,11 +1390,22 @@ void sparse_softmax_attention(const Tensor& q, const Tensor& first_position, con
                            .heads   = heads};
      if (tokens >= 64 && !streamed && group == 8 && heads == 2 &&
          reinterpret_cast<std::uintptr_t>(out_p) % alignof(__nv_bfloat162) == 0 &&
@@ -849,10 +849,10 @@ index 32a49c185190300023d61356cf96d88d3ed8b8a2..7bfb913ff7c1f9abe0026cdd1b73f73c
 +                                void* union_workspace, __nv_bfloat16* out, cudaStream_t stream);
  } // namespace ninfer::ops::detail
 diff --git a/tests/ops/test_sparse_attention.cpp b/tests/ops/test_sparse_attention.cpp
-index c5fa3400aa5ec679228115875affbf006c3a4454..f1cfe8d39a10c6db69e26fc83be9c57038e661a3 100644
+index f28c972b5f6aa921ca62bbd26578798794631f21..7334d6da715bb745ff006a07e455f8f5eb660828 100644
 --- a/tests/ops/test_sparse_attention.cpp
 +++ b/tests/ops/test_sparse_attention.cpp
-@@ -493,9 +493,11 @@ int run(KvCacheStorage storage, int first_position, int tokens, std::uint32_t se
+@@ -537,9 +537,11 @@ int run(KvCacheStorage storage, int first_position, int tokens, std::uint32_t se
  
  // A full 512-block sparse selection with exactly one dominant key. Each selected
  // tail value is 4096. The offset and scale are exactly representable in the cache.
@@ -867,7 +867,7 @@ index c5fa3400aa5ec679228115875affbf006c3a4454..f1cfe8d39a10c6db69e26fc83be9c570
      for (int h = 0; h < 2; ++h) {
          const int row = (dominant / kPage * 2 + h) * kPage + dominant % kPage;
          std::fill_n(keys.begin() + row * kDim, kDim, 0);
-@@ -506,13 +508,15 @@ int probability_tail(int gap, int dominant) {
+@@ -550,13 +552,15 @@ int probability_tail(int gap, int dominant) {
      std::vector<int> table(pages), ids(tokens * kTop), counts(tokens);
      std::iota(table.begin(), table.end(), 0);
      for (int t = 0; t < tokens; ++t) {
@@ -887,7 +887,7 @@ index c5fa3400aa5ec679228115875affbf006c3a4454..f1cfe8d39a10c6db69e26fc83be9c570
      PagedKVLayerView cache{};
      const auto layout = paged_kv_storage_layout(KvCacheStorage::Fp8E4M3Row256, kDim);
      cache.k_pages = Tensor(dk.p, layout.key.data_dtype, {kDim, kPage, 2, pages});
-@@ -530,14 +534,157 @@ int probability_tail(int gap, int dominant) {
+@@ -574,14 +578,157 @@ int probability_tail(int gap, int dominant) {
          Tensor(df.p, DType::I32, {1}), Tensor(ds.p, DType::I32, {kTop,tokens}),
          Tensor(dc.p, DType::I32, {tokens}), cache, 1.f/16, workspace, result, nullptr);
      cuda_synchronize();
@@ -1048,9 +1048,9 @@ index c5fa3400aa5ec679228115875affbf006c3a4454..f1cfe8d39a10c6db69e26fc83be9c570
  // sparse_attention_enter writes the queries and the cache rows of rmsnorm_rope and kv_cache_append,
  // byte for byte, over a page boundary too, and nothing else of the cache.
  int enter(int first_position, int tokens, int kv_heads, int group, std::uint32_t seed) {
-@@ -633,13 +780,18 @@ int main() {
+@@ -680,13 +827,18 @@ int main() {
+         failures += run(KvCacheStorage::Int8Group64, 59, n, 9362u + n, 2, 8);
      }
-     int failures = 0;
      if (!std::getenv("NINFER_TEST_VOLTA_ALIGNMENT")) {
 -        for (int gap : {18, 32})
 -            for (int dominant : {0, 64}) failures += probability_tail(gap, dominant);
@@ -1070,5 +1070,5 @@ index c5fa3400aa5ec679228115875affbf006c3a4454..f1cfe8d39a10c6db69e26fc83be9c570
          return failures;
      for (const KvCacheStorage storage :
 -- 
-2.53.0
+2.43.0
 

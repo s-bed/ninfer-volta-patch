@@ -1,0 +1,1061 @@
+OK   q2_0 bank T=1: 2 expert-parallel parts equal the whole call
+OK   q2_0 bank T=1: 4 expert-parallel parts equal the whole call
+OK   q2_0 bank T=1: 2 parts with shared runs differ from the whole call by 1.03108e-07 of its largest output
+OK   q2_0 bank T=1, 2 parts with shared runs, rms=0.00989887 max=0.0116799
+OK   q2_0 bank T=1: 4 parts with shared runs differ from the whole call by 1.03108e-07 of its largest output
+OK   q2_0 bank T=1, 4 parts with shared runs, rms=0.00989887 max=0.0116799
+OK   q2_0 bank T=1 with 3 CPU products (avx2): 0 of 2560 outputs differ from the GPU's
+OK   q2_0 bank T=1 rms=0.00989887 max=0.0116799
+OK   q2_0 bank T=2: 2 expert-parallel parts equal the whole call
+OK   q2_0 bank T=2: 4 expert-parallel parts equal the whole call
+OK   q2_0 bank T=2: 2 parts with shared runs differ from the whole call by 1.14544e-07 of its largest output
+OK   q2_0 bank T=2, 2 parts with shared runs, rms=0.00934949 max=0.0107968
+OK   q2_0 bank T=2: 4 parts with shared runs differ from the whole call by 1.14544e-07 of its largest output
+OK   q2_0 bank T=2, 4 parts with shared runs, rms=0.00934949 max=0.0107968
+OK   q2_0 bank T=2 with 11 CPU products (avx2): 0 of 5120 outputs differ from the GPU's
+OK   q2_0 bank T=2 rms=0.00934949 max=0.0107968
+OK   q2_0 bank T=3: 2 expert-parallel parts equal the whole call
+OK   q2_0 bank T=3: 4 expert-parallel parts equal the whole call
+OK   q2_0 bank T=3: 2 parts with shared runs differ from the whole call by 1.29756e-07 of its largest output
+OK   q2_0 bank T=3, 2 parts with shared runs, rms=0.00935706 max=0.00922206
+OK   q2_0 bank T=3: 4 parts with shared runs differ from the whole call by 1.29756e-07 of its largest output
+OK   q2_0 bank T=3, 4 parts with shared runs, rms=0.00935706 max=0.0092221
+OK   q2_0 bank T=3 with 10 CPU products (avx2): 0 of 7680 outputs differ from the GPU's
+OK   q2_0 bank T=3 rms=0.00935706 max=0.00922206
+OK   q2_0 bank T=8: 2 expert-parallel parts equal the whole call
+OK   q2_0 bank T=8: 4 expert-parallel parts equal the whole call
+OK   q2_0 bank T=8: 2 parts with shared runs differ from the whole call by 1.11001e-07 of its largest output
+OK   q2_0 bank T=8, 2 parts with shared runs, rms=0.00998753 max=0.00900822
+OK   q2_0 bank T=8: 4 parts with shared runs differ from the whole call by 1.11001e-07 of its largest output
+OK   q2_0 bank T=8, 4 parts with shared runs, rms=0.00998753 max=0.00900822
+OK   q2_0 bank T=8 with 38 CPU products (avx2): 0 of 20480 outputs differ from the GPU's
+OK   q2_0 bank T=8 rms=0.00998753 max=0.00900822
+OK   q2_0 bank T=9: 2 expert-parallel parts equal the whole call
+OK   q2_0 bank T=9: 4 expert-parallel parts equal the whole call
+OK   q2_0 bank T=9: 2 parts with shared runs differ from the whole call by 4.95704e-07 of its largest output
+OK   q2_0 bank T=9, 2 parts with shared runs, rms=0.00172334 max=0.00147617
+OK   q2_0 bank T=9: 4 parts with shared runs differ from the whole call by 5.78321e-07 of its largest output
+OK   q2_0 bank T=9, 4 parts with shared runs, rms=0.00172334 max=0.00147616
+OK   q2_0 bank T=9: banks read across the bus are refused
+OK   q2_0 bank T=9 (82 few-pair, 0 many-pair experts) in two stages: 0 of 23040 outputs differ from the whole call
+OK   q2_0 bank T=9 with 45 CPU products of few-pair experts (avx2): 0 of 23040 outputs differ from the GPU's
+OK   q2_0 bank T=9 rms=0.00172334 max=0.00147617
+OK   q2_0 bank T=16: 2 expert-parallel parts equal the whole call
+OK   q2_0 bank T=16: 4 expert-parallel parts equal the whole call
+OK   q2_0 bank T=16: 2 parts with shared runs differ from the whole call by 5.37111e-07 of its largest output
+OK   q2_0 bank T=16, 2 parts with shared runs, rms=0.00167755 max=0.00159543
+OK   q2_0 bank T=16: 4 parts with shared runs differ from the whole call by 5.85939e-07 of its largest output
+OK   q2_0 bank T=16, 4 parts with shared runs, rms=0.00167755 max=0.00159552
+OK   q2_0 bank T=16: banks read across the bus are refused
+OK   q2_0 bank T=16 (134 few-pair, 0 many-pair experts) in two stages: 0 of 40960 outputs differ from the whole call
+OK   q2_0 bank T=16 with 81 CPU products of few-pair experts (avx2): 0 of 40960 outputs differ from the GPU's
+OK   q2_0 bank T=16 rms=0.00167754 max=0.00159523
+OK   q2_0 bank T=24: 2 expert-parallel parts equal the whole call
+OK   q2_0 bank T=24: 4 expert-parallel parts equal the whole call
+OK   q2_0 bank T=24: 2 parts with shared runs differ from the whole call by 7.12984e-07 of its largest output
+OK   q2_0 bank T=24, 2 parts with shared runs, rms=0.00174783 max=0.00211217
+OK   q2_0 bank T=24: 4 parts with shared runs differ from the whole call by 8.22674e-07 of its largest output
+OK   q2_0 bank T=24, 4 parts with shared runs, rms=0.00174782 max=0.00211217
+OK   q2_0 bank T=24: banks read across the bus are refused
+OK   q2_0 bank T=24 (184 few-pair, 0 many-pair experts) in two stages: 0 of 61440 outputs differ from the whole call
+OK   q2_0 bank T=24 with 124 CPU products of few-pair experts (avx2): 0 of 61440 outputs differ from the GPU's
+OK   q2_0 bank T=24 rms=0.00174783 max=0.00211223
+OK   q2_0 bank T=40: 2 expert-parallel parts equal the whole call
+OK   q2_0 bank T=40: 4 expert-parallel parts equal the whole call
+OK   q2_0 bank T=40: 2 parts with shared runs differ from the whole call by 8.56742e-07 of its largest output
+OK   q2_0 bank T=40, 2 parts with shared runs, rms=0.00173043 max=0.00199014
+OK   q2_0 bank T=40: 4 parts with shared runs differ from the whole call by 8.06346e-07 of its largest output
+OK   q2_0 bank T=40, 4 parts with shared runs, rms=0.00173043 max=0.00199014
+OK   q2_0 bank T=40: banks read across the bus are refused
+OK   q2_0 bank T=40 (283 few-pair, 0 many-pair experts) in two stages: 0 of 102400 outputs differ from the whole call
+OK   q2_0 bank T=40 with 193 CPU products of few-pair experts (avx2): 0 of 102400 outputs differ from the GPU's
+OK   q2_0 bank T=40 rms=0.00173043 max=0.00199011
+OK   q2_0 bank T=48: 2 expert-parallel parts equal the whole call
+OK   q2_0 bank T=48: 4 expert-parallel parts equal the whole call
+OK   q2_0 bank T=48: 2 parts with shared runs differ from the whole call by 5.7397e-07 of its largest output
+OK   q2_0 bank T=48, 2 parts with shared runs, rms=0.00167406 max=0.00159819
+OK   q2_0 bank T=48: 4 parts with shared runs differ from the whole call by 5.7397e-07 of its largest output
+OK   q2_0 bank T=48, 4 parts with shared runs, rms=0.00167406 max=0.00159813
+OK   q2_0 bank T=48: banks read across the bus are refused
+OK   q2_0 bank T=48 (302 few-pair, 0 many-pair experts) in two stages: 0 of 122880 outputs differ from the whole call
+OK   q2_0 bank T=48 with 251 CPU products of few-pair experts (avx2): 0 of 122880 outputs differ from the GPU's
+OK   q2_0 bank T=48 rms=0.00167405 max=0.00159808
+OK   q2_0 mixed routing T=9: 2 expert-parallel parts equal the whole call
+OK   q2_0 mixed routing T=9: 4 expert-parallel parts equal the whole call
+OK   q2_0 mixed routing T=9: 2 parts with shared runs differ from the whole call by 6.59799e-07 of its largest output
+OK   q2_0 mixed routing T=9, 2 parts with shared runs, rms=0.00165761 max=0.00165231
+OK   q2_0 mixed routing T=9: 4 parts with shared runs differ from the whole call by 7.10553e-07 of its largest output
+OK   q2_0 mixed routing T=9, 4 parts with shared runs, rms=0.00165761 max=0.00165236
+OK   q2_0 mixed routing T=9: banks read across the bus are refused
+OK   q2_0 mixed routing T=9 (29 few-pair, 0 many-pair experts) in two stages: 0 of 23040 outputs differ from the whole call
+OK   q2_0 mixed routing T=9 with 54 CPU products of few-pair experts (avx2): 0 of 23040 outputs differ from the GPU's
+OK   q2_0 mixed routing T=9 rms=0.00165761 max=0.00165225
+OK   q2_0 mixed routing T=24: 2 expert-parallel parts equal the whole call
+OK   q2_0 mixed routing T=24: 4 expert-parallel parts equal the whole call
+OK   q2_0 mixed routing T=24: 2 parts with shared runs differ from the whole call by 8.56348e-07 of its largest output
+OK   q2_0 mixed routing T=24, 2 parts with shared runs, rms=0.00168679 max=0.0015877
+OK   q2_0 mixed routing T=24: 4 parts with shared runs differ from the whole call by 8.05974e-07 of its largest output
+OK   q2_0 mixed routing T=24, 4 parts with shared runs, rms=0.00168678 max=0.00158762
+OK   q2_0 mixed routing T=24: banks read across the bus are refused
+OK   q2_0 mixed routing T=24 (17 few-pair, 13 many-pair experts) in two stages: 0 of 61440 outputs differ from the whole call
+OK   q2_0 mixed routing T=24 with 49 CPU products of few-pair experts (avx2): 0 of 61440 outputs differ from the GPU's
+OK   q2_0 mixed routing T=24 rms=0.00168679 max=0.00158771
+OK   q2_0 mixed routing T=64: 2 expert-parallel parts equal the whole call
+OK   q2_0 mixed routing T=64: 4 expert-parallel parts equal the whole call
+OK   q2_0 mixed routing T=64: 2 parts with shared runs differ from the whole call by 5.94347e-07 of its largest output
+OK   q2_0 mixed routing T=64, 2 parts with shared runs, rms=0.0016706 max=0.00170283
+OK   q2_0 mixed routing T=64: 4 parts with shared runs differ from the whole call by 7.31504e-07 of its largest output
+OK   q2_0 mixed routing T=64, 4 parts with shared runs, rms=0.0016706 max=0.0017029
+OK   q2_0 mixed routing T=64: banks read across the bus are refused
+OK   q2_0 mixed routing T=64 (0 few-pair, 30 many-pair experts) in two stages: 0 of 163840 outputs differ from the whole call
+OK   q2_0 mixed routing T=64 with 0 CPU products of few-pair experts (avx2): 0 of 163840 outputs differ from the GPU's
+OK   q2_0 mixed routing T=64 rms=0.00167059 max=0.00170288
+OK   q2_0 dense routing T=160: 2 expert-parallel parts equal the whole call
+OK   q2_0 dense routing T=160: 4 expert-parallel parts equal the whole call
+OK   q2_0 dense routing T=160: 2 parts with shared runs differ from the whole call by 1.09521e-06 of its largest output
+OK   q2_0 dense routing T=160, 2 parts with shared runs, rms=0.000964112 max=0.00118069
+OK   q2_0 dense routing T=160: 4 parts with shared runs differ from the whole call by 1.14737e-06 of its largest output
+OK   q2_0 dense routing T=160, 4 parts with shared runs, rms=0.000964111 max=0.00118069
+OK   q2_0 dense routing T=160: banks read across the bus are refused
+OK   q2_0 dense routing T=160 (0 few-pair, 12 many-pair experts) in two stages: 0 of 409600 outputs differ from the whole call
+OK   q2_0 dense routing T=160 rms=0.000964109 max=0.00118043
+OK   q2_0 dense routing T=260: 2 expert-parallel parts equal the whole call
+OK   q2_0 dense routing T=260: 4 expert-parallel parts equal the whole call
+OK   q2_0 dense routing T=260: 2 parts with shared runs differ from the whole call by 7.29719e-07 of its largest output
+OK   q2_0 dense routing T=260, 2 parts with shared runs, rms=0.00106895 max=0.00102557
+OK   q2_0 dense routing T=260: 4 parts with shared runs differ from the whole call by 9.12148e-07 of its largest output
+OK   q2_0 dense routing T=260, 4 parts with shared runs, rms=0.00106895 max=0.00102551
+OK   q2_0 dense routing T=260: banks read across the bus are refused
+OK   q2_0 dense routing T=260 (0 few-pair, 12 many-pair experts) in two stages: 0 of 665600 outputs differ from the whole call
+OK   q2_0 dense routing T=260 rms=0.00106895 max=0.00102557
+OK   iq2_s/iq2_xxs unfused T=1: 2 expert-parallel parts equal the whole call
+OK   iq2_s/iq2_xxs unfused T=1: 4 expert-parallel parts equal the whole call
+OK   iq2_s/iq2_xxs unfused T=1: 2 parts with shared runs differ from the whole call by 9.71521e-08 of its largest output
+OK   iq2_s/iq2_xxs unfused T=1, 2 parts with shared runs, rms=0.00991786 max=0.00738136
+OK   iq2_s/iq2_xxs unfused T=1: 4 parts with shared runs differ from the whole call by 9.71521e-08 of its largest output
+OK   iq2_s/iq2_xxs unfused T=1, 4 parts with shared runs, rms=0.00991785 max=0.00738134
+OK   iq2_s/iq2_xxs unfused T=1 (10 few-pair, 0 many-pair experts) in two stages: 0 of 2560 outputs differ from the whole call
+OK   iq2_s/iq2_xxs unfused T=1 with 6 CPU products of few-pair experts (avx2): 0 of 2560 outputs differ from the GPU's
+OK   iq2_s/iq2_xxs unfused T=1 rms=0.00991786 max=0.00738134
+OK   iq2_s/iq2_xxs unfused T=5: 2 expert-parallel parts equal the whole call
+OK   iq2_s/iq2_xxs unfused T=5: 4 expert-parallel parts equal the whole call
+OK   iq2_s/iq2_xxs unfused T=5: 2 parts with shared runs differ from the whole call by 8.63352e-08 of its largest output
+OK   iq2_s/iq2_xxs unfused T=5, 2 parts with shared runs, rms=0.00987231 max=0.0101134
+OK   iq2_s/iq2_xxs unfused T=5: 4 parts with shared runs differ from the whole call by 1.7267e-07 of its largest output
+OK   iq2_s/iq2_xxs unfused T=5, 4 parts with shared runs, rms=0.00987231 max=0.0101134
+OK   iq2_s/iq2_xxs unfused T=5 (49 few-pair, 0 many-pair experts) in two stages: 0 of 12800 outputs differ from the whole call
+OK   iq2_s/iq2_xxs unfused T=5 with 24 CPU products of few-pair experts (avx2): 0 of 12800 outputs differ from the GPU's
+OK   iq2_s/iq2_xxs unfused T=5 rms=0.00987231 max=0.0101134
+OK   iq2_s/iq2_xxs unfused T=24: 2 expert-parallel parts equal the whole call
+OK   iq2_s/iq2_xxs unfused T=24: 4 expert-parallel parts equal the whole call
+OK   iq2_s/iq2_xxs unfused T=24: 2 parts with shared runs differ from the whole call by 7.6964e-07 of its largest output
+OK   iq2_s/iq2_xxs unfused T=24, 2 parts with shared runs, rms=0.00207452 max=0.00191352
+OK   iq2_s/iq2_xxs unfused T=24: 4 parts with shared runs differ from the whole call by 8.97913e-07 of its largest output
+OK   iq2_s/iq2_xxs unfused T=24, 4 parts with shared runs, rms=0.00207452 max=0.00191353
+OK   iq2_s/iq2_xxs unfused T=24: banks read across the bus are refused
+OK   iq2_s/iq2_xxs unfused T=24 (204 few-pair, 0 many-pair experts) in two stages: 0 of 61440 outputs differ from the whole call
+OK   iq2_s/iq2_xxs unfused T=24 with 114 CPU products of few-pair experts (avx2): 0 of 61440 outputs differ from the GPU's
+OK   iq2_s/iq2_xxs unfused T=24 rms=0.00207452 max=0.00191354
+OK   iq2_s bank T=1: 2 expert-parallel parts equal the whole call
+OK   iq2_s bank T=1: 4 expert-parallel parts equal the whole call
+OK   iq2_s bank T=1: 2 parts with shared runs differ from the whole call by 1.04098e-07 of its largest output
+OK   iq2_s bank T=1, 2 parts with shared runs, rms=0.0109194 max=0.0098336
+OK   iq2_s bank T=1: 4 parts with shared runs differ from the whole call by 1.04098e-07 of its largest output
+OK   iq2_s bank T=1, 4 parts with shared runs, rms=0.0109194 max=0.00983359
+OK   iq2_s bank T=1 with 5 CPU products (avx2): 0 of 2560 outputs differ from the GPU's
+OK   iq2_s bank T=1 rms=0.0109194 max=0.00983359
+OK   iq2_s bank T=2: 2 expert-parallel parts equal the whole call
+OK   iq2_s bank T=2: 4 expert-parallel parts equal the whole call
+OK   iq2_s bank T=2: 2 parts with shared runs differ from the whole call by 1.21716e-07 of its largest output
+OK   iq2_s bank T=2, 2 parts with shared runs, rms=0.00973116 max=0.0102188
+OK   iq2_s bank T=2: 4 parts with shared runs differ from the whole call by 1.21716e-07 of its largest output
+OK   iq2_s bank T=2, 4 parts with shared runs, rms=0.00973116 max=0.0102189
+OK   iq2_s bank T=2 with 7 CPU products (avx2): 0 of 5120 outputs differ from the GPU's
+OK   iq2_s bank T=2 rms=0.00973116 max=0.0102188
+OK   iq2_s bank T=8: 2 expert-parallel parts equal the whole call
+OK   iq2_s bank T=8: 4 expert-parallel parts equal the whole call
+OK   iq2_s bank T=8: 2 parts with shared runs differ from the whole call by 9.96841e-08 of its largest output
+OK   iq2_s bank T=8, 2 parts with shared runs, rms=0.00994426 max=0.00833644
+OK   iq2_s bank T=8: 4 parts with shared runs differ from the whole call by 9.96841e-08 of its largest output
+OK   iq2_s bank T=8, 4 parts with shared runs, rms=0.00994426 max=0.00833644
+OK   iq2_s bank T=8 with 35 CPU products (avx2): 0 of 20480 outputs differ from the GPU's
+OK   iq2_s bank T=8 rms=0.00994426 max=0.00833644
+OK   iq2_xs bank T=1: 2 expert-parallel parts equal the whole call
+OK   iq2_xs bank T=1: 4 expert-parallel parts equal the whole call
+OK   iq2_xs bank T=1: 2 parts with shared runs differ from the whole call by 1.49056e-07 of its largest output
+OK   iq2_xs bank T=1, 2 parts with shared runs, rms=0.0101507 max=0.0115179
+OK   iq2_xs bank T=1: 4 parts with shared runs differ from the whole call by 1.49056e-07 of its largest output
+OK   iq2_xs bank T=1, 4 parts with shared runs, rms=0.0101507 max=0.011518
+OK   iq2_xs bank T=1 with 3 CPU products (avx2): 0 of 2560 outputs differ from the GPU's
+OK   iq2_xs bank T=1 rms=0.0101507 max=0.0115179
+OK   iq2_xs bank T=2: 2 expert-parallel parts equal the whole call
+OK   iq2_xs bank T=2: 4 expert-parallel parts equal the whole call
+OK   iq2_xs bank T=2: 2 parts with shared runs differ from the whole call by 7.90388e-08 of its largest output
+OK   iq2_xs bank T=2, 2 parts with shared runs, rms=0.00963485 max=0.0080995
+OK   iq2_xs bank T=2: 4 parts with shared runs differ from the whole call by 1.18558e-07 of its largest output
+OK   iq2_xs bank T=2, 4 parts with shared runs, rms=0.00963485 max=0.0080995
+OK   iq2_xs bank T=2 with 7 CPU products (avx2): 0 of 5120 outputs differ from the GPU's
+OK   iq2_xs bank T=2 rms=0.00963485 max=0.00809948
+OK   iq2_xs bank T=8: 2 expert-parallel parts equal the whole call
+OK   iq2_xs bank T=8: 4 expert-parallel parts equal the whole call
+OK   iq2_xs bank T=8: 2 parts with shared runs differ from the whole call by 9.03495e-08 of its largest output
+OK   iq2_xs bank T=8, 2 parts with shared runs, rms=0.0102228 max=0.0121892
+OK   iq2_xs bank T=8: 4 parts with shared runs differ from the whole call by 1.12937e-07 of its largest output
+OK   iq2_xs bank T=8, 4 parts with shared runs, rms=0.0102228 max=0.0121891
+OK   iq2_xs bank T=8 with 37 CPU products (avx2): 0 of 20480 outputs differ from the GPU's
+OK   iq2_xs bank T=8 rms=0.0102228 max=0.0121891
+OK   iq2_xs bank T=24: 2 expert-parallel parts equal the whole call
+OK   iq2_xs bank T=24: 4 expert-parallel parts equal the whole call
+OK   iq2_xs bank T=24: 2 parts with shared runs differ from the whole call by 9.1557e-07 of its largest output
+OK   iq2_xs bank T=24, 2 parts with shared runs, rms=0.00165584 max=0.00165626
+OK   iq2_xs bank T=24: 4 parts with shared runs differ from the whole call by 9.72793e-07 of its largest output
+OK   iq2_xs bank T=24, 4 parts with shared runs, rms=0.00165584 max=0.00165629
+OK   iq2_xs bank T=24: banks read across the bus are refused
+OK   iq2_xs bank T=24 (194 few-pair, 0 many-pair experts) in two stages: 0 of 61440 outputs differ from the whole call
+OK   iq2_xs bank T=24 with 112 CPU products of few-pair experts (avx2): 0 of 61440 outputs differ from the GPU's
+OK   iq2_xs bank T=24 rms=0.00165583 max=0.00165611
+OK   q2_k bank T=1: 2 expert-parallel parts equal the whole call
+OK   q2_k bank T=1: 4 expert-parallel parts equal the whole call
+OK   q2_k bank T=1: 2 parts with shared runs differ from the whole call by 1.4143e-07 of its largest output
+OK   q2_k bank T=1, 2 parts with shared runs, rms=0.00916526 max=0.0089227
+OK   q2_k bank T=1: 4 parts with shared runs differ from the whole call by 1.4143e-07 of its largest output
+OK   q2_k bank T=1, 4 parts with shared runs, rms=0.00916526 max=0.0089227
+OK   q2_k bank T=1 with 6 CPU products (avx2): 0 of 2560 outputs differ from the GPU's
+OK   q2_k bank T=1 rms=0.00916525 max=0.0089227
+OK   q2_k bank T=2: 2 expert-parallel parts equal the whole call
+OK   q2_k bank T=2: 4 expert-parallel parts equal the whole call
+OK   q2_k bank T=2: 2 parts with shared runs differ from the whole call by 1.26433e-07 of its largest output
+OK   q2_k bank T=2, 2 parts with shared runs, rms=0.0102399 max=0.0110142
+OK   q2_k bank T=2: 4 parts with shared runs differ from the whole call by 1.8965e-07 of its largest output
+OK   q2_k bank T=2, 4 parts with shared runs, rms=0.0102399 max=0.0110142
+OK   q2_k bank T=2 with 9 CPU products (avx2): 0 of 5120 outputs differ from the GPU's
+OK   q2_k bank T=2 rms=0.0102399 max=0.0110142
+OK   q2_k bank T=8: 2 expert-parallel parts equal the whole call
+OK   q2_k bank T=8: 4 expert-parallel parts equal the whole call
+OK   q2_k bank T=8: 2 parts with shared runs differ from the whole call by 1.28429e-07 of its largest output
+OK   q2_k bank T=8, 2 parts with shared runs, rms=0.0100824 max=0.0110958
+OK   q2_k bank T=8: 4 parts with shared runs differ from the whole call by 1.28429e-07 of its largest output
+OK   q2_k bank T=8, 4 parts with shared runs, rms=0.0100824 max=0.0110958
+OK   q2_k bank T=8 with 39 CPU products (avx2): 0 of 20480 outputs differ from the GPU's
+OK   q2_k bank T=8 rms=0.0100824 max=0.0110957
+OK   q2_k bank T=24: 2 expert-parallel parts equal the whole call
+OK   q2_k bank T=24: 4 expert-parallel parts equal the whole call
+OK   q2_k bank T=24: 2 parts with shared runs differ from the whole call by 7.42481e-07 of its largest output
+OK   q2_k bank T=24, 2 parts with shared runs, rms=0.00175802 max=0.00159039
+OK   q2_k bank T=24: 4 parts with shared runs differ from the whole call by 8.1929e-07 of its largest output
+OK   q2_k bank T=24, 4 parts with shared runs, rms=0.00175802 max=0.00159041
+OK   q2_k bank T=24: banks read across the bus are refused
+OK   q2_k bank T=24 (192 few-pair, 0 many-pair experts) in two stages: 0 of 61440 outputs differ from the whole call
+OK   q2_k bank T=24 with 125 CPU products of few-pair experts (avx2): 0 of 61440 outputs differ from the GPU's
+OK   q2_k bank T=24 rms=0.00175803 max=0.00159013
+OK   iq1_m/iq3_xxs T=1: 2 expert-parallel parts equal the whole call
+OK   iq1_m/iq3_xxs T=1: 4 expert-parallel parts equal the whole call
+OK   iq1_m/iq3_xxs T=1: 2 parts with shared runs differ from the whole call by 1.09121e-07 of its largest output
+OK   iq1_m/iq3_xxs T=1, 2 parts with shared runs, rms=0.00936272 max=0.00918846
+OK   iq1_m/iq3_xxs T=1: 4 parts with shared runs differ from the whole call by 1.09121e-07 of its largest output
+OK   iq1_m/iq3_xxs T=1, 4 parts with shared runs, rms=0.00936272 max=0.00918845
+OK   iq1_m/iq3_xxs T=1 with 8 CPU products (avx2): 0 of 2560 outputs differ from the GPU's
+OK   iq1_m/iq3_xxs T=1 rms=0.00936272 max=0.00918845
+OK   iq1_m/iq3_xxs T=4: 2 expert-parallel parts equal the whole call
+OK   iq1_m/iq3_xxs T=4: 4 expert-parallel parts equal the whole call
+OK   iq1_m/iq3_xxs T=4: 2 parts with shared runs differ from the whole call by 1.4551e-07 of its largest output
+OK   iq1_m/iq3_xxs T=4, 2 parts with shared runs, rms=0.00931657 max=0.00995434
+OK   iq1_m/iq3_xxs T=4: 4 parts with shared runs differ from the whole call by 1.4551e-07 of its largest output
+OK   iq1_m/iq3_xxs T=4, 4 parts with shared runs, rms=0.00931657 max=0.00995442
+OK   iq1_m/iq3_xxs T=4 with 19 CPU products (avx2): 0 of 10240 outputs differ from the GPU's
+OK   iq1_m/iq3_xxs T=4 rms=0.00931657 max=0.00995438
+OK   iq1_m/iq3_xxs T=16: 2 expert-parallel parts equal the whole call
+OK   iq1_m/iq3_xxs T=16: 4 expert-parallel parts equal the whole call
+OK   iq1_m/iq3_xxs T=16: 2 parts with shared runs differ from the whole call by 7.88732e-07 of its largest output
+OK   iq1_m/iq3_xxs T=16, 2 parts with shared runs, rms=0.00162738 max=0.0015586
+OK   iq1_m/iq3_xxs T=16: 4 parts with shared runs differ from the whole call by 7.88732e-07 of its largest output
+OK   iq1_m/iq3_xxs T=16, 4 parts with shared runs, rms=0.00162738 max=0.00155859
+OK   iq1_m/iq3_xxs T=16: banks read across the bus are refused
+OK   iq1_m/iq3_xxs T=16 (138 few-pair, 0 many-pair experts) in two stages: 0 of 40960 outputs differ from the whole call
+OK   iq1_m/iq3_xxs T=16 with 84 CPU products of few-pair experts (avx2): 0 of 40960 outputs differ from the GPU's
+OK   iq1_m/iq3_xxs T=16 rms=0.00162738 max=0.00155855
+OK   iq1_m/iq3_xxs T=260: 2 expert-parallel parts equal the whole call
+OK   iq1_m/iq3_xxs T=260: 4 expert-parallel parts equal the whole call
+OK   iq1_m/iq3_xxs T=260: 2 parts with shared runs differ from the whole call by 1.09738e-06 of its largest output
+OK   iq1_m/iq3_xxs T=260, 2 parts with shared runs, rms=0.00169681 max=0.00155681
+OK   iq1_m/iq3_xxs T=260: 4 parts with shared runs differ from the whole call by 1.26199e-06 of its largest output
+OK   iq1_m/iq3_xxs T=260, 4 parts with shared runs, rms=0.00169681 max=0.00155676
+OK   iq1_m/iq3_xxs T=260: banks read across the bus are refused
+OK   iq1_m/iq3_xxs T=260 (468 few-pair, 40 many-pair experts) in two stages: 0 of 665600 outputs differ from the whole call
+OK   iq1_m/iq3_xxs T=260 rms=0.00169681 max=0.00155687
+OK   iq1_m/iq3_xxs T=820: 2 expert-parallel parts equal the whole call
+OK   iq1_m/iq3_xxs T=820: 4 expert-parallel parts equal the whole call
+OK   iq1_m/iq3_xxs T=820: 2 parts with shared runs differ from the whole call by 7.3099e-07 of its largest output
+OK   iq1_m/iq3_xxs T=820, 2 parts with shared runs, rms=0.00169454 max=0.00148226
+OK   iq1_m/iq3_xxs T=820: 4 parts with shared runs differ from the whole call by 8.22364e-07 of its largest output
+OK   iq1_m/iq3_xxs T=820, 4 parts with shared runs, rms=0.00169454 max=0.00148223
+OK   iq1_m/iq3_xxs T=820: banks read across the bus are refused
+OK   iq1_m/iq3_xxs T=820 (10 few-pair, 502 many-pair experts) in two stages: 0 of 2099200 outputs differ from the whole call
+OK   iq1_m/iq3_xxs T=820 rms=0.00169454 max=0.00148225
+OK   iq3_s layer T=1: 2 expert-parallel parts equal the whole call
+OK   iq3_s layer T=1: 4 expert-parallel parts equal the whole call
+OK   iq3_s layer T=1: 2 parts with shared runs differ from the whole call by 1.86128e-08 of its largest output
+OK   iq3_s layer T=1, 2 parts with shared runs, rms=0.00969517 max=0.00987543
+OK   iq3_s layer T=1: 4 parts with shared runs differ from the whole call by 9.30642e-09 of its largest output
+OK   iq3_s layer T=1, 4 parts with shared runs, rms=0.00969517 max=0.00987543
+OK   iq3_s layer T=1 with 6 CPU products (avx2): 0 of 2560 outputs differ from the GPU's
+OK   iq3_s layer T=1 rms=0.00969517 max=0.00987543
+OK   iq3_s layer T=8: 2 expert-parallel parts equal the whole call
+OK   iq3_s layer T=8: 4 expert-parallel parts equal the whole call
+OK   iq3_s layer T=8: 2 parts with shared runs differ from the whole call by 4.7072e-08 of its largest output
+OK   iq3_s layer T=8, 2 parts with shared runs, rms=0.00994872 max=0.00926408
+OK   iq3_s layer T=8: 4 parts with shared runs differ from the whole call by 4.7072e-08 of its largest output
+OK   iq3_s layer T=8, 4 parts with shared runs, rms=0.00994872 max=0.00926408
+OK   iq3_s layer T=8 with 35 CPU products (avx2): 0 of 20480 outputs differ from the GPU's
+OK   iq3_s layer T=8 rms=0.00994872 max=0.00926408
+OK   iq3_s layer T=9: 2 expert-parallel parts equal the whole call
+OK   iq3_s layer T=9: 4 expert-parallel parts equal the whole call
+OK   iq3_s layer T=9: 2 parts with shared runs differ from the whole call by 6.06657e-08 of its largest output
+OK   iq3_s layer T=9, 2 parts with shared runs, rms=0.00977147 max=0.0102708
+OK   iq3_s layer T=9: 4 parts with shared runs differ from the whole call by 6.06657e-08 of its largest output
+OK   iq3_s layer T=9, 4 parts with shared runs, rms=0.00977147 max=0.0102708
+OK   iq3_s layer T=9: banks read across the bus are refused
+OK   iq3_s layer T=9 (83 few-pair, 0 many-pair experts) in two stages: 0 of 23040 outputs differ from the whole call
+OK   iq3_s layer T=9 with 51 CPU products of few-pair experts (avx2): 0 of 23040 outputs differ from the GPU's
+OK   iq3_s layer T=9 rms=0.00977147 max=0.0102708
+OK   iq3_s layer T=24: 2 expert-parallel parts equal the whole call
+OK   iq3_s layer T=24: 4 expert-parallel parts equal the whole call
+OK   iq3_s layer T=24: 2 parts with shared runs differ from the whole call by 4.95461e-08 of its largest output
+OK   iq3_s layer T=24, 2 parts with shared runs, rms=0.0100588 max=0.00986581
+OK   iq3_s layer T=24: 4 parts with shared runs differ from the whole call by 4.95461e-08 of its largest output
+OK   iq3_s layer T=24, 4 parts with shared runs, rms=0.0100588 max=0.00986581
+OK   iq3_s layer T=24: banks read across the bus are refused
+OK   iq3_s layer T=24 (199 few-pair, 0 many-pair experts) in two stages: 0 of 61440 outputs differ from the whole call
+OK   iq3_s layer T=24 with 117 CPU products of few-pair experts (avx2): 0 of 61440 outputs differ from the GPU's
+OK   iq3_s layer T=24 rms=0.0100588 max=0.00986581
+OK   iq3_s layer T=72: 2 expert-parallel parts equal the whole call
+OK   iq3_s layer T=72: 4 expert-parallel parts equal the whole call
+OK   iq3_s layer T=72: 2 parts with shared runs differ from the whole call by 4.27904e-08 of its largest output
+OK   iq3_s layer T=72, 2 parts with shared runs, rms=0.00170971 max=0.00194511
+OK   iq3_s layer T=72: 4 parts with shared runs differ from the whole call by 4.27904e-08 of its largest output
+OK   iq3_s layer T=72, 4 parts with shared runs, rms=0.00170971 max=0.00194511
+OK   iq3_s layer T=72: banks read across the bus are refused
+OK   iq3_s layer T=72 (387 few-pair, 0 many-pair experts) in two stages: 0 of 184320 outputs differ from the whole call
+OK   iq3_s layer T=72 rms=0.00170971 max=0.00194511
+OK   iq3_s mixed routing T=24: 2 expert-parallel parts equal the whole call
+OK   iq3_s mixed routing T=24: 4 expert-parallel parts equal the whole call
+OK   iq3_s mixed routing T=24: 2 parts with shared runs differ from the whole call by 6.01504e-08 of its largest output
+OK   iq3_s mixed routing T=24, 2 parts with shared runs, rms=0.00737126 max=0.00844546
+OK   iq3_s mixed routing T=24: 4 parts with shared runs differ from the whole call by 6.01504e-08 of its largest output
+OK   iq3_s mixed routing T=24, 4 parts with shared runs, rms=0.00737126 max=0.00844546
+OK   iq3_s mixed routing T=24: banks read across the bus are refused
+OK   iq3_s mixed routing T=24 (23 few-pair, 7 many-pair experts) in two stages: 0 of 61440 outputs differ from the whole call
+OK   iq3_s mixed routing T=24 with 92 CPU products of few-pair experts (avx2): 0 of 61440 outputs differ from the GPU's
+OK   iq3_s mixed routing T=24 rms=0.00737126 max=0.00844546
+OK   iq3_s mixed routing T=64: 2 expert-parallel parts equal the whole call
+OK   iq3_s mixed routing T=64: 4 expert-parallel parts equal the whole call
+OK   iq3_s mixed routing T=64: 2 parts with shared runs differ from the whole call by 3.97656e-08 of its largest output
+OK   iq3_s mixed routing T=64, 2 parts with shared runs, rms=0.00171143 max=0.00148498
+OK   iq3_s mixed routing T=64: 4 parts with shared runs differ from the whole call by 3.97656e-08 of its largest output
+OK   iq3_s mixed routing T=64, 4 parts with shared runs, rms=0.00171143 max=0.00148498
+OK   iq3_s mixed routing T=64: banks read across the bus are refused
+OK   iq3_s mixed routing T=64 (0 few-pair, 30 many-pair experts) in two stages: 0 of 163840 outputs differ from the whole call
+OK   iq3_s mixed routing T=64 with 0 CPU products of few-pair experts (avx2): 0 of 163840 outputs differ from the GPU's
+OK   iq3_s mixed routing T=64 rms=0.00171143 max=0.00148498
+OK   iq3_xxs dense routing T=3: 2 expert-parallel parts equal the whole call
+OK   iq3_xxs dense routing T=3: 4 expert-parallel parts equal the whole call
+OK   iq3_xxs dense routing T=3: 2 parts with shared runs differ from the whole call by 1.45525e-07 of its largest output
+OK   iq3_xxs dense routing T=3, 2 parts with shared runs, rms=0.00946816 max=0.0092423
+OK   iq3_xxs dense routing T=3: 4 parts with shared runs differ from the whole call by 1.09144e-07 of its largest output
+OK   iq3_xxs dense routing T=3, 4 parts with shared runs, rms=0.00946816 max=0.00924229
+OK   iq3_xxs dense routing T=3 with 14 CPU products (avx2): 0 of 7680 outputs differ from the GPU's
+OK   iq3_xxs dense routing T=3 rms=0.00946816 max=0.00924229
+OK   iq3_xxs dense routing T=24: 2 expert-parallel parts equal the whole call
+OK   iq3_xxs dense routing T=24: 4 expert-parallel parts equal the whole call
+OK   iq3_xxs dense routing T=24: 2 parts with shared runs differ from the whole call by 1.06812e-06 of its largest output
+OK   iq3_xxs dense routing T=24, 2 parts with shared runs, rms=0.00110847 max=0.00155008
+OK   iq3_xxs dense routing T=24: 4 parts with shared runs differ from the whole call by 1.15713e-06 of its largest output
+OK   iq3_xxs dense routing T=24, 4 parts with shared runs, rms=0.00110846 max=0.00155004
+OK   iq3_xxs dense routing T=24: banks read across the bus are refused
+OK   iq3_xxs dense routing T=24 (0 few-pair, 12 many-pair experts) in two stages: 0 of 61440 outputs differ from the whole call
+OK   iq3_xxs dense routing T=24 with 0 CPU products of few-pair experts (avx2): 0 of 61440 outputs differ from the GPU's
+OK   iq3_xxs dense routing T=24 rms=0.00110848 max=0.00155008
+OK   iq3_xxs dense routing T=160: 2 expert-parallel parts equal the whole call
+OK   iq3_xxs dense routing T=160: 4 expert-parallel parts equal the whole call
+OK   iq3_xxs dense routing T=160: 2 parts with shared runs differ from the whole call by 1.19847e-06 of its largest output
+OK   iq3_xxs dense routing T=160, 2 parts with shared runs, rms=0.00114155 max=0.00131764
+OK   iq3_xxs dense routing T=160: 4 parts with shared runs differ from the whole call by 1.25839e-06 of its largest output
+OK   iq3_xxs dense routing T=160, 4 parts with shared runs, rms=0.00114155 max=0.00131788
+OK   iq3_xxs dense routing T=160: banks read across the bus are refused
+OK   iq3_xxs dense routing T=160 (0 few-pair, 12 many-pair experts) in two stages: 0 of 409600 outputs differ from the whole call
+OK   iq3_xxs dense routing T=160 rms=0.00114155 max=0.00131774
+OK   mxfp4 bank T=1: 2 expert-parallel parts equal the whole call
+OK   mxfp4 bank T=1: 4 expert-parallel parts equal the whole call
+OK   mxfp4 bank T=1: 2 parts with shared runs differ from the whole call by 1.35291e-07 of its largest output
+OK   mxfp4 bank T=1, 2 parts with shared runs, rms=0.0108137 max=0.00969931
+OK   mxfp4 bank T=1: 4 parts with shared runs differ from the whole call by 1.01468e-07 of its largest output
+OK   mxfp4 bank T=1, 4 parts with shared runs, rms=0.0108137 max=0.0096993
+OK   mxfp4 bank T=1 rms=0.0108137 max=0.0096993
+OK   mxfp4 bank T=3: 2 expert-parallel parts equal the whole call
+OK   mxfp4 bank T=3: 4 expert-parallel parts equal the whole call
+OK   mxfp4 bank T=3: 2 parts with shared runs differ from the whole call by 1.23189e-07 of its largest output
+OK   mxfp4 bank T=3, 2 parts with shared runs, rms=0.010461 max=0.0141118
+OK   mxfp4 bank T=3: 4 parts with shared runs differ from the whole call by 1.23189e-07 of its largest output
+OK   mxfp4 bank T=3, 4 parts with shared runs, rms=0.010461 max=0.0141119
+OK   mxfp4 bank T=3 rms=0.010461 max=0.0141119
+OK   mxfp4 bank T=5: 2 expert-parallel parts equal the whole call
+OK   mxfp4 bank T=5: 4 expert-parallel parts equal the whole call
+OK   mxfp4 bank T=5: 2 parts with shared runs differ from the whole call by 1.07056e-07 of its largest output
+OK   mxfp4 bank T=5, 2 parts with shared runs, rms=0.00999635 max=0.0103608
+OK   mxfp4 bank T=5: 4 parts with shared runs differ from the whole call by 1.07056e-07 of its largest output
+OK   mxfp4 bank T=5, 4 parts with shared runs, rms=0.00999635 max=0.0103608
+OK   mxfp4 bank T=5 rms=0.00999635 max=0.0103609
+OK   mxfp4 bank T=8: 2 expert-parallel parts equal the whole call
+OK   mxfp4 bank T=8: 4 expert-parallel parts equal the whole call
+OK   mxfp4 bank T=8: 2 parts with shared runs differ from the whole call by 1.26235e-07 of its largest output
+OK   mxfp4 bank T=8, 2 parts with shared runs, rms=0.00969452 max=0.0106675
+OK   mxfp4 bank T=8: 4 parts with shared runs differ from the whole call by 1.26235e-07 of its largest output
+OK   mxfp4 bank T=8, 4 parts with shared runs, rms=0.00969452 max=0.0106675
+OK   mxfp4 bank T=8 rms=0.00969452 max=0.0106675
+OK   mxfp4 bank T=9: 2 expert-parallel parts equal the whole call
+OK   mxfp4 bank T=9: 4 expert-parallel parts equal the whole call
+OK   mxfp4 bank T=9: 2 parts with shared runs differ from the whole call by 7.49868e-07 of its largest output
+OK   mxfp4 bank T=9, 2 parts with shared runs, rms=0.00168805 max=0.00221506
+OK   mxfp4 bank T=9: 4 parts with shared runs differ from the whole call by 9.64116e-07 of its largest output
+OK   mxfp4 bank T=9, 4 parts with shared runs, rms=0.00168804 max=0.00221503
+OK   mxfp4 bank T=9: banks read across the bus are refused
+OK   mxfp4 bank T=9 (82 few-pair, 0 many-pair experts) in two stages: 0 of 23040 outputs differ from the whole call
+OK   mxfp4 bank T=9 rms=0.00168805 max=0.00221499
+OK   iq4_xs dense routing T=8: 2 expert-parallel parts equal the whole call
+OK   iq4_xs dense routing T=8: 4 expert-parallel parts equal the whole call
+OK   iq4_xs dense routing T=8: 2 parts with shared runs differ from the whole call by 8.49247e-08 of its largest output
+OK   iq4_xs dense routing T=8, 2 parts with shared runs, rms=0.0101161 max=0.0116311
+OK   iq4_xs dense routing T=8: 4 parts with shared runs differ from the whole call by 8.49247e-08 of its largest output
+OK   iq4_xs dense routing T=8, 4 parts with shared runs, rms=0.0101161 max=0.0116311
+OK   iq4_xs dense routing T=8 with 40 CPU products (avx2): 0 of 20480 outputs differ from the GPU's
+OK   iq4_xs dense routing T=8 rms=0.0101161 max=0.0116311
+OK   iq4_xs dense routing T=24: 2 expert-parallel parts equal the whole call
+OK   iq4_xs dense routing T=24: 4 expert-parallel parts equal the whole call
+OK   iq4_xs dense routing T=24: 2 parts with shared runs differ from the whole call by 1.13148e-06 of its largest output
+OK   iq4_xs dense routing T=24, 2 parts with shared runs, rms=0.00159361 max=0.00159314
+OK   iq4_xs dense routing T=24: 4 parts with shared runs differ from the whole call by 1.2572e-06 of its largest output
+OK   iq4_xs dense routing T=24, 4 parts with shared runs, rms=0.00159361 max=0.00159316
+OK   iq4_xs dense routing T=24: banks read across the bus are refused
+OK   iq4_xs dense routing T=24 (0 few-pair, 12 many-pair experts) in two stages: 0 of 61440 outputs differ from the whole call
+OK   iq4_xs dense routing T=24 with 0 CPU products of few-pair experts (avx2): 0 of 61440 outputs differ from the GPU's
+OK   iq4_xs dense routing T=24 rms=0.00159361 max=0.00159314
+OK   nvfp4 bank T=1: 2 expert-parallel parts equal the whole call
+OK   nvfp4 bank T=1: 4 expert-parallel parts equal the whole call
+OK   nvfp4 bank T=1: 2 parts with shared runs differ from the whole call by 9.6177e-08 of its largest output
+OK   nvfp4 bank T=1, 2 parts with shared runs, rms=0.0104363 max=0.0102648
+OK   nvfp4 bank T=1: 4 parts with shared runs differ from the whole call by 9.6177e-08 of its largest output
+OK   nvfp4 bank T=1, 4 parts with shared runs, rms=0.0104363 max=0.0102648
+OK   nvfp4 bank T=1 with 6 CPU products (avx2): 0 of 2560 outputs differ from the GPU's
+OK   nvfp4 bank T=1 rms=0.0104363 max=0.0102648
+OK   nvfp4 bank T=3: 2 expert-parallel parts equal the whole call
+OK   nvfp4 bank T=3: 4 expert-parallel parts equal the whole call
+OK   nvfp4 bank T=3: 2 parts with shared runs differ from the whole call by 1.62626e-07 of its largest output
+OK   nvfp4 bank T=3, 2 parts with shared runs, rms=0.0107095 max=0.0118126
+OK   nvfp4 bank T=3: 4 parts with shared runs differ from the whole call by 1.62626e-07 of its largest output
+OK   nvfp4 bank T=3, 4 parts with shared runs, rms=0.0107095 max=0.0118126
+OK   nvfp4 bank T=3 with 10 CPU products (avx2): 0 of 7680 outputs differ from the GPU's
+OK   nvfp4 bank T=3 rms=0.0107095 max=0.0118126
+OK   nvfp4 bank T=8: 2 expert-parallel parts equal the whole call
+OK   nvfp4 bank T=8: 4 expert-parallel parts equal the whole call
+OK   nvfp4 bank T=8: 2 parts with shared runs differ from the whole call by 1.22845e-07 of its largest output
+OK   nvfp4 bank T=8, 2 parts with shared runs, rms=0.00994031 max=0.00990292
+OK   nvfp4 bank T=8: 4 parts with shared runs differ from the whole call by 1.22845e-07 of its largest output
+OK   nvfp4 bank T=8, 4 parts with shared runs, rms=0.00994032 max=0.00990292
+OK   nvfp4 bank T=8 with 37 CPU products (avx2): 0 of 20480 outputs differ from the GPU's
+OK   nvfp4 bank T=8 rms=0.00994032 max=0.00990295
+OK   nvfp4 bank T=9: 2 expert-parallel parts equal the whole call
+OK   nvfp4 bank T=9: 4 expert-parallel parts equal the whole call
+OK   nvfp4 bank T=9: 2 parts with shared runs differ from the whole call by 7.60842e-07 of its largest output
+OK   nvfp4 bank T=9, 2 parts with shared runs, rms=0.00164066 max=0.00134242
+OK   nvfp4 bank T=9: 4 parts with shared runs differ from the whole call by 8.77894e-07 of its largest output
+OK   nvfp4 bank T=9, 4 parts with shared runs, rms=0.00164066 max=0.00134237
+OK   nvfp4 bank T=9: banks read across the bus are refused
+OK   nvfp4 bank T=9 (79 few-pair, 0 many-pair experts) in two stages: 0 of 23040 outputs differ from the whole call
+OK   nvfp4 bank T=9 with 39 CPU products of few-pair experts (avx2): 0 of 23040 outputs differ from the GPU's
+OK   nvfp4 bank T=9 rms=0.00164066 max=0.00134231
+OK   nvfp4 bank T=64: 2 expert-parallel parts equal the whole call
+OK   nvfp4 bank T=64: 4 expert-parallel parts equal the whole call
+OK   nvfp4 bank T=64: 2 parts with shared runs differ from the whole call by 8.62928e-07 of its largest output
+OK   nvfp4 bank T=64, 2 parts with shared runs, rms=0.00170033 max=0.00176283
+OK   nvfp4 bank T=64: 4 parts with shared runs differ from the whole call by 9.77985e-07 of its largest output
+OK   nvfp4 bank T=64, 4 parts with shared runs, rms=0.00170033 max=0.00176277
+OK   nvfp4 bank T=64: banks read across the bus are refused
+OK   nvfp4 bank T=64 (371 few-pair, 0 many-pair experts) in two stages: 0 of 163840 outputs differ from the whole call
+OK   nvfp4 bank T=64 with 313 CPU products of few-pair experts (avx2): 0 of 163840 outputs differ from the GPU's
+OK   nvfp4 bank T=64 rms=0.00170033 max=0.00176283
+OK   nvfp4 bank T=260: 2 expert-parallel parts equal the whole call
+OK   nvfp4 bank T=260: 4 expert-parallel parts equal the whole call
+OK   nvfp4 bank T=260: 2 parts with shared runs differ from the whole call by 8.69278e-07 of its largest output
+OK   nvfp4 bank T=260, 2 parts with shared runs, rms=0.00168975 max=0.00165092
+OK   nvfp4 bank T=260: 4 parts with shared runs differ from the whole call by 8.91567e-07 of its largest output
+OK   nvfp4 bank T=260, 4 parts with shared runs, rms=0.00168975 max=0.00165091
+OK   nvfp4 bank T=260: banks read across the bus are refused
+OK   nvfp4 bank T=260 (464 few-pair, 42 many-pair experts) in two stages: 0 of 665600 outputs differ from the whole call
+OK   nvfp4 bank T=260 rms=0.00168975 max=0.00165091
+OK   nvfp4 scaled bank T=1: 2 expert-parallel parts equal the whole call
+OK   nvfp4 scaled bank T=1: 4 expert-parallel parts equal the whole call
+OK   nvfp4 scaled bank T=1: 2 parts with shared runs differ from the whole call by 8.21263e-08 of its largest output
+OK   nvfp4 scaled bank T=1, 2 parts with shared runs, rms=0.00999349 max=0.00814975
+OK   nvfp4 scaled bank T=1: 4 parts with shared runs differ from the whole call by 8.21263e-08 of its largest output
+OK   nvfp4 scaled bank T=1, 4 parts with shared runs, rms=0.00999349 max=0.00814975
+OK   nvfp4 scaled bank T=1 with 5 CPU products (avx2): 0 of 2560 outputs differ from the GPU's
+OK   nvfp4 scaled bank T=1 (10 few-pair, 0 many-pair experts) in two stages: 0 of 2560 outputs differ from the whole call
+OK   nvfp4 scaled bank T=1 with 5 CPU products of few-pair experts (avx2): 0 of 2560 outputs differ from the GPU's
+OK   nvfp4 scaled bank T=1 rms=0.00999349 max=0.00814975
+OK   nvfp4 scaled bank T=3: 2 expert-parallel parts equal the whole call
+OK   nvfp4 scaled bank T=3: 4 expert-parallel parts equal the whole call
+OK   nvfp4 scaled bank T=3: 2 parts with shared runs differ from the whole call by 9.88857e-08 of its largest output
+OK   nvfp4 scaled bank T=3, 2 parts with shared runs, rms=0.0101397 max=0.0126866
+OK   nvfp4 scaled bank T=3: 4 parts with shared runs differ from the whole call by 9.88857e-08 of its largest output
+OK   nvfp4 scaled bank T=3, 4 parts with shared runs, rms=0.0101397 max=0.0126866
+OK   nvfp4 scaled bank T=3 with 17 CPU products (avx2): 0 of 7680 outputs differ from the GPU's
+OK   nvfp4 scaled bank T=3 (20 few-pair, 0 many-pair experts) in two stages: 0 of 7680 outputs differ from the whole call
+OK   nvfp4 scaled bank T=3 with 17 CPU products of few-pair experts (avx2): 0 of 7680 outputs differ from the GPU's
+OK   nvfp4 scaled bank T=3 rms=0.0101397 max=0.0126866
+OK   nvfp4 scaled bank T=8: 2 expert-parallel parts equal the whole call
+OK   nvfp4 scaled bank T=8: 4 expert-parallel parts equal the whole call
+OK   nvfp4 scaled bank T=8: 2 parts with shared runs differ from the whole call by 1.09646e-07 of its largest output
+OK   nvfp4 scaled bank T=8, 2 parts with shared runs, rms=0.00992724 max=0.00946479
+OK   nvfp4 scaled bank T=8: 4 parts with shared runs differ from the whole call by 1.09646e-07 of its largest output
+OK   nvfp4 scaled bank T=8, 4 parts with shared runs, rms=0.00992724 max=0.00946479
+OK   nvfp4 scaled bank T=8 with 45 CPU products (avx2): 0 of 20480 outputs differ from the GPU's
+OK   nvfp4 scaled bank T=8 (30 few-pair, 0 many-pair experts) in two stages: 0 of 20480 outputs differ from the whole call
+OK   nvfp4 scaled bank T=8 with 45 CPU products of few-pair experts (avx2): 0 of 20480 outputs differ from the GPU's
+OK   nvfp4 scaled bank T=8 rms=0.00992724 max=0.00946478
+OK   nvfp4 scaled bank T=9: 2 expert-parallel parts equal the whole call
+OK   nvfp4 scaled bank T=9: 4 expert-parallel parts equal the whole call
+OK   nvfp4 scaled bank T=9: 2 parts with shared runs differ from the whole call by 8.46471e-07 of its largest output
+OK   nvfp4 scaled bank T=9, 2 parts with shared runs, rms=0.00168297 max=0.00207974
+OK   nvfp4 scaled bank T=9: 4 parts with shared runs differ from the whole call by 9.1701e-07 of its largest output
+OK   nvfp4 scaled bank T=9, 4 parts with shared runs, rms=0.00168296 max=0.00207974
+OK   nvfp4 scaled bank T=9: banks read across the bus are refused
+OK   nvfp4 scaled bank T=9 (29 few-pair, 0 many-pair experts) in two stages: 0 of 23040 outputs differ from the whole call
+OK   nvfp4 scaled bank T=9 with 47 CPU products of few-pair experts (avx2): 0 of 23040 outputs differ from the GPU's
+OK   nvfp4 scaled bank T=9 rms=0.00168297 max=0.00207982
+OK   nvfp4 scaled bank T=24: 2 expert-parallel parts equal the whole call
+OK   nvfp4 scaled bank T=24: 4 expert-parallel parts equal the whole call
+OK   nvfp4 scaled bank T=24: 2 parts with shared runs differ from the whole call by 7.33994e-07 of its largest output
+OK   nvfp4 scaled bank T=24, 2 parts with shared runs, rms=0.00171137 max=0.00213619
+OK   nvfp4 scaled bank T=24: 4 parts with shared runs differ from the whole call by 7.33994e-07 of its largest output
+OK   nvfp4 scaled bank T=24, 4 parts with shared runs, rms=0.00171137 max=0.00213607
+OK   nvfp4 scaled bank T=24: banks read across the bus are refused
+OK   nvfp4 scaled bank T=24 (18 few-pair, 12 many-pair experts) in two stages: 0 of 61440 outputs differ from the whole call
+OK   nvfp4 scaled bank T=24 with 53 CPU products of few-pair experts (avx2): 0 of 61440 outputs differ from the GPU's
+OK   nvfp4 scaled bank T=24 rms=0.00171137 max=0.00213624
+OK   nvfp4 scaled bank T=65: 2 expert-parallel parts equal the whole call
+OK   nvfp4 scaled bank T=65: 4 expert-parallel parts equal the whole call
+OK   nvfp4 scaled bank T=65: 2 parts with shared runs differ from the whole call by 1.04424e-06 of its largest output
+OK   nvfp4 scaled bank T=65, 2 parts with shared runs, rms=0.00171091 max=0.00191009
+OK   nvfp4 scaled bank T=65: 4 parts with shared runs differ from the whole call by 1.04424e-06 of its largest output
+OK   nvfp4 scaled bank T=65, 4 parts with shared runs, rms=0.00171091 max=0.00191003
+OK   nvfp4 scaled bank T=65: banks read across the bus are refused
+OK   nvfp4 scaled bank T=65 (0 few-pair, 30 many-pair experts) in two stages: 0 of 166400 outputs differ from the whole call
+OK   nvfp4 scaled bank T=65 rms=0.00171091 max=0.0019101
+OK   q3_k bank T=1: 2 expert-parallel parts equal the whole call
+OK   q3_k bank T=1: 4 expert-parallel parts equal the whole call
+OK   q3_k bank T=1: 2 parts with shared runs differ from the whole call by 9.77367e-08 of its largest output
+OK   q3_k bank T=1, 2 parts with shared runs, rms=0.00902592 max=0.00922346
+OK   q3_k bank T=1: 4 parts with shared runs differ from the whole call by 1.95473e-07 of its largest output
+OK   q3_k bank T=1, 4 parts with shared runs, rms=0.00902592 max=0.00922351
+OK   q3_k bank T=1 with 5 CPU products (avx2): 0 of 2560 outputs differ from the GPU's
+OK   q3_k bank T=1 rms=0.00902592 max=0.00922346
+OK   q3_k bank T=8: 2 expert-parallel parts equal the whole call
+OK   q3_k bank T=8: 4 expert-parallel parts equal the whole call
+OK   q3_k bank T=8: 2 parts with shared runs differ from the whole call by 9.65523e-08 of its largest output
+OK   q3_k bank T=8, 2 parts with shared runs, rms=0.00987899 max=0.00842514
+OK   q3_k bank T=8: 4 parts with shared runs differ from the whole call by 9.65523e-08 of its largest output
+OK   q3_k bank T=8, 4 parts with shared runs, rms=0.00987899 max=0.00842518
+OK   q3_k bank T=8 with 39 CPU products (avx2): 0 of 20480 outputs differ from the GPU's
+OK   q3_k bank T=8 rms=0.00987899 max=0.00842511
+OK   q3_k bank T=24: 2 expert-parallel parts equal the whole call
+OK   q3_k bank T=24: 4 expert-parallel parts equal the whole call
+OK   q3_k bank T=24: 2 parts with shared runs differ from the whole call by 8.22422e-07 of its largest output
+OK   q3_k bank T=24, 2 parts with shared runs, rms=0.00348595 max=0.00272421
+OK   q3_k bank T=24: 4 parts with shared runs differ from the whole call by 9.17317e-07 of its largest output
+OK   q3_k bank T=24, 4 parts with shared runs, rms=0.00348594 max=0.00272421
+OK   q3_k bank T=24: banks read across the bus are refused
+OK   q3_k bank T=24 (195 few-pair, 0 many-pair experts) in two stages: 0 of 61440 outputs differ from the whole call
+OK   q3_k bank T=24 with 128 CPU products of few-pair experts (avx2): 0 of 61440 outputs differ from the GPU's
+OK   q3_k bank T=24 rms=0.00348595 max=0.00272418
+OK   q3_k bank T=260: 2 expert-parallel parts equal the whole call
+OK   q3_k bank T=260: 4 expert-parallel parts equal the whole call
+OK   q3_k bank T=260: 2 parts with shared runs differ from the whole call by 8.12738e-07 of its largest output
+OK   q3_k bank T=260, 2 parts with shared runs, rms=0.00169739 max=0.00161802
+OK   q3_k bank T=260: 4 parts with shared runs differ from the whole call by 9.75286e-07 of its largest output
+OK   q3_k bank T=260, 4 parts with shared runs, rms=0.00169739 max=0.00161786
+OK   q3_k bank T=260: banks read across the bus are refused
+OK   q3_k bank T=260 (467 few-pair, 42 many-pair experts) in two stages: 0 of 665600 outputs differ from the whole call
+OK   q3_k bank T=260 rms=0.00169738 max=0.0016181
+OK   q2_0 bank T=9: 2 expert-parallel parts equal the whole call
+OK   q2_0 bank T=9: 4 expert-parallel parts equal the whole call
+OK   q2_0 bank T=9: 2 parts with shared runs differ from the whole call by 7.44337e-07 of its largest output
+OK   q2_0 bank T=9, 2 parts with shared runs, rms=0.00169916 max=0.0016128
+OK   q2_0 bank T=9: 4 parts with shared runs differ from the whole call by 8.37379e-07 of its largest output
+OK   q2_0 bank T=9, 4 parts with shared runs, rms=0.00169916 max=0.00161277
+OK   q2_0 bank T=9: banks read across the bus are refused
+OK   q2_0 bank T=9 (83 few-pair, 0 many-pair experts) in two stages: 0 of 23040 outputs differ from the whole call
+OK   q2_0 bank T=9 with 44 CPU products of few-pair experts (avx2): 0 of 23040 outputs differ from the GPU's
+OK   q2_0 bank T=9 rms=0.00169914 max=0.00161281
+OK   q2_0 bank T=33: 2 expert-parallel parts equal the whole call
+OK   q2_0 bank T=33: 4 expert-parallel parts equal the whole call
+OK   q2_0 bank T=33: 2 parts with shared runs differ from the whole call by 9.17994e-07 of its largest output
+OK   q2_0 bank T=33, 2 parts with shared runs, rms=0.00167642 max=0.00168618
+OK   q2_0 bank T=33: 4 parts with shared runs differ from the whole call by 1.00145e-06 of its largest output
+OK   q2_0 bank T=33, 4 parts with shared runs, rms=0.00167643 max=0.00168624
+OK   q2_0 bank T=33: banks read across the bus are refused
+OK   q2_0 bank T=33 (248 few-pair, 0 many-pair experts) in two stages: 0 of 84480 outputs differ from the whole call
+OK   q2_0 bank T=33 with 173 CPU products of few-pair experts (avx2): 0 of 84480 outputs differ from the GPU's
+OK   q2_0 bank T=33 rms=0.00167642 max=0.00168616
+OK   iq3_xxs/iq4_nl wide call T=6600: equals two calls of 3300 and 3300
+OK   mxfp4 wide call T=6600: equals two calls of 3300 and 3300
+OK   a3b q4_k/q6_k T=1: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=1: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=1: 2 parts with shared runs differ from the whole call by 4.12825e-08 of its largest output
+OK   a3b q4_k/q6_k T=1, 2 parts with shared runs, rms=0.00912631 max=0.00987377
+OK   a3b q4_k/q6_k T=1: 4 parts with shared runs differ from the whole call by 4.12825e-08 of its largest output
+OK   a3b q4_k/q6_k T=1, 4 parts with shared runs, rms=0.00912631 max=0.00987377
+OK   a3b q4_k/q6_k T=1 with 2 CPU products (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=1 rms=0.00912631 max=0.00987377
+OK   a3b q4_k/q6_k T=2: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=2: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=2: 2 parts with shared runs differ from the whole call by 4.49199e-08 of its largest output
+OK   a3b q4_k/q6_k T=2, 2 parts with shared runs, rms=0.00932997 max=0.00805501
+OK   a3b q4_k/q6_k T=2: 4 parts with shared runs differ from the whole call by 4.49199e-08 of its largest output
+OK   a3b q4_k/q6_k T=2, 4 parts with shared runs, rms=0.00932997 max=0.00805501
+OK   a3b q4_k/q6_k T=2 with 10 CPU products (avx2): 0 of 4096 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=2 rms=0.00932997 max=0.00805501
+OK   a3b q4_k/q6_k T=3: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=3: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=3: 2 parts with shared runs differ from the whole call by 3.38171e-08 of its largest output
+OK   a3b q4_k/q6_k T=3, 2 parts with shared runs, rms=0.00913922 max=0.00798768
+OK   a3b q4_k/q6_k T=3: 4 parts with shared runs differ from the whole call by 3.38171e-08 of its largest output
+OK   a3b q4_k/q6_k T=3, 4 parts with shared runs, rms=0.00913922 max=0.00798768
+OK   a3b q4_k/q6_k T=3 with 12 CPU products (avx2): 0 of 6144 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=3 rms=0.00913922 max=0.00798768
+OK   a3b q4_k/q6_k T=8: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=8: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=8: 2 parts with shared runs differ from the whole call by 7.59496e-08 of its largest output
+OK   a3b q4_k/q6_k T=8, 2 parts with shared runs, rms=0.011199 max=0.0108413
+OK   a3b q4_k/q6_k T=8: 4 parts with shared runs differ from the whole call by 7.59496e-08 of its largest output
+OK   a3b q4_k/q6_k T=8, 4 parts with shared runs, rms=0.011199 max=0.0108413
+OK   a3b q4_k/q6_k T=8 with 27 CPU products (avx2): 0 of 16384 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=8 rms=0.011199 max=0.0108413
+OK   a3b q4_k/q6_k T=9: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=9: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=9: 2 parts with shared runs differ from the whole call by 1.291e-07 of its largest output
+OK   a3b q4_k/q6_k T=9, 2 parts with shared runs, rms=0.00903427 max=0.00914156
+OK   a3b q4_k/q6_k T=9: 4 parts with shared runs differ from the whole call by 1.11887e-07 of its largest output
+OK   a3b q4_k/q6_k T=9, 4 parts with shared runs, rms=0.00903427 max=0.00914156
+OK   a3b q4_k/q6_k T=9: banks read across the bus are refused
+OK   a3b q4_k/q6_k T=9 (64 few-pair, 0 many-pair experts) in two stages: 0 of 18432 outputs differ from the whole call
+OK   a3b q4_k/q6_k T=9 with 34 CPU products of few-pair experts (avx2): 0 of 18432 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=9 rms=0.00903427 max=0.00914156
+OK   a3b q4_k/q6_k T=24: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=24: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=24: 2 parts with shared runs differ from the whole call by 7.35535e-08 of its largest output
+OK   a3b q4_k/q6_k T=24, 2 parts with shared runs, rms=0.0114387 max=0.010653
+OK   a3b q4_k/q6_k T=24: 4 parts with shared runs differ from the whole call by 7.35535e-08 of its largest output
+OK   a3b q4_k/q6_k T=24, 4 parts with shared runs, rms=0.0114387 max=0.010653
+OK   a3b q4_k/q6_k T=24: banks read across the bus are refused
+OK   a3b q4_k/q6_k T=24 (132 few-pair, 0 many-pair experts) in two stages: 0 of 49152 outputs differ from the whole call
+OK   a3b q4_k/q6_k T=24 with 92 CPU products of few-pair experts (avx2): 0 of 49152 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=24 rms=0.0114387 max=0.010653
+OK   a3b q4_k/q6_k T=64: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=64: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=64: 2 parts with shared runs differ from the whole call by 1.6321e-07 of its largest output
+OK   a3b q4_k/q6_k T=64, 2 parts with shared runs, rms=0.00983218 max=0.0106764
+OK   a3b q4_k/q6_k T=64: 4 parts with shared runs differ from the whole call by 1.71371e-07 of its largest output
+OK   a3b q4_k/q6_k T=64, 4 parts with shared runs, rms=0.00983218 max=0.0106764
+OK   a3b q4_k/q6_k T=64: banks read across the bus are refused
+OK   a3b q4_k/q6_k T=64 (224 few-pair, 0 many-pair experts) in two stages: 0 of 131072 outputs differ from the whole call
+OK   a3b q4_k/q6_k T=64 with 259 CPU products of few-pair experts (avx2): 0 of 131072 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=64 rms=0.00983218 max=0.0106764
+OK   a3b iq3_s/iq4_nl T=1: 2 expert-parallel parts equal the whole call
+OK   a3b iq3_s/iq4_nl T=1: 4 expert-parallel parts equal the whole call
+OK   a3b iq3_s/iq4_nl T=1: 2 parts with shared runs differ from the whole call by 4.84925e-08 of its largest output
+OK   a3b iq3_s/iq4_nl T=1, 2 parts with shared runs, rms=0.0114846 max=0.0120539
+OK   a3b iq3_s/iq4_nl T=1: 4 parts with shared runs differ from the whole call by 4.84925e-08 of its largest output
+OK   a3b iq3_s/iq4_nl T=1, 4 parts with shared runs, rms=0.0114846 max=0.0120539
+OK   a3b iq3_s/iq4_nl T=1 with 4 CPU products (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b iq3_s/iq4_nl T=1 rms=0.0114846 max=0.0120539
+OK   a3b iq3_s/iq4_nl T=8: 2 expert-parallel parts equal the whole call
+OK   a3b iq3_s/iq4_nl T=8: 4 expert-parallel parts equal the whole call
+OK   a3b iq3_s/iq4_nl T=8: 2 parts with shared runs differ from the whole call by 6.81829e-08 of its largest output
+OK   a3b iq3_s/iq4_nl T=8, 2 parts with shared runs, rms=0.0099822 max=0.00847521
+OK   a3b iq3_s/iq4_nl T=8: 4 parts with shared runs differ from the whole call by 6.81829e-08 of its largest output
+OK   a3b iq3_s/iq4_nl T=8, 4 parts with shared runs, rms=0.0099822 max=0.00847521
+OK   a3b iq3_s/iq4_nl T=8 with 30 CPU products (avx2): 0 of 16384 outputs differ from the GPU's
+OK   a3b iq3_s/iq4_nl T=8 rms=0.0099822 max=0.00847521
+OK   a3b iq3_s/iq4_nl T=9: 2 expert-parallel parts equal the whole call
+OK   a3b iq3_s/iq4_nl T=9: 4 expert-parallel parts equal the whole call
+OK   a3b iq3_s/iq4_nl T=9: 2 parts with shared runs differ from the whole call by 3.2535e-08 of its largest output
+OK   a3b iq3_s/iq4_nl T=9, 2 parts with shared runs, rms=0.0098827 max=0.00942365
+OK   a3b iq3_s/iq4_nl T=9: 4 parts with shared runs differ from the whole call by 6.507e-08 of its largest output
+OK   a3b iq3_s/iq4_nl T=9, 4 parts with shared runs, rms=0.0098827 max=0.00942365
+OK   a3b iq3_s/iq4_nl T=9: banks read across the bus are refused
+OK   a3b iq3_s/iq4_nl T=9 (64 few-pair, 0 many-pair experts) in two stages: 0 of 18432 outputs differ from the whole call
+OK   a3b iq3_s/iq4_nl T=9 with 33 CPU products of few-pair experts (avx2): 0 of 18432 outputs differ from the GPU's
+OK   a3b iq3_s/iq4_nl T=9 rms=0.0098827 max=0.00942365
+OK   a3b iq3_s/iq4_nl T=72: 2 expert-parallel parts equal the whole call
+OK   a3b iq3_s/iq4_nl T=72: 4 expert-parallel parts equal the whole call
+OK   a3b iq3_s/iq4_nl T=72: 2 parts with shared runs differ from the whole call by 6.35814e-08 of its largest output
+OK   a3b iq3_s/iq4_nl T=72, 2 parts with shared runs, rms=0.00170276 max=0.00167596
+OK   a3b iq3_s/iq4_nl T=72: 4 parts with shared runs differ from the whole call by 6.35814e-08 of its largest output
+OK   a3b iq3_s/iq4_nl T=72, 4 parts with shared runs, rms=0.00170276 max=0.00167596
+OK   a3b iq3_s/iq4_nl T=72: banks read across the bus are refused
+OK   a3b iq3_s/iq4_nl T=72 (239 few-pair, 0 many-pair experts) in two stages: 0 of 147456 outputs differ from the whole call
+OK   a3b iq3_s/iq4_nl T=72 rms=0.00170276 max=0.00167596
+OK   a3b q2_0 mixed routing T=1: 2 expert-parallel parts equal the whole call
+OK   a3b q2_0 mixed routing T=1: 4 expert-parallel parts equal the whole call
+OK   a3b q2_0 mixed routing T=1: 2 parts with shared runs differ from the whole call by 1.15448e-07 of its largest output
+OK   a3b q2_0 mixed routing T=1, 2 parts with shared runs, rms=0.0098939 max=0.0119575
+OK   a3b q2_0 mixed routing T=1: 4 parts with shared runs differ from the whole call by 1.15448e-07 of its largest output
+OK   a3b q2_0 mixed routing T=1, 4 parts with shared runs, rms=0.0098939 max=0.0119575
+OK   a3b q2_0 mixed routing T=1 with 6 CPU products (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b q2_0 mixed routing T=1 rms=0.0098939 max=0.0119575
+OK   a3b q2_0 mixed routing T=8: 2 expert-parallel parts equal the whole call
+OK   a3b q2_0 mixed routing T=8: 4 expert-parallel parts equal the whole call
+OK   a3b q2_0 mixed routing T=8: 2 parts with shared runs differ from the whole call by 1.12081e-07 of its largest output
+OK   a3b q2_0 mixed routing T=8, 2 parts with shared runs, rms=0.00973083 max=0.00992686
+OK   a3b q2_0 mixed routing T=8: 4 parts with shared runs differ from the whole call by 1.12081e-07 of its largest output
+OK   a3b q2_0 mixed routing T=8, 4 parts with shared runs, rms=0.00973083 max=0.00992687
+OK   a3b q2_0 mixed routing T=8 with 31 CPU products (avx2): 0 of 16384 outputs differ from the GPU's
+OK   a3b q2_0 mixed routing T=8 rms=0.00973083 max=0.00992685
+OK   a3b q2_0 mixed routing T=9: 2 expert-parallel parts equal the whole call
+OK   a3b q2_0 mixed routing T=9: 4 expert-parallel parts equal the whole call
+OK   a3b q2_0 mixed routing T=9: 2 parts with shared runs differ from the whole call by 8.87142e-07 of its largest output
+OK   a3b q2_0 mixed routing T=9, 2 parts with shared runs, rms=0.00175194 max=0.00209986
+OK   a3b q2_0 mixed routing T=9: 4 parts with shared runs differ from the whole call by 8.13214e-07 of its largest output
+OK   a3b q2_0 mixed routing T=9, 4 parts with shared runs, rms=0.00175193 max=0.00209984
+OK   a3b q2_0 mixed routing T=9: banks read across the bus are refused
+OK   a3b q2_0 mixed routing T=9 (28 few-pair, 0 many-pair experts) in two stages: 0 of 18432 outputs differ from the whole call
+OK   a3b q2_0 mixed routing T=9 with 38 CPU products of few-pair experts (avx2): 0 of 18432 outputs differ from the GPU's
+OK   a3b q2_0 mixed routing T=9 rms=0.00175194 max=0.00209983
+OK   a3b q2_0 mixed routing T=24: 2 expert-parallel parts equal the whole call
+OK   a3b q2_0 mixed routing T=24: 4 expert-parallel parts equal the whole call
+OK   a3b q2_0 mixed routing T=24: 2 parts with shared runs differ from the whole call by 7.5626e-07 of its largest output
+OK   a3b q2_0 mixed routing T=24, 2 parts with shared runs, rms=0.00167782 max=0.00189166
+OK   a3b q2_0 mixed routing T=24: 4 parts with shared runs differ from the whole call by 7.5626e-07 of its largest output
+OK   a3b q2_0 mixed routing T=24, 4 parts with shared runs, rms=0.00167782 max=0.00189175
+OK   a3b q2_0 mixed routing T=24: banks read across the bus are refused
+OK   a3b q2_0 mixed routing T=24 (26 few-pair, 4 many-pair experts) in two stages: 0 of 49152 outputs differ from the whole call
+OK   a3b q2_0 mixed routing T=24 with 82 CPU products of few-pair experts (avx2): 0 of 49152 outputs differ from the GPU's
+OK   a3b q2_0 mixed routing T=24 rms=0.00167782 max=0.0018916
+OK   a3b q2_0 mixed routing T=64: 2 expert-parallel parts equal the whole call
+OK   a3b q2_0 mixed routing T=64: 4 expert-parallel parts equal the whole call
+OK   a3b q2_0 mixed routing T=64: 2 parts with shared runs differ from the whole call by 9.7775e-07 of its largest output
+OK   a3b q2_0 mixed routing T=64, 2 parts with shared runs, rms=0.0016908 max=0.00155407
+OK   a3b q2_0 mixed routing T=64: 4 parts with shared runs differ from the whole call by 1.23848e-06 of its largest output
+OK   a3b q2_0 mixed routing T=64, 4 parts with shared runs, rms=0.0016908 max=0.0015542
+OK   a3b q2_0 mixed routing T=64: banks read across the bus are refused
+OK   a3b q2_0 mixed routing T=64 (0 few-pair, 30 many-pair experts) in two stages: 0 of 131072 outputs differ from the whole call
+OK   a3b q2_0 mixed routing T=64 with 0 CPU products of few-pair experts (avx2): 0 of 131072 outputs differ from the GPU's
+OK   a3b q2_0 mixed routing T=64 rms=0.0016908 max=0.00155433
+OK   a3b iq2_s/iq2_xxs unfused T=1: 2 expert-parallel parts equal the whole call
+OK   a3b iq2_s/iq2_xxs unfused T=1: 4 expert-parallel parts equal the whole call
+OK   a3b iq2_s/iq2_xxs unfused T=1: 2 parts with shared runs differ from the whole call by 6.64649e-08 of its largest output
+OK   a3b iq2_s/iq2_xxs unfused T=1, 2 parts with shared runs, rms=0.00990975 max=0.00903499
+OK   a3b iq2_s/iq2_xxs unfused T=1: 4 parts with shared runs differ from the whole call by 6.64649e-08 of its largest output
+OK   a3b iq2_s/iq2_xxs unfused T=1, 4 parts with shared runs, rms=0.00990975 max=0.00903499
+OK   a3b iq2_s/iq2_xxs unfused T=1 (8 few-pair, 0 many-pair experts) in two stages: 0 of 2048 outputs differ from the whole call
+OK   a3b iq2_s/iq2_xxs unfused T=1 with 6 CPU products of few-pair experts (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b iq2_s/iq2_xxs unfused T=1 rms=0.00990975 max=0.00903499
+OK   a3b iq2_s/iq2_xxs unfused T=5: 2 expert-parallel parts equal the whole call
+OK   a3b iq2_s/iq2_xxs unfused T=5: 4 expert-parallel parts equal the whole call
+OK   a3b iq2_s/iq2_xxs unfused T=5: 2 parts with shared runs differ from the whole call by 6.08676e-08 of its largest output
+OK   a3b iq2_s/iq2_xxs unfused T=5, 2 parts with shared runs, rms=0.0073937 max=0.00741946
+OK   a3b iq2_s/iq2_xxs unfused T=5: 4 parts with shared runs differ from the whole call by 6.08676e-08 of its largest output
+OK   a3b iq2_s/iq2_xxs unfused T=5, 4 parts with shared runs, rms=0.0073937 max=0.00741946
+OK   a3b iq2_s/iq2_xxs unfused T=5 (37 few-pair, 0 many-pair experts) in two stages: 0 of 10240 outputs differ from the whole call
+OK   a3b iq2_s/iq2_xxs unfused T=5 with 20 CPU products of few-pair experts (avx2): 0 of 10240 outputs differ from the GPU's
+OK   a3b iq2_s/iq2_xxs unfused T=5 rms=0.0073937 max=0.00741946
+OK   a3b iq2_s/iq2_xxs unfused T=24: 2 expert-parallel parts equal the whole call
+OK   a3b iq2_s/iq2_xxs unfused T=24: 4 expert-parallel parts equal the whole call
+OK   a3b iq2_s/iq2_xxs unfused T=24: 2 parts with shared runs differ from the whole call by 5.6679e-07 of its largest output
+OK   a3b iq2_s/iq2_xxs unfused T=24, 2 parts with shared runs, rms=0.00852187 max=0.00715911
+OK   a3b iq2_s/iq2_xxs unfused T=24: 4 parts with shared runs differ from the whole call by 5.6679e-07 of its largest output
+OK   a3b iq2_s/iq2_xxs unfused T=24, 4 parts with shared runs, rms=0.00852187 max=0.00715912
+OK   a3b iq2_s/iq2_xxs unfused T=24: banks read across the bus are refused
+OK   a3b iq2_s/iq2_xxs unfused T=24 (133 few-pair, 0 many-pair experts) in two stages: 0 of 49152 outputs differ from the whole call
+OK   a3b iq2_s/iq2_xxs unfused T=24 with 110 CPU products of few-pair experts (avx2): 0 of 49152 outputs differ from the GPU's
+OK   a3b iq2_s/iq2_xxs unfused T=24 rms=0.00852187 max=0.00715911
+OK   a3b iq2_xs/iq2_s/q2_k T=1: 2 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=1: 4 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=1: 2 parts with shared runs differ from the whole call by 9.10613e-08 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=1, 2 parts with shared runs, rms=0.00930721 max=0.00799859
+OK   a3b iq2_xs/iq2_s/q2_k T=1: 4 parts with shared runs differ from the whole call by 9.10613e-08 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=1, 4 parts with shared runs, rms=0.00930721 max=0.00799859
+OK   a3b iq2_xs/iq2_s/q2_k T=1 (8 few-pair, 0 many-pair experts) in two stages: 0 of 2048 outputs differ from the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=1 with 4 CPU products of few-pair experts (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b iq2_xs/iq2_s/q2_k T=1 rms=0.00930721 max=0.00799857
+OK   a3b iq2_xs/iq2_s/q2_k T=2: 2 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=2: 4 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=2: 2 parts with shared runs differ from the whole call by 1.07979e-07 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=2, 2 parts with shared runs, rms=0.0100942 max=0.00989677
+OK   a3b iq2_xs/iq2_s/q2_k T=2: 4 parts with shared runs differ from the whole call by 1.07979e-07 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=2, 4 parts with shared runs, rms=0.0100942 max=0.00989676
+OK   a3b iq2_xs/iq2_s/q2_k T=2 (15 few-pair, 0 many-pair experts) in two stages: 0 of 4096 outputs differ from the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=2 with 8 CPU products of few-pair experts (avx2): 0 of 4096 outputs differ from the GPU's
+OK   a3b iq2_xs/iq2_s/q2_k T=2 rms=0.0100942 max=0.00989676
+OK   a3b iq2_xs/iq2_s/q2_k T=3: 2 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=3: 4 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=3: 2 parts with shared runs differ from the whole call by 8.45565e-08 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=3, 2 parts with shared runs, rms=0.0108976 max=0.00954182
+OK   a3b iq2_xs/iq2_s/q2_k T=3: 4 parts with shared runs differ from the whole call by 1.50323e-07 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=3, 4 parts with shared runs, rms=0.0108976 max=0.00954181
+OK   a3b iq2_xs/iq2_s/q2_k T=3 (21 few-pair, 0 many-pair experts) in two stages: 0 of 6144 outputs differ from the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=3 with 10 CPU products of few-pair experts (avx2): 0 of 6144 outputs differ from the GPU's
+OK   a3b iq2_xs/iq2_s/q2_k T=3 rms=0.0108976 max=0.00954183
+OK   a3b iq2_xs/iq2_s/q2_k T=8: 2 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=8: 4 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=8: 2 parts with shared runs differ from the whole call by 1.14927e-07 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=8, 2 parts with shared runs, rms=0.00967685 max=0.00799626
+OK   a3b iq2_xs/iq2_s/q2_k T=8: 4 parts with shared runs differ from the whole call by 7.66183e-08 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=8, 4 parts with shared runs, rms=0.00967685 max=0.00799625
+OK   a3b iq2_xs/iq2_s/q2_k T=8 (60 few-pair, 0 many-pair experts) in two stages: 0 of 16384 outputs differ from the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=8 with 25 CPU products of few-pair experts (avx2): 0 of 16384 outputs differ from the GPU's
+OK   a3b iq2_xs/iq2_s/q2_k T=8 rms=0.00967685 max=0.00799625
+OK   a3b iq2_xs/iq2_s/q2_k T=9: 2 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=9: 4 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=9: 2 parts with shared runs differ from the whole call by 7.19586e-07 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=9, 2 parts with shared runs, rms=0.0020373 max=0.00172327
+OK   a3b iq2_xs/iq2_s/q2_k T=9: 4 parts with shared runs differ from the whole call by 8.09534e-07 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=9, 4 parts with shared runs, rms=0.0020373 max=0.00172327
+OK   a3b iq2_xs/iq2_s/q2_k T=9: banks read across the bus are refused
+OK   a3b iq2_xs/iq2_s/q2_k T=9 (61 few-pair, 0 many-pair experts) in two stages: 0 of 18432 outputs differ from the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=9 with 37 CPU products of few-pair experts (avx2): 0 of 18432 outputs differ from the GPU's
+OK   a3b iq2_xs/iq2_s/q2_k T=9 rms=0.0020373 max=0.00172327
+OK   a3b iq2_xs/iq2_s/q2_k T=24: 2 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=24: 4 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=24: 2 parts with shared runs differ from the whole call by 7.5989e-07 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=24, 2 parts with shared runs, rms=0.00197321 max=0.00130339
+OK   a3b iq2_xs/iq2_s/q2_k T=24: 4 parts with shared runs differ from the whole call by 7.05612e-07 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=24, 4 parts with shared runs, rms=0.00197321 max=0.00130341
+OK   a3b iq2_xs/iq2_s/q2_k T=24: banks read across the bus are refused
+OK   a3b iq2_xs/iq2_s/q2_k T=24 (134 few-pair, 0 many-pair experts) in two stages: 0 of 49152 outputs differ from the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=24 with 89 CPU products of few-pair experts (avx2): 0 of 49152 outputs differ from the GPU's
+OK   a3b iq2_xs/iq2_s/q2_k T=24 rms=0.00197321 max=0.00130337
+OK   a3b iq2_xs/iq2_s/q2_k T=64: 2 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=64: 4 expert-parallel parts equal the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=64: 2 parts with shared runs differ from the whole call by 8.7916e-07 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=64, 2 parts with shared runs, rms=0.00206303 max=0.00243822
+OK   a3b iq2_xs/iq2_s/q2_k T=64: 4 parts with shared runs differ from the whole call by 9.23118e-07 of its largest output
+OK   a3b iq2_xs/iq2_s/q2_k T=64, 4 parts with shared runs, rms=0.00206303 max=0.00243816
+OK   a3b iq2_xs/iq2_s/q2_k T=64: banks read across the bus are refused
+OK   a3b iq2_xs/iq2_s/q2_k T=64 (230 few-pair, 0 many-pair experts) in two stages: 0 of 131072 outputs differ from the whole call
+OK   a3b iq2_xs/iq2_s/q2_k T=64 with 267 CPU products of few-pair experts (avx2): 0 of 131072 outputs differ from the GPU's
+OK   a3b iq2_xs/iq2_s/q2_k T=64 rms=0.00206303 max=0.00243821
+OK   a3b q3_k dense routing T=3: 2 expert-parallel parts equal the whole call
+OK   a3b q3_k dense routing T=3: 4 expert-parallel parts equal the whole call
+OK   a3b q3_k dense routing T=3: 2 parts with shared runs differ from the whole call by 1.36718e-07 of its largest output
+OK   a3b q3_k dense routing T=3, 2 parts with shared runs, rms=0.00965823 max=0.0102556
+OK   a3b q3_k dense routing T=3: 4 parts with shared runs differ from the whole call by 1.36718e-07 of its largest output
+OK   a3b q3_k dense routing T=3, 4 parts with shared runs, rms=0.00965823 max=0.0102556
+OK   a3b q3_k dense routing T=3 with 12 CPU products (avx2): 0 of 6144 outputs differ from the GPU's
+OK   a3b q3_k dense routing T=3 rms=0.00965823 max=0.0102556
+OK   a3b q3_k dense routing T=160: 2 expert-parallel parts equal the whole call
+OK   a3b q3_k dense routing T=160: 4 expert-parallel parts equal the whole call
+OK   a3b q3_k dense routing T=160: 2 parts with shared runs differ from the whole call by 1.18957e-06 of its largest output
+OK   a3b q3_k dense routing T=160, 2 parts with shared runs, rms=0.00114347 max=0.00111931
+OK   a3b q3_k dense routing T=160: 4 parts with shared runs differ from the whole call by 1.18957e-06 of its largest output
+OK   a3b q3_k dense routing T=160, 4 parts with shared runs, rms=0.00114347 max=0.00111931
+OK   a3b q3_k dense routing T=160: banks read across the bus are refused
+OK   a3b q3_k dense routing T=160 (0 few-pair, 12 many-pair experts) in two stages: 0 of 327680 outputs differ from the whole call
+OK   a3b q3_k dense routing T=160 rms=0.00114346 max=0.00111924
+OK   a3b q3_k dense routing T=260: 2 expert-parallel parts equal the whole call
+OK   a3b q3_k dense routing T=260: 4 expert-parallel parts equal the whole call
+OK   a3b q3_k dense routing T=260: 2 parts with shared runs differ from the whole call by 1.18659e-06 of its largest output
+OK   a3b q3_k dense routing T=260, 2 parts with shared runs, rms=0.00101344 max=0.000970242
+OK   a3b q3_k dense routing T=260: 4 parts with shared runs differ from the whole call by 1.33491e-06 of its largest output
+OK   a3b q3_k dense routing T=260, 4 parts with shared runs, rms=0.00101345 max=0.000970391
+OK   a3b q3_k dense routing T=260: banks read across the bus are refused
+OK   a3b q3_k dense routing T=260 (0 few-pair, 12 many-pair experts) in two stages: 0 of 532480 outputs differ from the whole call
+OK   a3b q3_k dense routing T=260 rms=0.00101345 max=0.000970242
+OK   a3b nvfp4 scaled bank T=1: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=1: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=1: 2 parts with shared runs differ from the whole call by 8.55794e-08 of its largest output
+OK   a3b nvfp4 scaled bank T=1, 2 parts with shared runs, rms=0.00949033 max=0.00888038
+OK   a3b nvfp4 scaled bank T=1: 4 parts with shared runs differ from the whole call by 8.55794e-08 of its largest output
+OK   a3b nvfp4 scaled bank T=1, 4 parts with shared runs, rms=0.00949033 max=0.0088804
+OK   a3b nvfp4 scaled bank T=1 with 5 CPU products (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=1 (8 few-pair, 0 many-pair experts) in two stages: 0 of 2048 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=1 with 5 CPU products of few-pair experts (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=1 rms=0.00949033 max=0.00888038
+OK   a3b nvfp4 scaled bank T=3: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=3: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=3: 2 parts with shared runs differ from the whole call by 1.39117e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=3, 2 parts with shared runs, rms=0.0110735 max=0.0143021
+OK   a3b nvfp4 scaled bank T=3: 4 parts with shared runs differ from the whole call by 7.82536e-08 of its largest output
+OK   a3b nvfp4 scaled bank T=3, 4 parts with shared runs, rms=0.0110735 max=0.0143021
+OK   a3b nvfp4 scaled bank T=3 with 12 CPU products (avx2): 0 of 6144 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=3 (19 few-pair, 0 many-pair experts) in two stages: 0 of 6144 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=3 with 12 CPU products of few-pair experts (avx2): 0 of 6144 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=3 rms=0.0110735 max=0.0143021
+OK   a3b nvfp4 scaled bank T=8: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=8: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=8: 2 parts with shared runs differ from the whole call by 9.45838e-08 of its largest output
+OK   a3b nvfp4 scaled bank T=8, 2 parts with shared runs, rms=0.0103524 max=0.0100367
+OK   a3b nvfp4 scaled bank T=8: 4 parts with shared runs differ from the whole call by 9.45838e-08 of its largest output
+OK   a3b nvfp4 scaled bank T=8, 4 parts with shared runs, rms=0.0103524 max=0.0100366
+OK   a3b nvfp4 scaled bank T=8 with 31 CPU products (avx2): 0 of 16384 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=8 (29 few-pair, 0 many-pair experts) in two stages: 0 of 16384 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=8 with 31 CPU products of few-pair experts (avx2): 0 of 16384 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=8 rms=0.0103524 max=0.0100366
+OK   a3b nvfp4 scaled bank T=9: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=9: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=9: 2 parts with shared runs differ from the whole call by 6.43917e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=9, 2 parts with shared runs, rms=0.00163203 max=0.00168005
+OK   a3b nvfp4 scaled bank T=9: 4 parts with shared runs differ from the whole call by 7.29772e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=9, 4 parts with shared runs, rms=0.00163204 max=0.00168023
+OK   a3b nvfp4 scaled bank T=9: banks read across the bus are refused
+OK   a3b nvfp4 scaled bank T=9 (29 few-pair, 0 many-pair experts) in two stages: 0 of 18432 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=9 with 31 CPU products of few-pair experts (avx2): 0 of 18432 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=9 rms=0.00163204 max=0.00168022
+OK   a3b nvfp4 scaled bank T=65: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=65: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=65: 2 parts with shared runs differ from the whole call by 1.81155e-06 of its largest output
+OK   a3b nvfp4 scaled bank T=65, 2 parts with shared runs, rms=0.00170583 max=0.0017864
+OK   a3b nvfp4 scaled bank T=65: 4 parts with shared runs differ from the whole call by 1.93794e-06 of its largest output
+OK   a3b nvfp4 scaled bank T=65, 4 parts with shared runs, rms=0.00170583 max=0.00178631
+OK   a3b nvfp4 scaled bank T=65: banks read across the bus are refused
+OK   a3b nvfp4 scaled bank T=65 (0 few-pair, 30 many-pair experts) in two stages: 0 of 133120 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=65 rms=0.00170583 max=0.0017864
+OK   a3b nvfp4 scaled bank T=9: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=9: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=9: 2 parts with shared runs differ from the whole call by 8.91624e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=9, 2 parts with shared runs, rms=0.00173793 max=0.00214494
+OK   a3b nvfp4 scaled bank T=9: 4 parts with shared runs differ from the whole call by 8.91624e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=9, 4 parts with shared runs, rms=0.00173793 max=0.00214505
+OK   a3b nvfp4 scaled bank T=9: banks read across the bus are refused
+OK   a3b nvfp4 scaled bank T=9 (29 few-pair, 0 many-pair experts) in two stages: 0 of 18432 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=9 with 38 CPU products of few-pair experts (avx2): 0 of 18432 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=9 rms=0.00173792 max=0.00214539
+OK   a3b nvfp4 scaled bank T=17: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=17: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=17: 2 parts with shared runs differ from the whole call by 8.56029e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=17, 2 parts with shared runs, rms=0.00176309 max=0.00185191
+OK   a3b nvfp4 scaled bank T=17: 4 parts with shared runs differ from the whole call by 9.46137e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=17, 4 parts with shared runs, rms=0.00176309 max=0.00185191
+OK   a3b nvfp4 scaled bank T=17: banks read across the bus are refused
+OK   a3b nvfp4 scaled bank T=17 (30 few-pair, 0 many-pair experts) in two stages: 0 of 34816 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=17 with 70 CPU products of few-pair experts (avx2): 0 of 34816 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=17 rms=0.00176309 max=0.00185187
+OK   a3b iq3_xxs/iq4_nl wide call T=8250: equals two calls of 4125 and 4125
+OK   a3b q4_k/q6_k span wide call T=1289: equals two calls of 1224 and 65
+OK   a3b q4_k/q6_k span wide call T=1343: equals two calls of 1224 and 119
+OK   a3b q6_k Volta prefill wide call T=2049: equals two calls of 1024 and 1025
+OK   a3b q4_k/q6_k T=1: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=1: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=1: 2 parts with shared runs differ from the whole call by 1.00539e-07 of its largest output
+OK   a3b q4_k/q6_k T=1, 2 parts with shared runs, rms=0.0108146 max=0.00907058
+OK   a3b q4_k/q6_k T=1: 4 parts with shared runs differ from the whole call by 1.00539e-07 of its largest output
+OK   a3b q4_k/q6_k T=1, 4 parts with shared runs, rms=0.0108146 max=0.00907058
+OK   a3b q4_k/q6_k T=1 with 1 CPU products (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=1 rms=0.0108146 max=0.00907058
+OK   a3b q4_k/q6_k T=8: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=8: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=8: 2 parts with shared runs differ from the whole call by 3.03661e-08 of its largest output
+OK   a3b q4_k/q6_k T=8, 2 parts with shared runs, rms=0.00857919 max=0.00834558
+OK   a3b q4_k/q6_k T=8: 4 parts with shared runs differ from the whole call by 3.03661e-08 of its largest output
+OK   a3b q4_k/q6_k T=8, 4 parts with shared runs, rms=0.00857919 max=0.00834558
+OK   a3b q4_k/q6_k T=8 with 3 CPU products (avx2): 0 of 16384 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=8 rms=0.00857919 max=0.00834558
+OK   a3b q4_k/q6_k T=9: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=9: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=9: 2 parts with shared runs differ from the whole call by 6.68193e-08 of its largest output
+OK   a3b q4_k/q6_k T=9, 2 parts with shared runs, rms=0.00788314 max=0.00700535
+OK   a3b q4_k/q6_k T=9: 4 parts with shared runs differ from the whole call by 4.45462e-08 of its largest output
+OK   a3b q4_k/q6_k T=9, 4 parts with shared runs, rms=0.00788314 max=0.00700535
+OK   a3b q4_k/q6_k T=9: banks read across the bus are refused
+OK   a3b q4_k/q6_k T=9 (9 few-pair, 0 many-pair experts) in two stages: 0 of 18432 outputs differ from the whole call
+OK   a3b q4_k/q6_k T=9 with 6 CPU products of few-pair experts (avx2): 0 of 18432 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=9 rms=0.00788314 max=0.00700535
+OK   a3b nvfp4 scaled bank T=1: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=1: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=1: 2 parts with shared runs differ from the whole call by 8.47266e-08 of its largest output
+OK   a3b nvfp4 scaled bank T=1, 2 parts with shared runs, rms=0.0103662 max=0.0105988
+OK   a3b nvfp4 scaled bank T=1: 4 parts with shared runs differ from the whole call by 8.47266e-08 of its largest output
+OK   a3b nvfp4 scaled bank T=1, 4 parts with shared runs, rms=0.0103662 max=0.0105988
+OK   a3b nvfp4 scaled bank T=1 with 0 CPU products (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=1 (1 few-pair, 0 many-pair experts) in two stages: 0 of 2048 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=1 with 0 CPU products of few-pair experts (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=1 rms=0.0103662 max=0.0105988
+OK   a3b nvfp4 scaled bank T=8: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=8: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=8: 2 parts with shared runs differ from the whole call by 1.29965e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=8, 2 parts with shared runs, rms=0.0100128 max=0.0113217
+OK   a3b nvfp4 scaled bank T=8: 4 parts with shared runs differ from the whole call by 7.31054e-08 of its largest output
+OK   a3b nvfp4 scaled bank T=8, 4 parts with shared runs, rms=0.0100128 max=0.0113217
+OK   a3b nvfp4 scaled bank T=8 with 5 CPU products (avx2): 0 of 16384 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=8 (6 few-pair, 0 many-pair experts) in two stages: 0 of 16384 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=8 with 5 CPU products of few-pair experts (avx2): 0 of 16384 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=8 rms=0.0100128 max=0.0113217
+OK   a3b nvfp4 scaled bank T=9: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=9: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=9: 2 parts with shared runs differ from the whole call by 9.3304e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=9, 2 parts with shared runs, rms=0.00167876 max=0.00170787
+OK   a3b nvfp4 scaled bank T=9: 4 parts with shared runs differ from the whole call by 9.3304e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=9, 4 parts with shared runs, rms=0.00167876 max=0.00170784
+OK   a3b nvfp4 scaled bank T=9: banks read across the bus are refused
+OK   a3b nvfp4 scaled bank T=9 (8 few-pair, 0 many-pair experts) in two stages: 0 of 18432 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=9 with 4 CPU products of few-pair experts (avx2): 0 of 18432 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=9 rms=0.00167876 max=0.00170787
+OK   a3b q4_k/q6_k T=1: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=1: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=1: 2 parts with shared runs differ from the whole call by 1.1525e-07 of its largest output
+OK   a3b q4_k/q6_k T=1, 2 parts with shared runs, rms=0.00927101 max=0.0100172
+OK   a3b q4_k/q6_k T=1: 4 parts with shared runs differ from the whole call by 5.76252e-08 of its largest output
+OK   a3b q4_k/q6_k T=1, 4 parts with shared runs, rms=0.00927101 max=0.0100172
+OK   a3b q4_k/q6_k T=1 with 9 CPU products (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=1 rms=0.00927101 max=0.0100172
+OK   a3b q4_k/q6_k T=8: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=8: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=8: 2 parts with shared runs differ from the whole call by 8.00175e-08 of its largest output
+OK   a3b q4_k/q6_k T=8, 2 parts with shared runs, rms=0.00972059 max=0.0103889
+OK   a3b q4_k/q6_k T=8: 4 parts with shared runs differ from the whole call by 4.00088e-08 of its largest output
+OK   a3b q4_k/q6_k T=8, 4 parts with shared runs, rms=0.0097206 max=0.0103889
+OK   a3b q4_k/q6_k T=8 with 63 CPU products (avx2): 0 of 16384 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=8 rms=0.00972059 max=0.0103889
+OK   a3b q4_k/q6_k T=9: 2 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=9: 4 expert-parallel parts equal the whole call
+OK   a3b q4_k/q6_k T=9: 2 parts with shared runs differ from the whole call by 3.19297e-07 of its largest output
+OK   a3b q4_k/q6_k T=9, 2 parts with shared runs, rms=0.0105703 max=0.0107474
+OK   a3b q4_k/q6_k T=9: 4 parts with shared runs differ from the whole call by 3.6131e-07 of its largest output
+OK   a3b q4_k/q6_k T=9, 4 parts with shared runs, rms=0.0105703 max=0.0107473
+OK   a3b q4_k/q6_k T=9: banks read across the bus are refused
+OK   a3b q4_k/q6_k T=9 (107 few-pair, 0 many-pair experts) in two stages: 0 of 18432 outputs differ from the whole call
+OK   a3b q4_k/q6_k T=9 with 67 CPU products of few-pair experts (avx2): 0 of 18432 outputs differ from the GPU's
+OK   a3b q4_k/q6_k T=9 rms=0.0105703 max=0.0107473
+OK   a3b nvfp4 scaled bank T=1: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=1: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=1: 2 parts with shared runs differ from the whole call by 1.56494e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=1, 2 parts with shared runs, rms=0.00990965 max=0.00990818
+OK   a3b nvfp4 scaled bank T=1: 4 parts with shared runs differ from the whole call by 7.8247e-08 of its largest output
+OK   a3b nvfp4 scaled bank T=1, 4 parts with shared runs, rms=0.00990965 max=0.00990821
+OK   a3b nvfp4 scaled bank T=1 with 8 CPU products (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=1 (16 few-pair, 0 many-pair experts) in two stages: 0 of 2048 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=1 with 8 CPU products of few-pair experts (avx2): 0 of 2048 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=1 rms=0.00990965 max=0.00990818
+OK   a3b nvfp4 scaled bank T=8: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=8: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=8: 2 parts with shared runs differ from the whole call by 8.71737e-08 of its largest output
+OK   a3b nvfp4 scaled bank T=8, 2 parts with shared runs, rms=0.0101431 max=0.0115118
+OK   a3b nvfp4 scaled bank T=8: 4 parts with shared runs differ from the whole call by 1.30761e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=8, 4 parts with shared runs, rms=0.0101431 max=0.0115118
+OK   a3b nvfp4 scaled bank T=8 with 66 CPU products (avx2): 0 of 16384 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=8 (30 few-pair, 0 many-pair experts) in two stages: 0 of 16384 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=8 with 66 CPU products of few-pair experts (avx2): 0 of 16384 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=8 rms=0.0101431 max=0.0115118
+OK   a3b nvfp4 scaled bank T=9: 2 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=9: 4 expert-parallel parts equal the whole call
+OK   a3b nvfp4 scaled bank T=9: 2 parts with shared runs differ from the whole call by 8.49766e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=9, 2 parts with shared runs, rms=0.00165848 max=0.0017654
+OK   a3b nvfp4 scaled bank T=9: 4 parts with shared runs differ from the whole call by 8.49766e-07 of its largest output
+OK   a3b nvfp4 scaled bank T=9, 4 parts with shared runs, rms=0.00165848 max=0.00176533
+OK   a3b nvfp4 scaled bank T=9: banks read across the bus are refused
+OK   a3b nvfp4 scaled bank T=9 (30 few-pair, 0 many-pair experts) in two stages: 0 of 18432 outputs differ from the whole call
+OK   a3b nvfp4 scaled bank T=9 with 72 CPU products of few-pair experts (avx2): 0 of 18432 outputs differ from the GPU's
+OK   a3b nvfp4 scaled bank T=9 rms=0.00165847 max=0.00176533
+OK   iq3_xxs/iq4_nl span wide call T=1089: equals two calls of 1024 and 65
+OK   iq1_m/iq4_nl span wide call T=1844: equals two calls of 1024 and 820
+OK MoE experts GGUF

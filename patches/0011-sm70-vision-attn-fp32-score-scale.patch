@@ -1,0 +1,149 @@
+From 37a9cd4897aaa6b756733b3c367e3650d791dae8 Mon Sep 17 00:00:00 2001
+From: RodrigoR78 <RodrigoR78@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 17:00:51 +0000
+Subject: [PATCH 11/11] vision: stage Q unscaled, scale FP32 scores
+ (large-logit FP16 rounding fix)
+
+---
+ .../dense/packed/volta_wmma.cuh               | 10 ++--
+ .../softmax_attention/plain_and_packed.cpp    | 51 ++++++++++++++++++-
+ 2 files changed, 55 insertions(+), 6 deletions(-)
+
+diff --git a/src/ops/softmax_attention/dense/packed/volta_wmma.cuh b/src/ops/softmax_attention/dense/packed/volta_wmma.cuh
+index d7d77b7aa81e237cad578f301b66b5a61e29d460..1fa4c57d2bb983090d60dd5b330fd0a5daf5a91d 100644
+--- a/src/ops/softmax_attention/dense/packed/volta_wmma.cuh
++++ b/src/ops/softmax_attention/dense/packed/volta_wmma.cuh
+@@ -16,8 +16,8 @@
+ // them by 2^(m_old - m_new) and reloads them; after the first key block that is rare. (Until
+ // 2026-12-13 this was two passes, pass 1 for exact maxima: one extra K staging and QK^T per block.)
+ //
+-// Numerics: Q is pre-multiplied by scale*log2(e) before the FP16 rounding, K/V are rounded
+-// BF16->FP16 (exact for in-range BF16 values), P is FP16 in (0, 2^8], all products accumulate in FP32.
++// Numerics: Q, K and V are rounded BF16->FP16 unscaled (exact for in-range BF16 values), scale*log2(e)
++// is applied to the FP32 scores, P is FP16 in (0, 2^8], all products accumulate in FP32.
+ // Output is BF16 [token][head][72], same as the generic kernel. Requires 16-byte aligned Q/K/V rows
+ // (the caller falls back to the generic kernel otherwise). NINFER_VOLTA_PACKED_ATTN=0 disables it.
+ 
+@@ -165,9 +165,9 @@ static __launch_bounds__(kVoltaPackedThreads) __global__ void packed_attention_v
+     float* s_warp  = s_s + warp * 16 * Lds;
+     __half* p_warp = reinterpret_cast<__half*>(s_warp); // P overwrites the warp's own score rows
+ 
+-    // Q -> fragments (pre-scaled by scale*log2e).
++    // Q -> fragments (unscaled; scale*log2e is applied to the FP32 scores below).
+     volta_packed_stage(q_s, q, tile.q0, tile.end, head, q_stride_d, q_stride_h, q_stride_t,
+-                          ScaleLog2E);
++                          1.0f); // unscaled: BF16 -> FP16 is exact, scale*log2e is applied to the FP32 scores
+     __syncthreads();
+     wmma::fragment<wmma::matrix_a, 16, 16, 16, __half, wmma::row_major> qf[Ks];
+ #pragma unroll
+@@ -221,7 +221,7 @@ static __launch_bounds__(kVoltaPackedThreads) __global__ void packed_attention_v
+         float block_max = -CUDART_INF_F;
+ #pragma unroll
+         for (int c = 0; c < 32; ++c) {
+-            p[c] = c0 + c < valid ? s_warp[r * Lds + c0 + c] : -CUDART_INF_F;
++            p[c] = c0 + c < valid ? s_warp[r * Lds + c0 + c] * ScaleLog2E : -CUDART_INF_F;
+             block_max = fmaxf(block_max, p[c]);
+         }
+         block_max = fmaxf(block_max, __shfl_xor_sync(0xffffffffu, block_max, 1));
+diff --git a/tests/ops/softmax_attention/plain_and_packed.cpp b/tests/ops/softmax_attention/plain_and_packed.cpp
+index 884c665daa06f0b70d87d793db705342beca134b..fa5c2358ef2e5b7a2ce37d8a66b3cad3f213d11b 100644
+--- a/tests/ops/softmax_attention/plain_and_packed.cpp
++++ b/tests/ops/softmax_attention/plain_and_packed.cpp
+@@ -7,6 +7,8 @@
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <cstdlib>
++#include <cstdio>
+ #include <cstddef>
+ #include <cstdint>
+ #include <iostream>
+@@ -105,6 +107,7 @@ enum class InputProfile {
+     // K magnitude escalates and drops per 64-key block (x1, x20, x5, x30: row max ~1, ~23, ~7, ~35 log2 units) so a row max jumps by more
+     // than the Volta route's lazy softmax slack (2^8 in P) and the offset-move path runs.
+     LargeLogits,
++    LargeLogitsHigh,
+ };
+ 
+ const char* storage_name(StorageProfile profile) {
+@@ -159,6 +162,20 @@ int run_case(int dim, const std::vector<int>& cu_seqlens, std::uint32_t seed,
+             }
+         }
+     }
++    if (input_profile == InputProfile::LargeLogitsHigh) {
++        float sc[4] = {1.0f, 24.0f, 6.0f, 60.0f};
++        if (const char* e = std::getenv("NUMCHECK_SCALES")) {
++            std::sscanf(e, "%f,%f,%f,%f", &sc[0], &sc[1], &sc[2], &sc[3]);
++        }
++        for (std::size_t segment = 0; segment + 1 < cu_seqlens.size(); ++segment) {
++            for (int token = cu_seqlens[segment]; token < cu_seqlens[segment + 1]; ++token) {
++                const float scale = sc[((token - cu_seqlens[segment]) / 64) & 3];
++                for (std::size_t i = 0; i < token_plane; ++i) {
++                    k[static_cast<std::size_t>(token) * token_plane + i] *= scale;
++                }
++            }
++        }
++    }
+     round_to_bf16(q);
+     round_to_bf16(k);
+     round_to_bf16(v);
+@@ -166,6 +183,20 @@ int run_case(int dim, const std::vector<int>& cu_seqlens, std::uint32_t seed,
+     std::vector<double> reference;
+     packed_attention_oracle(dim, q, k, v, cu_seqlens, reference);
+ 
++    double numcheck_max_logit = -1e30;
++    if (input_profile == InputProfile::LargeLogitsHigh) {
++        for (std::size_t segment = 0; segment + 1 < cu_seqlens.size(); ++segment) {
++            for (int h = 0; h < kHeads; ++h) {
++                for (int i = cu_seqlens[segment]; i < cu_seqlens[segment + 1]; ++i) {
++                    for (int j = cu_seqlens[segment]; j < cu_seqlens[segment + 1]; ++j) {
++                        double dot = 0;
++                        for (int d = 0; d < dim; ++d) dot += double(q[index_of(dim, i, h, d)]) * double(k[index_of(dim, j, h, d)]);
++                        numcheck_max_logit = std::max(numcheck_max_logit, dot * scale * 1.4426950408889634);
++                    }
++                }
++            }
++        }
++    }
+     const auto q_expected = bf16_bits(q);
+     const auto k_expected = bf16_bits(k);
+     const auto v_expected = bf16_bits(v);
+@@ -249,9 +280,23 @@ int run_case(int dim, const std::vector<int>& cu_seqlens, std::uint32_t seed,
+         input_profile == InputProfile::SegmentIsolation ? label + " segment-isolation"
+         : input_profile == InputProfile::LargeLogits    ? label + " large-logits"
+                                                         : label;
++    if (input_profile == InputProfile::LargeLogitsHigh) {
++        const auto got = from_device_bf16(d_out.data(), value_count);
++        double max_abs = 0, max_ref = 0, num = 0, den = 0, max_rel = 0;
++        for (std::size_t i = 0; i < value_count; ++i) max_ref = std::max(max_ref, std::fabs(reference[i]));
++        for (std::size_t i = 0; i < value_count; ++i) {
++            const double e = std::fabs(double(got[i]) - reference[i]);
++            max_abs = std::max(max_abs, e);
++            num += e * e; den += reference[i] * reference[i];
++            max_rel = std::max(max_rel, e / std::max(std::fabs(reference[i]), 0.05 * max_ref));
++        }
++        std::printf("NUMCHECK T=%d S=%zu maxlogit_log2=%.2f max_abs=%.5f max_abs/maxref=%.5f max_rel(floor5%%)=%.5f relL2=%.6f\n",
++                    tokens, cu_seqlens.size() - 1, numcheck_max_logit, max_abs, max_abs / max_ref, max_rel, std::sqrt(num / den));
++        std::fflush(stdout);
++    }
+     int failures = verify_reduction(
+         qualified_label.c_str(), from_device_bf16(d_out.data(), value_count), reference,
+-        input_profile == InputProfile::LargeLogits ? kPackedAttentionLargeLogitCriterion
++        input_profile >= InputProfile::LargeLogits ? kPackedAttentionLargeLogitCriterion
+                                                    : kPackedAttentionBf16Criterion);
+     failures += d_out.verify_guards((qualified_label + " output guards").c_str());
+     if (storage_profile == StorageProfile::Contiguous) {
+@@ -362,6 +407,10 @@ int run_softmax_attention_plain_and_packed_tests() {
+     failures += run_case(72, {0, 300, 519, 1000}, 78u, StorageProfile::InterleavedQkv,
+                          PublicEntry::CuSeqlensArena, InputProfile::LargeLogits);
+     failures += run_case(72, {0, 1024}, 79u, StorageProfile::Contiguous, PublicEntry::Plain);
++    failures += run_case(72, {0, 256, 512}, 77u, StorageProfile::InterleavedQkv,
++                         PublicEntry::UniformSegments, InputProfile::LargeLogitsHigh);
++    failures += run_case(72, {0, 300, 519, 1000}, 78u, StorageProfile::InterleavedQkv,
++                         PublicEntry::CuSeqlensArena, InputProfile::LargeLogitsHigh);
+ 
+     if (failures != 0) {
+         std::cerr << "packed_softmax_attention failures=" << failures << '\n';
+-- 
+2.43.0
+

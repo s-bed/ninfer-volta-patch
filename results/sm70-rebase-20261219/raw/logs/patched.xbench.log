@@ -1,0 +1,11 @@
+pp 4096 {'tok': 3423, 's': 1.2, 'tps': 2855.6}
+pp 16384 {'tok': 13604, 's': 4.53, 'tps': 3003.7}
+pp 65536 {'tok': 54204, 's': 18.62, 'tps': 2910.3}
+gen {'code': [173.0, 186.9], 'prose': [109.3, 111.6], 'json': [298.7, 298.4]}
+long {'32k': {'pt': 26544, 'ttft': 9.17, 'dec': 106.1}}
+img {1024: {'pt': 625, 's': 0.55}, 1920: {'pt': 2089, 's': 1.7}, 2560: {'pt': 3649, 's': 3.3}}
+conc 1 {'agg_tps': 179.7, 'per_req_dec': 189.1, 'ttft_max': 0.14, 'errors': 0}
+conc 2 {'agg_tps': 196.3, 'per_req_dec': 111.2, 'ttft_max': 0.27, 'errors': 0}
+conc 4 {'agg_tps': 213.4, 'per_req_dec': 57.6, 'ttft_max': 0.5, 'errors': 0}
+conc 8 {'agg_tps': 210.6, 'per_req_dec': 56.7, 'ttft_max': 10.62, 'errors': 0}
+DONE sbpr-patched {"pp": {"4096": {"tok": 3423, "s": 1.2, "tps": 2855.6}, "16384": {"tok": 13604, "s": 4.53, "tps": 3003.7}, "65536": {"tok": 54204, "s": 18.62, "tps": 2910.3}}, "gen": {"code": [173.0, 186.9], "prose": [109.3, 111.6], "json": [298.7, 298.4]}, "long": {"32k": {"pt": 26544, "ttft": 9.17, "dec": 106.1}}, "img": {"1024": {"pt": 625, "s": 0.55}, "1920": {"pt": 2089, "s": 1.7}, "2560": {"pt": 3649, "s": 3.3}}, "conc": {"1": {"agg_tps": 179.7, "per_req_dec": 189.1, "ttft_max": 0.14, "errors": 0}, "2": {"agg_tps": 196.3, "per_req_dec": 111.2, "ttft_max": 0.27, "errors": 0}, "4": {"agg_tps": 213.4, "per_req_dec": 57.6, "ttft_max": 0.5, "errors": 0}, "8": {"agg_tps": 210.6, "per_req_dec": 56.7, "ttft_max": 10.62, "errors": 0}}} None

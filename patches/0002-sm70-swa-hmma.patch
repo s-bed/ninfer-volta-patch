@@ -1,8 +1,8 @@
-From d0f698a270a50e1e918e414394147532db2fb4a8 Mon Sep 17 00:00:00 2001
+From 3867e6ef7562c546eabb927e298b313dd20f693f Mon Sep 17 00:00:00 2001
 From: RodrigoR78 <RodrigoR78@users.noreply.github.com>
 Date: Fri, 11 Dec 2026 07:23:33 +0000
-Subject: [PATCH] D1: SM70 tensor-core split partials for the window-2048 GQA
- route
+Subject: [PATCH 02/11] D1: SM70 tensor-core split partials for the window-2048
+ GQA route
 
 Adds sm70_swa_hmma_partial<T> (T = 1..8) for the 16-query/2-KV causal
 window-2048 split route on SM70. One block per KV head and split; all 8
@@ -807,5 +807,5 @@ index 10e2eb469f095a22be4f2b043312b00b11fae086..78753a97b935a913ab04e0bc2252596e
          (void)ops::sliding_window_attention_workspace_capacity_bytes(geometry(), 2048,
                                                                       capacity_envelope, 1, 9, 1);
 -- 
-2.53.0
+2.43.0
 

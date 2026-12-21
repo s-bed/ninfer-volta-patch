@@ -1,0 +1,51 @@
+23:32:58Z 18:32ET QUAL START
+23:32:58Z 18:32ET unit tests (patched build)
+23:34:25Z 18:34ET   ninfer_gated_delta_net_two_stage_test rc=0 OK gated_delta_net two-stage correctness
+23:40:52Z 18:40ET   ninfer_sparse_attention_test rc=0 PASS sparse_softmax_attention
+23:53:55Z 18:53ET   ninfer_softmax_attention_test rc=0 softmax_attention: PASS
+23:54:04Z 18:54ET   ninfer_linear_nvfp4_a16_test rc=0 OK NVFP4_A16 Linear
+23:54:19Z 18:54ET   ninfer_gdn_input_proj_test rc=0 OK gdn_input_proj
+23:55:12Z 18:55ET   ninfer_gdn_input_proj_conv_snapshot_test rc=0 OK gdn_input_proj_conv_snapshot
+23:58:26Z 18:58ET   ninfer_hyper_connection_test rc=0 PASS hyper_connection
+23:58:27Z 18:58ET   ninfer_linear_volta_nvfp4_qpn_test rc=0 OK Volta NVFP4 narrow and wide projections
+23:58:45Z 18:58ET   ninfer_linear_swiglu_nvfp4_test rc=0 OK LinearSwiGLU NVFP4 correctness
+00:00:41Z 19:00ET   ninfer_linear_q4_a16_test rc=0 OK Q4_A16 Linear (unified routes)
+00:02:03Z 19:02ET   ninfer_linear_q8_a16_test rc=0 OK Q8_A16 Linear (unified routes)
+00:02:45Z 19:02ET   ninfer_linear_bf16_a16_test rc=0 OK BF16_A16 Linear
+00:03:18Z 19:03ET   ninfer_linear_topk_test rc=0 OK linear_topk
+00:03:27Z 19:03ET   ninfer_linear_dynamic_grouped_conv_add_test rc=0 OK linear_dynamic_grouped_conv_add
+00:03:28Z 19:03ET   ninfer_linear_volta_fp8_qpn_test rc=0 OK Volta FP8 GDN packed projections, snapshot, record and history
+00:03:49Z 19:03ET   ninfer_linear_fp8_a16_test rc=0 OK FP8 A16 Linear
+00:10:10Z 19:10ET   ninfer_context_kv_materialize_test rc=0 context_kv_materialize: PASS
+00:13:54Z 19:13ET   ninfer_attn_input_proj_test rc=0 OK attn_input_proj
+00:14:02Z 19:14ET   ninfer_linear_swiglu_q8_a16_test rc=0 OK LinearSwiGLU Q8_A16 correctness
+00:15:03Z 19:15ET   ninfer_sliding_window_attention_test rc=0 sliding_window_attention: PASS
+00:21:01Z 19:21ET   ninfer_qsa_indexer_test rc=0 PASS qsa_indexer
+00:23:04Z 19:23ET   ninfer_moe_experts_gguf_test rc=0 OK MoE experts GGUF
+00:23:13Z 19:23ET   softmax --plain-packed-only rc=0 packed_softmax_attention: PASS
+00:23:53Z 19:23ET   linear_bf16_a16 Q45_GEMM=0 rc=0
+00:23:53Z 19:23ET stock imgparity
+00:25:31Z 19:25ET   img 1024 [0.392, 0.385, 0.394, 0.403] img 1920 [4.656, 0.914, 0.893, 0.901] img 2560 [11.649, 1.519, 1.516, 1.516] read2560 [{"s": 1.89, "correct": true, "text": "Based on the provided log:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Status:** WARN"}, {"s": 1.85, "correct": true, "text": "Based on the provided log:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Sta
+00:25:31Z 19:25ET stock xbench
+00:28:53Z 19:28ET   pp 4096 {'tok': 3423, 's': 2.78, 'tps': 1230.6} pp 16384 {'tok': 13604, 's': 9.24, 'tps': 1472.5} pp 65536 {'tok': 54204, 's': 27.37, 'tps': 1980.3} gen {'code': [168.6, 170.5], 'prose': [90.5, 108.3], 'json': [283.4, 251.5]} DONE sbpr-stock {"pp": {"4096": {"tok": 3423, "s": 2.78, "tps": 1230.6}, "16384": {"tok": 13604, "s": 9.24, "tps": 1472.5}, "65536": {"tok": 54204, "s": 27.37, "tps": 1980.3}}, "gen": {"code": [168.6, 170.5], "prose": [90.5, 108.3], "json": [283.4, 251.5]}, "long": {"32k": {"pt": 26544, "ttft": 11.21, "dec": 97.1}}, "img": {"1024": {"pt": 625, "s": 0.84}, "1920": {"pt": 2
+00:28:53Z 19:28ET patched imgparity
+00:30:17Z 19:30ET   img 1024 [0.365, 0.366, 0.364, 0.381] img 1920 [1.711, 0.779, 0.782, 0.781] img 2560 [3.279, 1.246, 1.248, 1.248] read2560 [{"s": 1.5, "correct": true, "text": "Based on the provided log:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Status:** WARN"}, {"s": 1.53, "correct": true, "text": "Based on the provided log:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Statu
+00:30:17Z 19:30ET patched xbench
+00:33:06Z 19:33ET   pp 4096 {'tok': 3423, 's': 1.2, 'tps': 2855.6} pp 16384 {'tok': 13604, 's': 4.53, 'tps': 3003.7} pp 65536 {'tok': 54204, 's': 18.62, 'tps': 2910.3} gen {'code': [173.0, 186.9], 'prose': [109.3, 111.6], 'json': [298.7, 298.4]} DONE sbpr-patched {"pp": {"4096": {"tok": 3423, "s": 1.2, "tps": 2855.6}, "16384": {"tok": 13604, "s": 4.53, "tps": 3003.7}, "65536": {"tok": 54204, "s": 18.62, "tps": 2910.3}}, "gen": {"code": [173.0, 186.9], "prose": [109.3, 111.6], "json": [298.7, 298.4]}, "long": {"32k": {"pt": 26544, "ttft": 9.17, "dec": 106.1}}, "img": {"1024": {"pt": 625, "s": 0.55}, "1920": {"pt":
+00:33:06Z 19:33ET patched-visionoff imgparity
+00:34:41Z 19:34ET   img 1024 [0.368, 0.368, 0.368, 0.379] img 1920 [4.493, 0.794, 0.786, 0.782] img 2560 [11.334, 1.253, 1.249, 1.25] read2560 [{"s": 1.51, "correct": true, "text": "Based on the provided text:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Status:** WARN"}, {"s": 1.53, "correct": true, "text": "Based on the provided log:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Sta
+00:34:41Z 19:34ET patched-visionoff xbench
+00:37:42Z 19:37ET   pp 4096 {'tok': 3423, 's': 1.2, 'tps': 2860.9} pp 16384 {'tok': 13604, 's': 4.55, 'tps': 2987.2} pp 65536 {'tok': 54204, 's': 18.64, 'tps': 2908.1} gen {'code': [180.3, 181.2], 'prose': [110.4, 105.7], 'json': [290.7, 290.2]} DONE sbpr-patched-visionoff {"pp": {"4096": {"tok": 3423, "s": 1.2, "tps": 2860.9}, "16384": {"tok": 13604, "s": 4.55, "tps": 2987.2}, "65536": {"tok": 54204, "s": 18.64, "tps": 2908.1}}, "gen": {"code": [180.3, 181.2], "prose": [110.4, 105.7], "json": [290.7, 290.2]}, "long": {"32k": {"pt": 26544, "ttft": 9.24, "dec": 99.5}}, "img": {"1024": {"pt": 625, "s": 0.83}, "1920
+00:37:42Z 19:37ET parity patched == stock
+00:37:42Z 19:37ET parity patched-visionoff == stock
+00:37:42Z 19:37ET parity patched == patched-visionoff
+00:39:44Z 19:39ET stock score built
+00:41:11Z 19:41ET ppl 35b stock rc=0 widths=[2048,2048,2048,2047,] head=8191/max512 ['artifact', 'corpus', 'domains', 'execution', 'metric', 'overall', 'schema_version', 'streams'] 32764B targets
+00:42:35Z 19:42ET ppl 35b patched rc=0 widths=[2048,2048,2048,2047,] head=8191/max512 ['artifact', 'corpus', 'domains', 'execution', 'metric', 'overall', 'schema_version', 'streams'] 32764B targets
+00:42:37Z 19:42ET compare 35b: [{"position":127,"domain":248077,"mae":0.18209967827767576,"rmse":0.23118992136045294,"max_abs":1.5625,"stock_top1":279,"patched_top1":279,"stock_max":21.375,"patched_max":21.375,"stock_at_patched_top1":21.375,"patched_at_stock_top1":21.375,"stock_ties":1,"patched_ties":1},{"position":2047,"domain":248077,"mae":0.09679607747834414,"rmse":0.1236387400651074,"max_abs":0.84765625,"stock_top1":4011,"p
+00:42:37Z 19:42ET targets 35b identical
+00:43:58Z 19:43ET ppl 27b stock rc=0 widths=[2048,2048,2048,2047,] head=8191/max512 ['artifact', 'corpus', 'domains', 'execution', 'metric', 'overall', 'schema_version', 'streams'] 32764B targets
+00:45:17Z 19:45ET ppl 27b patched rc=0 widths=[2048,2048,2048,2047,] head=8191/max512 ['artifact', 'corpus', 'domains', 'execution', 'metric', 'overall', 'schema_version', 'streams'] 32764B targets
+00:45:18Z 19:45ET compare 27b: [{"position":127,"domain":248077,"mae":0.018312856169852527,"rmse":0.023139821407500132,"max_abs":0.1147809624671936,"stock_top1":279,"patched_top1":279,"stock_max":21.10228157043457,"patched_max":21.069406509399414,"stock_at_patched_top1":21.10228157043457,"patched_at_stock_top1":21.069406509399414,"stock_ties":1,"patched_ties":1},{"position":2047,"domain":248077,"mae":0.010434019832809914,"rmse"
+00:45:18Z 19:45ET targets 27b identical
+00:45:18Z 19:45ET QUAL DONE

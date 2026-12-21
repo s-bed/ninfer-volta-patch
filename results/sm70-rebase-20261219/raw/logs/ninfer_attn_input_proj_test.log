@@ -1,0 +1,2 @@
+Attention Q4/Q5 A16 T=32 graph complete FP64 reference: 917504 output values across two replay phases
+OK attn_input_proj

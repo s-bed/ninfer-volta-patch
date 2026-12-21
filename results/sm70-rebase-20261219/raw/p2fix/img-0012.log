@@ -1,0 +1,7 @@
+v10 healthy (/srv/llm/src/ai01patches/sbpr/build/apps/ninfer-serve )
+img 1024 [0.367, 0.366, 0.364, 0.381]
+img 1920 [1.788, 0.787, 0.78, 0.784]
+img 2560 [3.58, 1.245, 1.245, 1.244]
+read2560 [{"s": 1.5, "correct": true, "text": "Based on the provided log:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Status:** WARN"}, {"s": 1.52, "correct": true, "text": "Based on the provided text:\n\n*   **Line 12 IP address:** 192.168.225.210\n*   **Line 27 Status:** WARN"}]
+parity written [1138, 1331, 847]
+v10 done; VRAM peak: 32350 MiB

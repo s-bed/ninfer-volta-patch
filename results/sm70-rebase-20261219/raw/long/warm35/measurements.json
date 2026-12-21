@@ -1,0 +1,317 @@
+[
+  {
+    "request_sha256": "b474741086f9f3e694942d71d4b962930f2cc170ac8f9c804047ec4b7646cb1c",
+    "tokens_sha256": "3777ba2118786375f57ea269988f93b7b24a23ea39b4c55ea63dba72b22e886d",
+    "prompt_tokens": 131072,
+    "cached": 130560,
+    "computed": 512,
+    "output": 1000,
+    "prefill_tps": 1103.4589679989658,
+    "ttft_s": 0.7064623800106347,
+    "engine_ttft_s": 0.654337783,
+    "decode_tps": 103.06819695972908,
+    "wall_s": 10.399996754014865,
+    "peak_vram_mib": 30324,
+    "path": "private_long_anchor",
+    "text": "# Rebuilding the Meridian Transit Authority: A City's Decade-Long Reconstruction\n\n## The Decision to Rebuild\n\nThe question had been circling the Meridian Transit Authority's boardroom for years before anyone said it aloud. The city's bus network, assembled in fits and starts across four decades, had calcified into something unrecognizable from any coherent plan. Routes overlapped on arterial streets while neighborhoods of forty thousand people waited forty minutes for infrequent service. The rail line, opened in 1972 as a triumph, now served only three percent of the metropolitan area's land mass and ran trains every twenty-two minutes during off-peak hours because half the rolling stock was perpetually out of service.\n\nThe turning point came in March of 2011, when a pedestrian was killed on a seventeen-lane arterial where the transit authority had placed a bus stop shelter six feet from the curb with no crossing signal. The city council, already uneasy about a federal compliance review threatening to withhold infrastructure funds, commissioned a comprehensive mobility study. The study, delivered fourteen months later by a consortium of planners from three universities, recommended nothing short of a complete network redesign. It proposed a trunk-and-feeder model: high-frequency bus rapid transit corridors on six major arterials, supported by a grid of local routes feeding into those corridors at intervals no greater than half a mile. It recommended extending the rail line by nine miles in two phases, one north to the university district and one east to the medical campus. It recommended eliminating forty-three existing routes, merging them into twenty-two new ones, and publishing a unified schedule with timed transfers at every major junction.\n\nThe board voted eleven to two to adopt the plan. The dissenting members argued that the political capital required to rebuild an entire network at once was unrealistic and that incremental changes would be safer. They were overruled by a council that had grown tired of incremental changes producing incremental failures.\n\n## Financing the Reconstruction\n\nThe money came from four sources, each with its own reporting requirements and timeline. The largest share, thirty-eight percent, came from a federal transit grant program that had been reauthorized the previous year with explicit language encouraging systemic redesign rather than piecemeal maintenance. Meridian's application took eleven months to prepare, requiring detailed ridership projections, equity impact analyses, and a commitment to maintain existing service levels during construction. The grant covered $340 million over eight years, disbursed in annual tranches contingent on matching funds and milestone completion.\n\nThe second source was a regional sales tax increase, approved by sixty-one percent of voters in a November 2012 ballot measure. The tax added half a cent to the existing rate, projected to generate $85 million annually once fully phased in. The ballot language was deliberately simple\u2014voters saw a single question about whether the transit authority could build bus lanes, extend the rail line, and buy new buses\u2014but the campaign behind it was anything but simple. The authority spent $2.3 million on outreach, including a bilingual television campaign, door-to-door canvassing in the twelve neighborhoods most underserved by existing service, and a series of public meetings held in churches, community centers, and laundromats rather than government buildings.\n\nMunicipal general funds contributed twenty-two percent, drawn from a dedicated line item that the city council had created by eliminating two planned street-widening projects. The remaining two percent came from federal formula funds allocated to the state and passed through to Meridian's urbanized area.\n\nThe financing structure imposed discipline. Every quarter, the authority's chief financial officer published a burn-rate report showing expenditures against the eight-year plan. When construction costs on the northern rail extension exceeded estimates by eighteen percent in year four, the authority could not simply absorb the overrun. It was forced to defer the purchase of twelve replacement buses, a decision that created a maintenance crisis three years later when those buses finally arrived too late to prevent depot overcrowding. The lesson, noted in the authority's internal retrospective, was that diversified funding sources provided resilience but also created rigidities that punished adaptive management.\n\n## The Fleet\n\nReplacing the bus fleet presented a problem that seemed simple until it wasn't. The authority operated 412 buses of eleven different model years, ranging from 2001 to 2011. Some were still mechanically sound but cosmetically degraded. Others ran reliably but lacked accessibility features required by a 2013 federal rule change. The authority decided to replace the entire fleet over five years, standardizing on two platforms: a 40-foot diesel-hybrid for standard routes and a 30-foot battery-electric bus for the downtown circulator and two short suburban shuttles.\n\nThe diesel-hybrid procurement, conducted through a cooperative purchasing agreement with two other transit agencies, yielded a unit price of $612,000 per bus including",
+    "generated_ids": null,
+    "model": "35b",
+    "engine": "ninfer-volta-patch",
+    "arm": "patched",
+    "depth": 131072,
+    "backend": "dflash2",
+    "prefill_s": 0.463995504,
+    "decode_s": 9.692611586,
+    "finish": "output_limit",
+    "client_decode_tps": 103.05838525513275,
+    "speculative": {
+      "accepted_per_position": [
+        314,
+        67,
+        26,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted_tokens": 407,
+      "backend": "dflash2",
+      "draft_window": 7,
+      "drafted_tokens": 1198,
+      "fallback_steps": 10,
+      "ngram_accepted_tokens": 0,
+      "ngram_archive": {
+        "bound": false,
+        "enabled": false,
+        "generation": 0,
+        "published": false,
+        "sampling_seed": null,
+        "session_bytes": 0,
+        "sources": 0,
+        "total_bytes": 0
+      },
+      "ngram_archive_accepted_tokens": 0,
+      "ngram_archive_drafted_tokens": 0,
+      "ngram_archive_rounds": 0,
+      "ngram_drafted_tokens": 0,
+      "ngram_rounds": 0,
+      "rounds": 582,
+      "rounds_per_window": [
+        279,
+        0,
+        293,
+        10,
+        0,
+        0,
+        0
+      ],
+      "window_transitions": 60
+    },
+    "endpoint": "/v1/completions",
+    "decode_intervals": [
+      {
+        "seconds": 0.999964735,
+        "committed_tokens": 98
+      },
+      {
+        "seconds": 1.000003679,
+        "committed_tokens": 105
+      },
+      {
+        "seconds": 1.000024047,
+        "committed_tokens": 101
+      },
+      {
+        "seconds": 0.999983699,
+        "committed_tokens": 105
+      },
+      {
+        "seconds": 1.000009068,
+        "committed_tokens": 105
+      },
+      {
+        "seconds": 1.000025308,
+        "committed_tokens": 101
+      },
+      {
+        "seconds": 0.999990718,
+        "committed_tokens": 107
+      },
+      {
+        "seconds": 1.000035646,
+        "committed_tokens": 102
+      },
+      {
+        "seconds": 0.999999878,
+        "committed_tokens": 108
+      }
+    ],
+    "peak_decode_tps": 108.0000131760016
+  },
+  {
+    "request_sha256": "cefc6ae3a5a9814d9ea3f65231ce32b9e807f89fe2cd3dd4c82791d3be54d771",
+    "tokens_sha256": "147e9a328eb7183a67e37ee4cd8aac9a54b794ac1a9cc80fa77d3d47e718dfea",
+    "prompt_tokens": 32768,
+    "cached": 32512,
+    "computed": 256,
+    "output": 1000,
+    "prefill_tps": 971.7489501163608,
+    "ttft_s": 0.39584302995353937,
+    "engine_ttft_s": 0.371637479,
+    "decode_tps": 109.9839993791433,
+    "wall_s": 9.47946682095062,
+    "peak_vram_mib": 30326,
+    "path": "private_long_anchor",
+    "text": "# The Rebuilding of Meridian City's Transit Network\n\n## The Decision to Rebuild\n\nFor decades, Meridian City's public transit system had been a skeleton of its former self. The trolley lines that once threaded through the downtown grid in the 1940s had been torn up in favor of highway expansion, and by the time the last bus route was consolidated in 2019, the city was left with a patchwork of fourteen overlapping private operators running aging diesel coaches on routes that hadn't been meaningfully updated since 1987. Ridership had collapsed to 22,000 daily boardings in a metropolitan area of 1.4 million people. Buses arrived, if at all, according to a schedule that bore no relationship to reality. The average wait at an unsheltered stop exceeded forty minutes.\n\nThe turning point came in March 2021, when the Meridian Metropolitan Planning Organization released a corridor study showing that the proposed Interstate 390 extension would add $2.1 billion in regional highway costs unless a credible transit alternative was developed first. City council, facing pressure from both the business community and a coalition of riders' advocacy groups, commissioned a comprehensive mobility audit. The audit, delivered eight months later, recommended a complete reinvention: a unified public agency, a dedicated funding stream, and a network redesign organized around frequency rather than route coverage.\n\nThe political battle over the rebuild lasted nearly a year. Suburban representatives from Thornwood and Kessler Township argued that a city-centric system would siphon resources from commuter rail connections. Transit advocates countered that without a functional core network, suburban riders had no reason to come downtown by any means. The compromise, codified in Ordinance 2022-14, created a single transit authority\u2014the Meridian Regional Transit Authority, or MRTA\u2014with governance split between the city council and a board of directors representing surrounding townships. The ordinance authorized $780 million in capital spending over eight years and committed to a dedicated sales tax increase of one-half percent as the system's operating backbone.\n\n## Financing the Reconstruction\n\nThe funding architecture was deliberately layered to avoid the pitfalls that had plagued earlier attempts. The one-half percent sales tax, projected to generate $47 million annually by its third full year, was earmarked exclusively for operating costs and debt service. This was a bold move: no previous Meridian transit proposal had secured a recurring revenue source, leaving every service cut and every fare increase a political emergency.\n\nFor capital construction, the MRTA assembled a stack of funding instruments. A $210 million federal grant under the Bipartisan Infrastructure Law covered the bulk of the bus rapid transit infrastructure on the Grand Avenue corridor. The state contributed $85 million through its Connect Corridors program, contingent on the MRTA committing to zero-emission vehicles. A $120 million general obligation bond, approved by city voters in November 2022 with 61 percent support, funded the maintenance facility, the northern bus depot, and the purchase of light rail vehicles for the Eastside line. The remaining $365 million came from a combination of federal transit administration grants, a federal value-capture assessment on properties adjacent to new stations, and a $40 million contribution from the regional hospital district, which calculated that its employees and patients would save enough in avoided emergency-room visits to justify the investment.\n\nThe MRTA's finance team structured the bond issuance carefully, taking advantage of a rare window when municipal interest rates dipped below 3.8 percent. They issued the bonds in three tranches over eighteen months, timing each issuance to avoid flooding the market. The average interest rate across all tranches was 3.62 percent, saving an estimated $14 million over the thirty-year life of the debt compared to a single early issuance that would have locked in higher rates.\n\nOperating the system from day one presented its own financial challenge. The MRTA projected a deficit of $6.2 million in its first year, as fare revenue would cover only 38 percent of operating costs\u2014a ratio considered healthy by industry standards but still requiring the sales tax to bridge the gap. The authority negotiated a transitional subsidy with the state, receiving $8 million per year for three years while the new sales tax ramped up.\n\n## Building the Fleet\n\nThe vehicle procurement process became a case study in how not to buy transit vehicles\u2014and how to recover. The MRTA's first attempt, a $34 million order placed in early 2023 for sixty 40-foot diesel-hybrid buses, fell apart when the manufacturer announced a six-month delay and a 22 percent price increase driven by semiconductor shortages. The contract included a force majeure clause, but the MRTA's legal team argued that the delay was commercially foreseeable",
+    "generated_ids": null,
+    "model": "35b",
+    "engine": "ninfer-volta-patch",
+    "arm": "patched",
+    "depth": 32768,
+    "backend": "dflash2",
+    "prefill_s": 0.263442528,
+    "decode_s": 9.083139417,
+    "finish": "output_limit",
+    "client_decode_tps": 109.9781346063808,
+    "speculative": {
+      "accepted_per_position": [
+        315,
+        87,
+        38,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted_tokens": 440,
+      "backend": "dflash2",
+      "draft_window": 7,
+      "drafted_tokens": 1176,
+      "fallback_steps": 11,
+      "ngram_accepted_tokens": 0,
+      "ngram_archive": {
+        "bound": false,
+        "enabled": false,
+        "generation": 0,
+        "published": false,
+        "sampling_seed": null,
+        "session_bytes": 0,
+        "sources": 0,
+        "total_bytes": 0
+      },
+      "ngram_archive_accepted_tokens": 0,
+      "ngram_archive_drafted_tokens": 0,
+      "ngram_archive_rounds": 0,
+      "ngram_drafted_tokens": 0,
+      "ngram_rounds": 0,
+      "rounds": 548,
+      "rounds_per_window": [
+        234,
+        0,
+        314,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_transitions": 50
+    },
+    "endpoint": "/v1/completions",
+    "decode_intervals": [
+      {
+        "seconds": 1.000055573,
+        "committed_tokens": 115
+      },
+      {
+        "seconds": 0.999960184,
+        "committed_tokens": 108
+      },
+      {
+        "seconds": 1.000062386,
+        "committed_tokens": 99
+      },
+      {
+        "seconds": 0.999916452,
+        "committed_tokens": 101
+      },
+      {
+        "seconds": 0.999982264,
+        "committed_tokens": 109
+      },
+      {
+        "seconds": 1.000093854,
+        "committed_tokens": 120
+      },
+      {
+        "seconds": 0.999931018,
+        "committed_tokens": 110
+      },
+      {
+        "seconds": 1.000001685,
+        "committed_tokens": 105
+      }
+    ],
+    "peak_decode_tps": 119.9887385769296
+  },
+  {
+    "request_sha256": "fe470ea9fe6a29b4ecde23fc1a407cc2cf339b129250bfb2edecf6ec761614b9",
+    "tokens_sha256": "47cf90bab08754316cdb388e7dc1bc77d41c34768c77d4b2f4629b57d91184ce",
+    "prompt_tokens": 65536,
+    "cached": 65280,
+    "computed": 256,
+    "output": 1000,
+    "prefill_tps": 954.530339510073,
+    "ttft_s": 0.38160840899217874,
+    "engine_ttft_s": 0.361823713,
+    "decode_tps": 114.73000576545843,
+    "wall_s": 9.089408483938314,
+    "peak_vram_mib": 30326,
+    "path": "private_long_anchor",
+    "text": "# The Rebuilding of the Vorell Metropolitan Transit Network\n\n## The Decision to Rebuild\n\nFor decades, the Vorell Metropolitan Transit Authority (VMTA) operated a patchwork of bus routes, two light-rail lines, and a commuter rail spur that had last been upgraded in 1974. By 2019, ridership had collapsed to fewer than 40,000 daily passengers on a system that once served over 200,000. Buses ran on average every forty-five minutes in outlying districts. Three of the original light-rail cars were permanently out of service in a maintenance facility in Harren Park, their parts cannibalized for donor vehicles. The city council, after a two-year study conducted by the Regional Infrastructure Consortium, voted 9\u20132 in favor of a comprehensive rebuild in March 2021. The vote followed a public referendum in which 61 percent of registered voters approved a bond measure.\n\nThe decision was not unanimous. Council member Dorin Haskel argued that the city could not afford the projected cost and that digital dispatch apps would serve residents better than fixed infrastructure. Her opposition centered on the eastern districts, where population density was lowest and per-rider costs highest. Proponents countered that the existing system's unreliability was actively suppressing economic development in the South Vorell corridor, where small businesses could not depend on employees arriving on time. A study by the Vorell Chamber of Commerce estimated that unreliable transit cost local employers an additional $3.2 million annually in absenteeism and turnover. The council's final resolution committed to a fifteen-year buildout divided into four phases, with the first phase focused on restoring reliability to the central corridor before expanding outward.\n\n## Timeline and Phasing\n\nPhase One, launched in July 2022, targeted the central corridor between the Union Square transit hub and the industrial district of Kessel. This stretch carried the highest existing ridership and contained the worst-performing segment of the old Line 2 light rail, which had a mean distance between failures of only 1,400 car-kilometers\u2014far below the 10,000-kilometer benchmark recommended by transit engineers. Phase One was completed in November 2024, fourteen months ahead of the revised schedule, after the contractor introduced a parallel track-laying method that allowed two crews to work from opposite ends of the corridor simultaneously.\n\nPhase Two, approved in early 2025, extended service into the residential neighborhoods of Danforth Heights and Pelley Row, adding 8.3 kilometers of dedicated bus lanes and two new light-rail stops. Phase Three, scheduled for 2027\u20132029, would connect the eastern industrial parks to the central network via a new bridge crossing the Sorrel River. Phase Four, the most contentious, proposed a southern extension into low-density districts where projected ridership never exceeded 2,000 daily passengers. That phase remained unfunded as of early 2026, and council debates about its viability continued.\n\nThe timeline for each phase included a six-month public comment period, a three-month environmental review, and a procurement window. Delays in environmental review for the river crossing\u2014specifically concerns about dredging sediment contaminated by a former tannery\u2014pushed Phase Three's start date back by nine months. The VMTA's project management office maintained a public dashboard tracking every milestone, a transparency measure that council member Rubeiss had insisted upon during negotiations.\n\n## Financing the Rebuild\n\nThe total projected cost of the rebuild, adjusted for inflation through 2026, stood at $1.87 billion. The bond measure approved by voters in 2021 authorized $620 million, to be repaid over twenty-five years through a dedicated transit levy of 0.3 percent on property assessments within the metropolitan boundary. This levy generated approximately $34 million annually, enough to cover debt service but not operations.\n\nOperating costs were addressed through a blended funding model. The state transportation department contributed $28 million per year under its Regional Mobility Grant program. Federal funds from the National Infrastructure Act provided a one-time infusion of $195 million, earmarked specifically for fleet procurement and accessibility upgrades. The remaining operational gap\u2014roughly $22 million annually\u2014was filled by a combination of farebox revenue, which covered about 38 percent of operating costs, and a supplemental allocation from the city's general fund.\n\nPrivate participation played a smaller role than initially proposed. The VMTA had considered a public-private partnership for the Kessel maintenance depot, in which a private consortium would design, build, and operate the facility for thirty years in exchange for a fixed availability payment. Negotiations collapsed in 2023 when the bidding",
+    "generated_ids": null,
+    "model": "35b",
+    "engine": "ninfer-volta-patch",
+    "arm": "patched",
+    "depth": 65536,
+    "backend": "dflash2",
+    "prefill_s": 0.268194723,
+    "decode_s": 8.707399545,
+    "finish": "output_limit",
+    "client_decode_tps": 114.724728565404,
+    "speculative": {
+      "accepted_per_position": [
+        319,
+        106,
+        51,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted_tokens": 476,
+      "backend": "dflash2",
+      "draft_window": 7,
+      "drafted_tokens": 1179,
+      "fallback_steps": 6,
+      "ngram_accepted_tokens": 0,
+      "ngram_archive": {
+        "bound": false,
+        "enabled": false,
+        "generation": 0,
+        "published": false,
+        "sampling_seed": null,
+        "session_bytes": 0,
+        "sources": 0,
+        "total_bytes": 0
+      },
+      "ngram_archive_accepted_tokens": 0,
+      "ngram_archive_drafted_tokens": 0,
+      "ngram_archive_rounds": 0,
+      "ngram_drafted_tokens": 0,
+      "ngram_rounds": 0,
+      "rounds": 517,
+      "rounds_per_window": [
+        186,
+        0,
+        331,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_transitions": 44
+    },
+    "endpoint": "/v1/completions",
+    "decode_intervals": [
+      {
+        "seconds": 0.999985629,
+        "committed_tokens": 104
+      },
+      {
+        "seconds": 1.000000362,
+        "committed_tokens": 108
+      },
+      {
+        "seconds": 1.000019236,
+        "committed_tokens": 101
+      },
+      {
+        "seconds": 0.999994657,
+        "committed_tokens": 118
+      },
+      {
+        "seconds": 1.000000229,
+        "committed_tokens": 112
+      },
+      {
+        "seconds": 1.00001501,
+        "committed_tokens": 129
+      },
+      {
+        "seconds": 1.000045877,
+        "committed_tokens": 104
+      }
+    ],
+    "peak_decode_tps": 128.99806373906327
+  }
+]

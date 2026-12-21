@@ -1,0 +1,34 @@
+SKIP Q8_A16_rows columns [37,2048]: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [37,2048]: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [1024,2048]: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [1024,2048]: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [2048,4096]: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [2048,4096]: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [401,4096]: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [401,4096]: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [37,2048] FP32: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [37,2048] FP32: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [1024,2048] FP32: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [1024,2048] FP32: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [2048,4096] FP32: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [2048,4096] FP32: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [401,4096] FP32: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [401,4096] FP32: no call of 4 columns alone on this device
+OK Q8_A16 Linear (legacy routes)
+SKIP Q8_A16_rows columns [37,2048]: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [37,2048]: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [1024,2048]: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [1024,2048]: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [2048,4096]: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [2048,4096]: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [401,4096]: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [401,4096]: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [37,2048] FP32: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [37,2048] FP32: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [1024,2048] FP32: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [1024,2048] FP32: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [2048,4096] FP32: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [2048,4096] FP32: no call of 4 columns alone on this device
+SKIP Q8_A16_rows columns [401,4096] FP32: no call of 8 columns alone on this device
+SKIP Q8_A16_rows columns [401,4096] FP32: no call of 4 columns alone on this device
+OK Q8_A16 Linear (unified routes)

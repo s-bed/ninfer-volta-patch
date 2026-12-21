@@ -1,8 +1,9 @@
 # Volta prefill and decode qualification
 
 This repository carries a mail patch for the Tesla PG500-216. The target is
-`iamwavecut/ninfer-all` release `2026-12-09.1`, commit
-`b38f001951f94dfc252dd65b0d1f9b55705c2f54`. The donor is
+`iamwavecut/ninfer-all` release `2026-12-19.11`, commit
+`474a055cb43a3327ef132fbf3a3e3333b9585fa7` (rebased from `2026-12-09.1`, `b38f0019`;
+see [rebase qualification](results/sm70-rebase-20261219/README.md)). The donor is
 `drcain1/ninfer-volta` at `ccad49ba1236aeff0fc82e5d806bde1aa9250775`.
 The donor vendors the CUTLASS v4.4.2 headers at
 `da5e086dab31d63815acafdac9a9c5893b1c69e2`. Original license notices are
@@ -36,16 +37,23 @@ script verifies FFmpeg, dav1d and Mbed TLS archives by digest. Set
 ```bash
 repo=$PWD
 mkdir -p .work
-git clone --branch 2026-12-09.1 https://github.com/iamwavecut/ninfer-all.git .work/baseline-src
+git clone --branch 2026-12-19.11 https://github.com/iamwavecut/ninfer-all.git .work/baseline-src
 git clone https://github.com/drcain1/ninfer-volta.git .work/donor
 git -C .work/donor checkout --detach ccad49ba1236aeff0fc82e5d806bde1aa9250775
 git clone --no-hardlinks .work/baseline-src .work/verified
-git -C .work/verified checkout --detach b38f001951f94dfc252dd65b0d1f9b55705c2f54
+git -C .work/verified checkout --detach 474a055cb43a3327ef132fbf3a3e3333b9585fa7
 git -C .work/verified am "$repo/patches/0001-volta-prefill.patch"
 git -C .work/verified am "$repo/patches/0002-sm70-swa-hmma.patch"
 git -C .work/verified am "$repo/patches/0003-sm70-q4-topk-paired.patch"
 git -C .work/verified am "$repo/patches/0004-sm70-qsa-block-union.patch"
 git -C .work/verified am "$repo/patches/0005-sm70-q6k-moe-prefill.patch"
+git -C .work/verified am "$repo/patches/0006-sm70-vision-packed-attn-hmma.patch"
+git -C .work/verified am "$repo/patches/0007-sm70-vision-attn-single-pass.patch"
+git -C .work/verified am "$repo/patches/0008-sm70-vision-attn-kv-prefetch.patch"
+git -C .work/verified am "$repo/patches/0009-sm70-bf16-wide-route-odd-k.patch"
+git -C .work/verified am "$repo/patches/0010-tests-softmax-plain-packed-only.patch"
+git -C .work/verified am "$repo/patches/0011-sm70-vision-attn-fp32-score-scale.patch"
+git -C .work/verified am "$repo/patches/0012-sm70-vision-attn-tail-and-range.patch"
 export MEDIA_DIR="$repo/.work/media"
 export CUDA_ROOT=/usr/local/cuda-12.9
 .work/baseline-src/scripts/fetch-media-sources.sh "$MEDIA_DIR"
@@ -275,5 +283,6 @@ git -C .work/verified format-patch -1 --stdout --full-index --base="$new_base" \
 
 `patches/0002-sm70-swa-hmma.patch` (D1), `0003-sm70-q4-topk-paired.patch`
 (D8a), `0004-sm70-qsa-block-union.patch` (P1), and `0005-sm70-q6k-moe-prefill.patch`
-(P2) apply on top of 0001 in that order. Regenerate them from their own commits
+(P2) apply on top of 0001 in that order, followed by `0006`–`0012` (R1219: SM70 vision attention,
+the BF16 odd-K wide route, the large-logit score-scale fix and the softmax-tail / BF16-range fix; `0010` is test-only). Regenerate them from their own commits
 after refreshing 0001, or fold them into 0001 for the next mail-patch version.

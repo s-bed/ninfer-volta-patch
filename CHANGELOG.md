@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+### Rebase onto 2026-12-19.11 and SM70 vision attention (R1219)
+
+`0001`–`0005` now apply to `iamwavecut/ninfer-all` release `2026-12-19.11`
+(`474a055c`). The main adjustments are in `0001`: Volta quant layouts renumbered
+after upstream's new `RowBlocks`, hyper-connection products ordered ahead of
+upstream's `sm70::bf16_product`, the QSA lookup tile re-applied on the paged
+indexer, and the two-stage GDN kernel publishing upstream's stop states.
+`qualification/scoring.patch` follows upstream's new `score()` while keeping
+2,048-token prompt calls and head tiles of at most 512 rows.
+
+`0006`–`0012` add a tensor-core path for the Qwen vision tower on SM70: packed
+vision attention on WMMA FP16 with FP32 accumulation in a single pass with K/V
+prefetch, a wide FP16 route for the BF16 `fc2` weight (K = 4,304), an FP32
+score-scale fix for large logits, and (`0012`) a tensor-core correction pass for
+softmax probabilities below 2^-23 of the row offset plus a safe-mode recompute
+(power-of-two restaging) for finite BF16 values beyond 65,504. `NINFER_VOLTA_PACKED_ATTN=0` and
+`NINFER_VOLTA_Q45_GEMM=0` restore the generic kernels.
+
+On the 35B Q4_K_M server, a cold 2,560 px image fell from `11.65 s` to
+`3.28 s` and a 1,920 px image from `4.66 s` to `1.71 s`; with both switches off
+the times return to stock (`11.33 s`, `4.49 s`). Prefill at the 4K / 16K / 64K
+targets measured `2,856` / `3,004` / `2,910` tok/s against stock `1,231` /
+`1,473` / `1,980`. Greedy text is byte-identical across stock, patched and
+switches-off. Teacher-forced perplexity over 8,191 targets: 35B `38.0394` →
+`38.0438`, 27B `43.5217` → `43.5356`, top token agreed at all sampled positions.
+All 22 operation tests pass.
+[R1219 measurements](results/sm70-rebase-20261219/README.md)
+
 ### 35B Q6_K routed MoE prefill (P2)
 
 `patches/0005-sm70-q6k-moe-prefill.patch` adds a native SM70 matrix schedule

@@ -1,0 +1,102 @@
+{
+  "artifact": {
+    "architecture": "Qwen4ExpForCausalLM",
+    "formats": [
+      "bf16",
+      "fp32",
+      "gguf_iq4_xs",
+      "gguf_q4_k",
+      "gguf_q5_k",
+      "gguf_q6_k",
+      "gguf_q8_0",
+      "int32"
+    ],
+    "name": "qwen4-35b-a3b",
+    "path": "/models/ninfer/qwen4-35b-a3b-fork/nall-q4km-mtp1207-dflash2.ninfer",
+    "prefill_signature": "qwen4_exp"
+  },
+  "corpus": {
+    "id": "custom-ppl-text.txt",
+    "mode": "custom",
+    "source": ".work/sbpr/ppl-text.txt",
+    "stream_count": 1
+  },
+  "domains": [
+    {
+      "domain": "custom",
+      "mean_nll": 3.6387372709402093,
+      "perplexity": 38.043767411871734,
+      "scored_tokens": 8191,
+      "total_nll": 29804.896986271255
+    }
+  ],
+  "execution": {
+    "context_tokens": 8192,
+    "device": 0,
+    "fast_prefill": false,
+    "fast_prefill_kernel": false,
+    "kv_dtype": "fp8-e4m3-r256",
+    "loop_adapter": null,
+    "loop_cd_mode": "hidden",
+    "loop_cd_omega": "auto",
+    "loop_cd_ref": "artifact",
+    "loop_kv": "per-pass",
+    "loop_passes": 0,
+    "prefill_chunk_tokens": 2048,
+    "purpose": "causal_scoring",
+    "qsa_indexer_dtype": "fp32",
+    "rope_scaling_factor": 1.0,
+    "rope_scaling_original_context": 0,
+    "rope_yarn": false,
+    "rope_yarn_factor": 1.0,
+    "stride_tokens": 8192,
+    "windows": "disjoint"
+  },
+  "metric": {
+    "log_base": "natural",
+    "name": "fixed-window truncated-context causal perplexity"
+  },
+  "overall": {
+    "mean_nll": 3.6387372709402093,
+    "perplexity": 38.043767411871734,
+    "scored_tokens": 8191,
+    "total_nll": 29804.896986271255
+  },
+  "schema_version": 4,
+  "streams": [
+    {
+      "domain": "custom",
+      "id": "ppl-text.txt",
+      "input_tokens": 9632,
+      "mean_nll": 3.6387372709402093,
+      "path": ".work/sbpr/ppl-text.txt",
+      "perplexity": 38.043767411871734,
+      "scored_tokens": 8191,
+      "seconds": 3.142241649,
+      "total_nll": 29804.896986271255,
+      "unscored_tokens": 1,
+      "windows": [
+        {
+          "first_target": 1,
+          "index": 0,
+          "input_begin": 0,
+          "input_end": 8192,
+          "mean_nll": 3.6387372709402093,
+          "perplexity": 38.043767411871734,
+          "scored_tokens": 8191,
+          "seconds": 3.142232914,
+          "target_begin": 1,
+          "target_end": 8192,
+          "total_nll": 29804.896986271255
+        }
+      ]
+    }
+  ],
+  "timing": {
+    "load_seconds": 79.55177084,
+    "read_and_tokenize_seconds": 0.002070284,
+    "score_seconds": 3.142410139,
+    "scored_tokens_per_second": 2606.598005251663,
+    "total_seconds": 83.405544484
+  }
+}

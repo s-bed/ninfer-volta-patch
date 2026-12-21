@@ -1,0 +1,335 @@
+From 956a1562bc188564afacbaa09993c5b543268be8 Mon Sep 17 00:00:00 2001
+From: RodrigoR78 <RodrigoR78@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 23:22:36 +0000
+Subject: [PATCH 07/11] ops: single-pass Volta vision attention with a lazily
+ moved softmax offset
+
+Ported from our earlier sm70 engine work (renamed to the ninfer-all
+packed-attention names; same kernel body).
+
+The two-pass kernel (exact row max pass, then fixed-offset pass) staged K and
+ran QK^T twice per key block. One pass now: a row's softmax offset m moves only
+when a key block's max exceeds it by more than 2^8 (log2 units), so P stays
+<= 2^8 in FP16 and O keeps accumulating in WMMA fragments. When some row of a
+warp must move, the warp spills its O fragments into its own (free) score
+rows, rescales them by 2^(m_old - m_new) and reloads them; after the first key
+block that is rare. NINFER_VOLTA_PACKED_ATTN=0 still selects the generic kernel.
+
+Tests: ninfer_softmax_attention_test gains a LargeLogits input profile (K scale
+x1/x20/x5/x30 per 64-key block, forces offset moves) on uniform and cu-seqlens
+segments plus a 1024-token plain case.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .../dense/packed/volta_wmma.cuh               | 130 ++++++++++--------
+ .../softmax_attention/plain_and_packed.cpp    |  39 +++++-
+ 2 files changed, 107 insertions(+), 62 deletions(-)
+
+diff --git a/src/ops/softmax_attention/dense/packed/volta_wmma.cuh b/src/ops/softmax_attention/dense/packed/volta_wmma.cuh
+index 288a84222dd53f675aa30299eee742f45715c88a..35d04e13cedb5922bfd1dcd2eec124085ae6c401 100644
+--- a/src/ops/softmax_attention/dense/packed/volta_wmma.cuh
++++ b/src/ops/softmax_attention/dense/packed/volta_wmma.cuh
+@@ -1,27 +1,31 @@
+ #pragma once
+ 
+-// Volta (sm_70) route for the vision tower's packed (segment-local, non-causal) softmax attention.
+-// Ported from an earlier sm70 vision-attention kernel (2026-12-07); see the commit message.
++// Volta (sm_70) route for the vision tower's packed (segment-local, non-causal) softmax attention,
++// head_dim 72 / 16 heads. Single-pass version (2026-12-13).
+ //
+-// The generic kernel (kernel.cuh) is written in sm_80 m16n8k16 BF16 MMA + ldmatrix; on sm_70 both
+-// are emulated with shuffles and FMA (ops/common/pre_sm80.cuh), which made this one kernel ~77 % of
+-// a large image's GPU time on a V100. This route runs the same math on Volta's FP16 tensor cores
+-// through WMMA 16x16x16 (HMMA), converting the BF16 operands to FP16 while staging them into shared
+-// memory, and accumulating in FP32.
++// The generic noncausal kernel (kernel.cuh) is written in sm_80 m16n8k16 BF16 MMA + ldmatrix; on
++// sm_70 both are emulated with shuffles and FMA, which made it ~77 % of a large image's GPU time
++// on a V100. This route runs the same math on Volta's FP16 tensor cores through WMMA 16x16x16
++// (HMMA), converting the BF16 operands to FP16 while staging them into shared memory, and
++// accumulating in FP32.
+ //
+-// Two passes over a query tile's keys: pass 1 forms exact row maxima, pass 2 uses them as fixed
+-// softmax offsets, so P <= 1 and the output accumulates in WMMA fragments without the online
+-// rescale (whose per-row form would need the fragments' undocumented register layout). That costs
+-// one extra QK^T (1.5x the MMA work of a single pass) and keeps everything on the tensor cores.
++// One pass over a query tile's keys with a lazily moved softmax offset: a row's offset m only moves
++// when a key block's maximum exceeds it by more than kVoltaPackedSlack (log2 units), so P stays
++// <= 2^8 and the output keeps accumulating in WMMA fragments. When some row of a warp must move,
++// the warp spills its O fragments into its own score rows (free once P is in registers), rescales
++// them by 2^(m_old - m_new) and reloads them; after the first key block that is rare. (Until
++// 2026-12-13 this was two passes, pass 1 for exact maxima: one extra K staging and QK^T per block.)
+ //
+-// Numerics: Q is pre-multiplied by scale*log2(e) before the FP16 rounding (keeps it far from the
+-// FP16 range limit), K/V are rounded BF16->FP16 (exact for in-range BF16 values), P is FP16 in [0,1],
+-// all products accumulate in FP32. Output is BF16 [token][head][72], same as the generic kernel.
++// Numerics: Q is pre-multiplied by scale*log2(e) before the FP16 rounding, K/V are rounded
++// BF16->FP16 (exact for in-range BF16 values), P is FP16 in (0, 2^8], all products accumulate in FP32.
++// Output is BF16 [token][head][72], same as the generic kernel. Requires 16-byte aligned Q/K/V rows
++// (the caller falls back to the generic kernel otherwise). NINFER_VOLTA_PACKED_ATTN=0 disables it.
+ 
+ #include "ops/softmax_attention/dense/packed/kernel.cuh"
+ 
+ #include <cuda_bf16.h>
+ #include <cuda_fp16.h>
++#include <cuda_runtime.h>
+ #include <math_constants.h>
+ #include <mma.h>
+ 
+@@ -39,22 +43,22 @@ inline constexpr int kVoltaPackedDk      = 80; // 72 padded to the WMMA k/n step
+ inline constexpr int kVoltaPackedLdh     = 88; // half row stride of Q/K/V tiles (multiple of 8)
+ inline constexpr int kVoltaPackedLds     = 84; // float row stride of the score / output tile
+ inline constexpr int kVoltaPackedLdp     = 72; // half row stride of P (64 keys + pad)
++inline constexpr float kVoltaPackedSlack = 8.0f; // lazy offset: P <= 2^8 in FP16
+ inline constexpr int kVoltaPackedSmemBytes =
+-    2 * kVoltaPackedBc * kVoltaPackedLdh * 2 +       // K, V (half)
+-    kVoltaPackedBr * kVoltaPackedLds * 4 +           // Q (half) / scores / P / output (aliased)
+-    kVoltaPackedBr * 4;                              // row maxima
++    2 * kVoltaPackedBc * kVoltaPackedLdh * 2 + // K, V (half)
++    kVoltaPackedBr * kVoltaPackedLds * 4;      // Q (half) / scores / P / output (aliased); row maxima in registers
+ 
+ static_assert(kVoltaPackedBr == kPackedAttentionBr, "tile list is built with kPackedAttentionBr");
+ static_assert(kVoltaPackedBr * kVoltaPackedLdh * 2 <= kVoltaPackedBr * kVoltaPackedLds * 4);
+ static_assert(16 * kVoltaPackedLdp * 2 <= 16 * kVoltaPackedLds * 4);
+ static_assert(kVoltaPackedSmemBytes <= 48 * 1024);
+ 
+-// rows x 72 BF16 (16-byte vectors along d, as the generic kernel reads them) -> rows x Ldh FP16,
+-// columns 72.. and rows past `end` zero, each value times `mul`.
++// rows x 72 BF16 (16-byte vectors along d) -> rows x Ldh FP16, columns 72.. and rows past `end`
++// zero, each value times `mul`.
+ __device__ __forceinline__ void volta_packed_stage(__half* dst, const __nv_bfloat16* src, int row0,
+-                                                   int end, int head, std::int64_t stride_d,
+-                                                   std::int64_t stride_h, std::int64_t stride_t,
+-                                                   float mul) {
++                                                      int end, int head, std::int64_t stride_d,
++                                                      std::int64_t stride_h, std::int64_t stride_t,
++                                                      float mul) {
+     constexpr int Vecs = kVoltaPackedLdh / 8; // 11 vectors of 8 per row, 9 of them real
+     for (int chunk = static_cast<int>(threadIdx.x); chunk < kVoltaPackedBc * Vecs;
+          chunk += kVoltaPackedThreads) {
+@@ -78,7 +82,8 @@ __device__ __forceinline__ void volta_packed_stage(__half* dst, const __nv_bfloa
+     }
+ }
+ 
+-__launch_bounds__(kVoltaPackedThreads) __global__ void packed_attention_volta_wmma_kernel(
++// static: this header is included by launch.cu and v100/uniform.cu; each gets its own copy.
++static __launch_bounds__(kVoltaPackedThreads) __global__ void packed_attention_volta_wmma_kernel(
+     const __nv_bfloat16* __restrict__ q, const __nv_bfloat16* __restrict__ k,
+     const __nv_bfloat16* __restrict__ v, const PackedAttentionTile* __restrict__ tiles,
+     std::int32_t tokens, std::int32_t uniform_segment_length, __nv_bfloat16* __restrict__ out,
+@@ -90,7 +95,7 @@ __launch_bounds__(kVoltaPackedThreads) __global__ void packed_attention_volta_wm
+     constexpr int Br = kVoltaPackedBr, Bc = kVoltaPackedBc, D = kVoltaPackedHeadDim;
+     constexpr int Ldh = kVoltaPackedLdh, Lds = kVoltaPackedLds, Ldp = kVoltaPackedLdp;
+     constexpr int Ks = kVoltaPackedDk / 16; // 5 k-steps of QK^T, 5 n-tiles of PV
+-    constexpr int Nt = Bc / 16;             // 4 key n-tiles of QK^T, 4 k-steps of PV
++    constexpr int Nt = Bc / 16;                // 4 key n-tiles of QK^T, 4 k-steps of PV
+     constexpr float ScaleLog2E = 0.11785113019775792073f * 1.4426950408889634074f; // 72^-0.5
+ 
+     PackedAttentionTile tile;
+@@ -111,17 +116,16 @@ __launch_bounds__(kVoltaPackedThreads) __global__ void packed_attention_volta_wm
+     const int lane = static_cast<int>(threadIdx.x) & 31;
+ 
+     extern __shared__ __align__(16) unsigned char volta_packed_smem[];
+-    __half* k_s   = reinterpret_cast<__half*>(volta_packed_smem);
+-    __half* v_s   = k_s + Bc * Ldh;
+-    float* s_s    = reinterpret_cast<float*>(v_s + Bc * Ldh);
+-    float* m_s    = s_s + Br * Lds;
+-    __half* q_s   = reinterpret_cast<__half*>(s_s); // Q lives here until its fragments are loaded
+-    float* s_warp = s_s + warp * 16 * Lds;
++    __half* k_s    = reinterpret_cast<__half*>(volta_packed_smem);
++    __half* v_s    = k_s + Bc * Ldh;
++    float* s_s     = reinterpret_cast<float*>(v_s + Bc * Ldh);
++    __half* q_s    = reinterpret_cast<__half*>(s_s); // Q lives here until its fragments are loaded
++    float* s_warp  = s_s + warp * 16 * Lds;
+     __half* p_warp = reinterpret_cast<__half*>(s_warp); // P overwrites the warp's own score rows
+ 
+     // Q -> fragments (pre-scaled by scale*log2e).
+     volta_packed_stage(q_s, q, tile.q0, tile.end, head, q_stride_d, q_stride_h, q_stride_t,
+-                       ScaleLog2E);
++                          ScaleLog2E);
+     __syncthreads();
+     wmma::fragment<wmma::matrix_a, 16, 16, 16, __half, wmma::row_major> qf[Ks];
+ #pragma unroll
+@@ -131,11 +135,11 @@ __launch_bounds__(kVoltaPackedThreads) __global__ void packed_attention_volta_wm
+     __syncthreads();
+ 
+     // Each lane owns half a row of the warp's 16 x 64 score block: row r, columns c0..c0+31.
+-    const int r  = lane >> 1;
+-    const int c0 = (lane & 1) * 32;
++    const int r          = lane >> 1;
++    const int c0         = (lane & 1) * 32;
+     const int key_blocks = (tile.end - tile.begin + Bc - 1) / Bc;
+ 
+-    auto scores = [&](int key0) {
++    auto scores = [&]() {
+ #pragma unroll
+         for (int nt = 0; nt < Nt; ++nt) {
+             wmma::fragment<wmma::accumulator, 16, 16, 16, float> sf;
+@@ -149,45 +153,56 @@ __launch_bounds__(kVoltaPackedThreads) __global__ void packed_attention_volta_wm
+             wmma::store_matrix_sync(s_warp + nt * 16, sf, Lds, wmma::mem_row_major);
+         }
+         __syncwarp();
+-        (void)key0;
+     };
+ 
+-    // Pass 1: exact row maxima.
+-    float row_max = -CUDART_INF_F;
+-    for (int kb = 0; kb < key_blocks; ++kb) {
+-        const int key0 = tile.begin + kb * Bc;
+-        volta_packed_stage(k_s, k, key0, tile.end, head, k_stride_d, k_stride_h, k_stride_t, 1.0f);
+-        __syncthreads();
+-        scores(key0);
+-        const int valid = min(Bc, tile.end - key0);
+-#pragma unroll 8
+-        for (int c = 0; c < 32; ++c) {
+-            if (c0 + c < valid) { row_max = fmaxf(row_max, s_warp[r * Lds + c0 + c]); }
+-        }
+-        __syncthreads();
+-    }
+-    row_max = fmaxf(row_max, __shfl_xor_sync(0xffffffffu, row_max, 1));
+-
+-    // Pass 2: P = exp2(s - max), O += P V, l = sum P.
++    // One pass: P = exp2(s - m) with m moved lazily, O += P V, l = sum P (both rescaled when m moves).
+     wmma::fragment<wmma::accumulator, 16, 16, 16, float> of[Ks];
+ #pragma unroll
+     for (int nt = 0; nt < Ks; ++nt) { wmma::fill_fragment(of[nt], 0.0f); }
+-    float row_sum = 0.0f;
++    float row_max = -CUDART_INF_F; // the row's current offset m (lane pair agrees)
++    float row_sum = 0.0f;          // this lane's half of l, in units of 2^-m
+     for (int kb = 0; kb < key_blocks; ++kb) {
+         const int key0 = tile.begin + kb * Bc;
+         volta_packed_stage(k_s, k, key0, tile.end, head, k_stride_d, k_stride_h, k_stride_t, 1.0f);
+         volta_packed_stage(v_s, v, key0, tile.end, head, v_stride_d, v_stride_h, v_stride_t, 1.0f);
+         __syncthreads();
+-        scores(key0);
++        scores();
+         const int valid = min(Bc, tile.end - key0);
+         float p[32];
++        float block_max = -CUDART_INF_F;
++#pragma unroll
++        for (int c = 0; c < 32; ++c) {
++            p[c] = c0 + c < valid ? s_warp[r * Lds + c0 + c] : -CUDART_INF_F;
++            block_max = fmaxf(block_max, p[c]);
++        }
++        block_max = fmaxf(block_max, __shfl_xor_sync(0xffffffffu, block_max, 1));
++        __syncwarp(); // every lane has read its scores; the warp's score rows are free
++        const bool move = block_max > row_max + kVoltaPackedSlack;
++        if (__any_sync(0xffffffffu, move && row_max > -CUDART_INF_F)) {
++            // Some row of this warp has a non-zero O to rescale: spill, scale, reload.
++            const float alpha = move ? exp2f(row_max - block_max) : 1.0f;
++#pragma unroll
++            for (int nt = 0; nt < Ks; ++nt) {
++                wmma::store_matrix_sync(s_warp + nt * 16, of[nt], Lds, wmma::mem_row_major);
++            }
++            __syncwarp();
++            const int dh = (lane & 1) * 40; // lane pair splits the 80 padded columns
++#pragma unroll 8
++            for (int d = 0; d < 40; ++d) { s_warp[r * Lds + dh + d] *= alpha; }
++            __syncwarp();
++#pragma unroll
++            for (int nt = 0; nt < Ks; ++nt) {
++                wmma::load_matrix_sync(of[nt], s_warp + nt * 16, Lds, wmma::mem_row_major);
++            }
++            __syncwarp();
++            row_sum *= alpha;
++        }
++        if (move) { row_max = block_max; } // a row with m = -inf had O = 0, l = 0: nothing to scale
+ #pragma unroll
+         for (int c = 0; c < 32; ++c) {
+-            const float s = s_warp[r * Lds + c0 + c];
+-            p[c] = (c0 + c < valid && row_max > -CUDART_INF_F) ? exp2f(s - row_max) : 0.0f;
++            p[c] = row_max > -CUDART_INF_F ? exp2f(p[c] - row_max) : 0.0f; // masked keys: exp2(-inf) = 0
+             row_sum += p[c];
+         }
+-        __syncwarp(); // every lane has read its scores before P overwrites them
+ #pragma unroll
+         for (int c = 0; c < 32; c += 2) {
+             *reinterpret_cast<__half2*>(&p_warp[r * Ldp + c0 + c]) = __floats2half2_rn(p[c], p[c + 1]);
+@@ -226,7 +241,6 @@ __launch_bounds__(kVoltaPackedThreads) __global__ void packed_attention_volta_wm
+                 s_warp[r * Lds + d0 + d] * inv_l, s_warp[r * Lds + d0 + d + 1] * inv_l);
+         }
+     }
+-    (void)m_s;
+ #endif
+ }
+ 
+diff --git a/tests/ops/softmax_attention/plain_and_packed.cpp b/tests/ops/softmax_attention/plain_and_packed.cpp
+index 7c996e81dd228d42bcd0e7ae557ba74ee06ed4fa..884c665daa06f0b70d87d793db705342beca134b 100644
+--- a/tests/ops/softmax_attention/plain_and_packed.cpp
++++ b/tests/ops/softmax_attention/plain_and_packed.cpp
+@@ -35,6 +35,14 @@ float scale_of(int dim) {
+                        : 0.08838834764831844055F;
+ }
+ 
++// Logits reach tens of log2 units here; the FP16 staging of Q/K moves a dominant weight by ~1e-2 relative
++// (a log2 unit of error per 2^-11 of logit magnitude).
++constexpr ReductionCriterion kPackedAttentionLargeLogitCriterion{
++    .relative_l2                     = 2e-2,
++    .gross_absolute                  = 1e-2,
++    .gross_relative_to_max_reference = kBf16GrossRelativeFloor,
++};
++
+ constexpr ReductionCriterion kPackedAttentionBf16Criterion{
+     .relative_l2                     = 2.5e-3,
+     .gross_absolute                  = 1e-3,
+@@ -94,6 +102,9 @@ enum class PublicEntry {
+ enum class InputProfile {
+     Random,
+     SegmentIsolation,
++    // K magnitude escalates and drops per 64-key block (x1, x20, x5, x30: row max ~1, ~23, ~7, ~35 log2 units) so a row max jumps by more
++    // than the Volta route's lazy softmax slack (2^8 in P) and the offset-move path runs.
++    LargeLogits,
+ };
+ 
+ const char* storage_name(StorageProfile profile) {
+@@ -137,6 +148,17 @@ int run_case(int dim, const std::vector<int>& cu_seqlens, std::uint32_t seed,
+             }
+         }
+     }
++    if (input_profile == InputProfile::LargeLogits) {
++        constexpr float kBlockScale[4] = {1.0f, 20.0f, 5.0f, 30.0f};
++        for (std::size_t segment = 0; segment + 1 < cu_seqlens.size(); ++segment) {
++            for (int token = cu_seqlens[segment]; token < cu_seqlens[segment + 1]; ++token) {
++                const float scale = kBlockScale[((token - cu_seqlens[segment]) / 64) & 3];
++                for (std::size_t i = 0; i < token_plane; ++i) {
++                    k[static_cast<std::size_t>(token) * token_plane + i] *= scale;
++                }
++            }
++        }
++    }
+     round_to_bf16(q);
+     round_to_bf16(k);
+     round_to_bf16(v);
+@@ -224,10 +246,13 @@ int run_case(int dim, const std::vector<int>& cu_seqlens, std::uint32_t seed,
+                               " S=" + std::to_string(cu_seqlens.size() - 1) + " " +
+                               storage_name(storage_profile) + " " + entry_name(entry);
+     const std::string qualified_label =
+-        input_profile == InputProfile::SegmentIsolation ? label + " segment-isolation" : label;
+-    int failures =
+-        verify_reduction(qualified_label.c_str(), from_device_bf16(d_out.data(), value_count),
+-                         reference, kPackedAttentionBf16Criterion);
++        input_profile == InputProfile::SegmentIsolation ? label + " segment-isolation"
++        : input_profile == InputProfile::LargeLogits    ? label + " large-logits"
++                                                        : label;
++    int failures = verify_reduction(
++        qualified_label.c_str(), from_device_bf16(d_out.data(), value_count), reference,
++        input_profile == InputProfile::LargeLogits ? kPackedAttentionLargeLogitCriterion
++                                                   : kPackedAttentionBf16Criterion);
+     failures += d_out.verify_guards((qualified_label + " output guards").c_str());
+     if (storage_profile == StorageProfile::Contiguous) {
+         failures += verify_exact((qualified_label + " q unchanged").c_str(),
+@@ -331,6 +356,12 @@ int run_softmax_attention_plain_and_packed_tests() {
+             ++failures;
+         } catch (const std::invalid_argument&) {}
+     }
++    // Multi-key-block segments (D=72 Volta route: lazy softmax offset moves).
++    failures += run_case(72, {0, 256, 512}, 77u, StorageProfile::InterleavedQkv,
++                         PublicEntry::UniformSegments, InputProfile::LargeLogits);
++    failures += run_case(72, {0, 300, 519, 1000}, 78u, StorageProfile::InterleavedQkv,
++                         PublicEntry::CuSeqlensArena, InputProfile::LargeLogits);
++    failures += run_case(72, {0, 1024}, 79u, StorageProfile::Contiguous, PublicEntry::Plain);
+ 
+     if (failures != 0) {
+         std::cerr << "packed_softmax_attention failures=" << failures << '\n';
+-- 
+2.43.0
+

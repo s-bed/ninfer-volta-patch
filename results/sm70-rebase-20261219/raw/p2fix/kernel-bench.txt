@@ -1,0 +1,12 @@
+kernel-bench.cu: packed_attention_volta_wmma_kernel alone, uniform segments, 16 heads, D = 72,
+Q/K uniform in [-amp, amp], V uniform in [-2, 2], BF16; best of 30 launches, PG500-216 (150 W),
+2026-12-21, built with nvcc 12.9 -O3 sm_70 against the patched tree's headers.
+
+segments x tokens   amp   0011 (ms)   0012 (ms)
+4 x 4,096           1     16.57       17.03     ordinary logits: no tail pass
+4 x 4,096           3     16.81       24.90     wide logit spread: tail pass in most blocks
+4 x 4,096           5     17.56       27.27
+16 x 1,024          2      4.56        4.24
+
+Checksums of the outputs match 0011 at amp 1 and 2; at amp 3 and 5 they differ in the 5th-6th
+digit (the tail correction).

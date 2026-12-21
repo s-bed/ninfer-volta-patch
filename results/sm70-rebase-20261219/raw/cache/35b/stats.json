@@ -1,0 +1,1352 @@
+{
+  "cold": {
+    "capacity": {
+      "device_state_slots": 2,
+      "host_kv_bytes": 110092091392,
+      "host_state_slots": 0,
+      "kv_capacity_pages": 0,
+      "kv_capacity_tokens": 40960,
+      "kv_page_tokens": 0,
+      "max_admitted_requests": 17,
+      "max_concurrency": 1,
+      "max_context": 40960,
+      "max_pending_requests": 16
+    },
+    "context_cache": {
+      "actual_transfer_seconds": 0.0,
+      "backend_kv_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        }
+      },
+      "captures": {
+        "aborted": 0,
+        "completed": 0,
+        "skipped": 0
+      },
+      "last_selection": {
+        "frontier_tokens": 0
+      },
+      "main_kv_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        }
+      },
+      "occupancy": {
+        "device_backend_kv_lease_pages": 0,
+        "device_backend_kv_pages": 0,
+        "device_kv_tokens": 8206,
+        "device_main_kv_lease_pages": 0,
+        "device_main_kv_pages": 0,
+        "device_state_slots": 0,
+        "host_kv_bytes": 159383552,
+        "host_state_slots": 0,
+        "shared_active_references": 0
+      },
+      "pressure": {
+        "checkpoints_dropped": 0,
+        "historical_fork_hits": 0,
+        "maximal_fallback_selections": 0,
+        "partial_tail_cow_pages": 0,
+        "private_owners_degraded": 0,
+        "private_owners_demoted": 0,
+        "private_owners_evicted": 0,
+        "search_budget_exhaustions": 0,
+        "searches": 0,
+        "shared_owners_degraded": 0,
+        "shared_owners_evicted": 0,
+        "spill_pages": 0
+      },
+      "salvage": {
+        "published": 0
+      },
+      "selections": {
+        "private_endpoint": 0,
+        "private_long_anchor": 0,
+        "private_response_replay": 0,
+        "private_turn_closure": 0,
+        "reused_prompt_tokens": 0,
+        "root": 0,
+        "shared_stable_prefix": 0
+      },
+      "state_operations": {
+        "forks": 0,
+        "moves": 0,
+        "restores": 0
+      },
+      "state_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "count": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 153787392,
+          "count": 1,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "count": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    "counters": {
+      "committed_decode_tokens": 8,
+      "computed_prefill_tokens": 8226,
+      "decode_rounds": 6,
+      "decode_row_rounds": 6,
+      "reused_prompt_tokens": 0,
+      "shared_prefill_passes": 0,
+      "shared_prefill_requests": 0
+    },
+    "decode_batch": {
+      "average_size": 1.0,
+      "rounds": 6,
+      "row_rounds": 6
+    },
+    "host_work": {
+      "decode_device_wait_microseconds_per_round": 0.0,
+      "decode_host_microseconds_per_round": 0.0,
+      "decode_host_microseconds_per_row_round": 0.0,
+      "detail_invocations": {
+        "admission_policy": 0,
+        "context_progress": 0,
+        "stats_publication": 0
+      },
+      "detail_microseconds_per_invocation": {
+        "admission_policy": null,
+        "context_progress": null,
+        "stats_publication": null
+      },
+      "detail_subset_seconds": {
+        "admission_policy": 0.0,
+        "context_progress": 0.0,
+        "stats_publication": 0.0
+      },
+      "device_wait_seconds": 0.0,
+      "elapsed_seconds": {
+        "engine_boundary": 0.0,
+        "engine_commit_output": 0.0,
+        "engine_maintenance": 0.0,
+        "program_post": 0.0,
+        "program_submit": 0.0,
+        "total": 0.0
+      },
+      "units": {
+        "control": 0,
+        "prefill": 0
+      },
+      "work_class_seconds": {
+        "control_device_wait": 0.0,
+        "control_host": 0.0,
+        "decode_device_wait": 0.0,
+        "decode_host": 0.0,
+        "prefill_device_wait": 0.0,
+        "prefill_host": 0.0
+      }
+    },
+    "model": "bench",
+    "ngram_table": {
+      "batches": 13,
+      "read_latency_us": {
+        "p50": 2048,
+        "p99": 1048576
+      },
+      "read_seconds": 0.908917799,
+      "resident_rows": 0,
+      "rows": 164544,
+      "stall_seconds": 0.668133341853274,
+      "stalls": 13
+    },
+    "object": "ninfer.stats",
+    "occupancy": {
+      "device_main_kv_pages": 0,
+      "device_main_kv_tokens": 8206,
+      "device_state_slots": 0,
+      "host_kv_bytes": 159383552,
+      "host_state_slots": 0
+    },
+    "queue": {
+      "depth": 0,
+      "entries": []
+    },
+    "requests": {
+      "admitted": 0,
+      "decode_ready": 0,
+      "materializing": 0,
+      "peak_admitted": 1,
+      "prefilling": 0,
+      "running": 0,
+      "waiting": 0
+    },
+    "scheduler": {
+      "capture_pending": 0,
+      "decode_ready": 0,
+      "materializing": 0,
+      "prefilling": 0,
+      "running": 0,
+      "terminal_pending": 0,
+      "waiting": 0
+    },
+    "throughput_tokens_per_second": {
+      "decode": 1.8740741441228008,
+      "prefill": 1927.01673869427
+    },
+    "tokens": {
+      "committed_decode": 8,
+      "computed_prefill": 8226
+    },
+    "uptime_seconds": 4.268774544
+  },
+  "exact": {
+    "capacity": {
+      "device_state_slots": 2,
+      "host_kv_bytes": 110092091392,
+      "host_state_slots": 0,
+      "kv_capacity_pages": 0,
+      "kv_capacity_tokens": 40960,
+      "kv_page_tokens": 0,
+      "max_admitted_requests": 17,
+      "max_concurrency": 1,
+      "max_context": 40960,
+      "max_pending_requests": 16
+    },
+    "context_cache": {
+      "actual_transfer_seconds": 0.0,
+      "backend_kv_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        }
+      },
+      "captures": {
+        "aborted": 0,
+        "completed": 0,
+        "skipped": 0
+      },
+      "last_selection": {
+        "frontier_tokens": 0
+      },
+      "main_kv_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        }
+      },
+      "occupancy": {
+        "device_backend_kv_lease_pages": 0,
+        "device_backend_kv_pages": 0,
+        "device_kv_tokens": 8206,
+        "device_main_kv_lease_pages": 0,
+        "device_main_kv_pages": 0,
+        "device_state_slots": 0,
+        "host_kv_bytes": 251658240,
+        "host_state_slots": 0,
+        "shared_active_references": 0
+      },
+      "pressure": {
+        "checkpoints_dropped": 0,
+        "historical_fork_hits": 0,
+        "maximal_fallback_selections": 0,
+        "partial_tail_cow_pages": 0,
+        "private_owners_degraded": 0,
+        "private_owners_demoted": 0,
+        "private_owners_evicted": 0,
+        "search_budget_exhaustions": 0,
+        "searches": 0,
+        "shared_owners_degraded": 0,
+        "shared_owners_evicted": 0,
+        "spill_pages": 0
+      },
+      "salvage": {
+        "published": 0
+      },
+      "selections": {
+        "private_endpoint": 0,
+        "private_long_anchor": 0,
+        "private_response_replay": 0,
+        "private_turn_closure": 0,
+        "reused_prompt_tokens": 8196,
+        "root": 0,
+        "shared_stable_prefix": 0
+      },
+      "state_operations": {
+        "forks": 0,
+        "moves": 0,
+        "restores": 0
+      },
+      "state_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "count": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 238692352,
+          "count": 2,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "count": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    "counters": {
+      "committed_decode_tokens": 12,
+      "computed_prefill_tokens": 8233,
+      "decode_rounds": 9,
+      "decode_row_rounds": 9,
+      "reused_prompt_tokens": 8196,
+      "shared_prefill_passes": 0,
+      "shared_prefill_requests": 0
+    },
+    "decode_batch": {
+      "average_size": 1.0,
+      "rounds": 9,
+      "row_rounds": 9
+    },
+    "host_work": {
+      "decode_device_wait_microseconds_per_round": 0.0,
+      "decode_host_microseconds_per_round": 0.0,
+      "decode_host_microseconds_per_row_round": 0.0,
+      "detail_invocations": {
+        "admission_policy": 0,
+        "context_progress": 0,
+        "stats_publication": 0
+      },
+      "detail_microseconds_per_invocation": {
+        "admission_policy": null,
+        "context_progress": null,
+        "stats_publication": null
+      },
+      "detail_subset_seconds": {
+        "admission_policy": 0.0,
+        "context_progress": 0.0,
+        "stats_publication": 0.0
+      },
+      "device_wait_seconds": 0.0,
+      "elapsed_seconds": {
+        "engine_boundary": 0.0,
+        "engine_commit_output": 0.0,
+        "engine_maintenance": 0.0,
+        "program_post": 0.0,
+        "program_submit": 0.0,
+        "total": 0.0
+      },
+      "units": {
+        "control": 0,
+        "prefill": 0
+      },
+      "work_class_seconds": {
+        "control_device_wait": 0.0,
+        "control_host": 0.0,
+        "decode_device_wait": 0.0,
+        "decode_host": 0.0,
+        "prefill_device_wait": 0.0,
+        "prefill_host": 0.0
+      }
+    },
+    "model": "bench",
+    "ngram_table": {
+      "batches": 17,
+      "read_latency_us": {
+        "p50": 512,
+        "p99": 1048576
+      },
+      "read_seconds": 0.9093864070000001,
+      "resident_rows": 0,
+      "rows": 164704,
+      "stall_seconds": 0.6682111658547073,
+      "stalls": 17
+    },
+    "object": "ninfer.stats",
+    "occupancy": {
+      "device_main_kv_pages": 0,
+      "device_main_kv_tokens": 8206,
+      "device_state_slots": 0,
+      "host_kv_bytes": 251658240,
+      "host_state_slots": 0
+    },
+    "queue": {
+      "depth": 0,
+      "entries": []
+    },
+    "requests": {
+      "admitted": 0,
+      "decode_ready": 0,
+      "materializing": 0,
+      "peak_admitted": 1,
+      "prefilling": 0,
+      "running": 0,
+      "waiting": 0
+    },
+    "scheduler": {
+      "capture_pending": 0,
+      "decode_ready": 0,
+      "materializing": 0,
+      "prefilling": 0,
+      "running": 0,
+      "terminal_pending": 0,
+      "waiting": 0
+    },
+    "throughput_tokens_per_second": {
+      "decode": 2.723169705197427,
+      "prefill": 1868.3213485742015
+    },
+    "tokens": {
+      "committed_decode": 12,
+      "computed_prefill": 8233
+    },
+    "uptime_seconds": 4.406629516
+  },
+  "branch": {
+    "capacity": {
+      "device_state_slots": 2,
+      "host_kv_bytes": 110092091392,
+      "host_state_slots": 0,
+      "kv_capacity_pages": 0,
+      "kv_capacity_tokens": 40960,
+      "kv_page_tokens": 0,
+      "max_admitted_requests": 17,
+      "max_concurrency": 1,
+      "max_context": 40960,
+      "max_pending_requests": 16
+    },
+    "context_cache": {
+      "actual_transfer_seconds": 0.0,
+      "backend_kv_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        }
+      },
+      "captures": {
+        "aborted": 0,
+        "completed": 0,
+        "skipped": 0
+      },
+      "last_selection": {
+        "frontier_tokens": 0
+      },
+      "main_kv_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        }
+      },
+      "occupancy": {
+        "device_backend_kv_lease_pages": 0,
+        "device_backend_kv_pages": 0,
+        "device_kv_tokens": 8232,
+        "device_main_kv_lease_pages": 0,
+        "device_main_kv_pages": 0,
+        "device_state_slots": 0,
+        "host_kv_bytes": 251658240,
+        "host_state_slots": 0,
+        "shared_active_references": 0
+      },
+      "pressure": {
+        "checkpoints_dropped": 0,
+        "historical_fork_hits": 0,
+        "maximal_fallback_selections": 0,
+        "partial_tail_cow_pages": 0,
+        "private_owners_degraded": 0,
+        "private_owners_demoted": 0,
+        "private_owners_evicted": 0,
+        "search_budget_exhaustions": 0,
+        "searches": 0,
+        "shared_owners_degraded": 0,
+        "shared_owners_evicted": 0,
+        "spill_pages": 0
+      },
+      "salvage": {
+        "published": 0
+      },
+      "selections": {
+        "private_endpoint": 0,
+        "private_long_anchor": 0,
+        "private_response_replay": 0,
+        "private_turn_closure": 0,
+        "reused_prompt_tokens": 16392,
+        "root": 0,
+        "shared_stable_prefix": 0
+      },
+      "state_operations": {
+        "forks": 0,
+        "moves": 0,
+        "restores": 0
+      },
+      "state_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "count": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 238692352,
+          "count": 2,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "count": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    "counters": {
+      "committed_decode_tokens": 16,
+      "computed_prefill_tokens": 8266,
+      "decode_rounds": 12,
+      "decode_row_rounds": 12,
+      "reused_prompt_tokens": 16392,
+      "shared_prefill_passes": 0,
+      "shared_prefill_requests": 0
+    },
+    "decode_batch": {
+      "average_size": 1.0,
+      "rounds": 12,
+      "row_rounds": 12
+    },
+    "host_work": {
+      "decode_device_wait_microseconds_per_round": 0.0,
+      "decode_host_microseconds_per_round": 0.0,
+      "decode_host_microseconds_per_row_round": 0.0,
+      "detail_invocations": {
+        "admission_policy": 0,
+        "context_progress": 0,
+        "stats_publication": 0
+      },
+      "detail_microseconds_per_invocation": {
+        "admission_policy": null,
+        "context_progress": null,
+        "stats_publication": null
+      },
+      "detail_subset_seconds": {
+        "admission_policy": 0.0,
+        "context_progress": 0.0,
+        "stats_publication": 0.0
+      },
+      "device_wait_seconds": 0.0,
+      "elapsed_seconds": {
+        "engine_boundary": 0.0,
+        "engine_commit_output": 0.0,
+        "engine_maintenance": 0.0,
+        "program_post": 0.0,
+        "program_submit": 0.0,
+        "total": 0.0
+      },
+      "units": {
+        "control": 0,
+        "prefill": 0
+      },
+      "work_class_seconds": {
+        "control_device_wait": 0.0,
+        "control_host": 0.0,
+        "decode_device_wait": 0.0,
+        "decode_host": 0.0,
+        "prefill_device_wait": 0.0,
+        "prefill_host": 0.0
+      }
+    },
+    "model": "bench",
+    "ngram_table": {
+      "batches": 22,
+      "read_latency_us": {
+        "p50": 512,
+        "p99": 1048576
+      },
+      "read_seconds": 0.918433681,
+      "resident_rows": 0,
+      "rows": 165280,
+      "stall_seconds": 0.6741882538665086,
+      "stalls": 22
+    },
+    "object": "ninfer.stats",
+    "occupancy": {
+      "device_main_kv_pages": 0,
+      "device_main_kv_tokens": 8232,
+      "device_state_slots": 0,
+      "host_kv_bytes": 251658240,
+      "host_state_slots": 0
+    },
+    "queue": {
+      "depth": 0,
+      "entries": []
+    },
+    "requests": {
+      "admitted": 0,
+      "decode_ready": 0,
+      "materializing": 0,
+      "peak_admitted": 1,
+      "prefilling": 0,
+      "running": 0,
+      "waiting": 0
+    },
+    "scheduler": {
+      "capture_pending": 0,
+      "decode_ready": 0,
+      "materializing": 0,
+      "prefilling": 0,
+      "running": 0,
+      "terminal_pending": 0,
+      "waiting": 0
+    },
+    "throughput_tokens_per_second": {
+      "decode": 3.446642153688117,
+      "prefill": 1780.6215026491236
+    },
+    "tokens": {
+      "committed_decode": 16,
+      "computed_prefill": 8266
+    },
+    "uptime_seconds": 4.64219936
+  },
+  "pressure": {
+    "capacity": {
+      "device_state_slots": 2,
+      "host_kv_bytes": 110092091392,
+      "host_state_slots": 0,
+      "kv_capacity_pages": 0,
+      "kv_capacity_tokens": 40960,
+      "kv_page_tokens": 0,
+      "max_admitted_requests": 17,
+      "max_concurrency": 1,
+      "max_context": 40960,
+      "max_pending_requests": 16
+    },
+    "context_cache": {
+      "actual_transfer_seconds": 0.0,
+      "backend_kv_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        }
+      },
+      "captures": {
+        "aborted": 0,
+        "completed": 0,
+        "skipped": 0
+      },
+      "last_selection": {
+        "frontier_tokens": 0
+      },
+      "main_kv_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        }
+      },
+      "occupancy": {
+        "device_backend_kv_lease_pages": 0,
+        "device_backend_kv_pages": 0,
+        "device_kv_tokens": 8204,
+        "device_main_kv_lease_pages": 0,
+        "device_main_kv_pages": 0,
+        "device_state_slots": 0,
+        "host_kv_bytes": 562036736,
+        "host_state_slots": 0,
+        "shared_active_references": 0
+      },
+      "pressure": {
+        "checkpoints_dropped": 0,
+        "historical_fork_hits": 0,
+        "maximal_fallback_selections": 0,
+        "partial_tail_cow_pages": 0,
+        "private_owners_degraded": 0,
+        "private_owners_demoted": 0,
+        "private_owners_evicted": 0,
+        "search_budget_exhaustions": 0,
+        "searches": 0,
+        "shared_owners_degraded": 0,
+        "shared_owners_evicted": 0,
+        "spill_pages": 0
+      },
+      "salvage": {
+        "published": 0
+      },
+      "selections": {
+        "private_endpoint": 0,
+        "private_long_anchor": 0,
+        "private_response_replay": 0,
+        "private_turn_closure": 0,
+        "reused_prompt_tokens": 16392,
+        "root": 0,
+        "shared_stable_prefix": 0
+      },
+      "state_operations": {
+        "forks": 0,
+        "moves": 0,
+        "restores": 0
+      },
+      "state_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "count": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 528791552,
+          "count": 5,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "count": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    "counters": {
+      "committed_decode_tokens": 20,
+      "computed_prefill_tokens": 16467,
+      "decode_rounds": 15,
+      "decode_row_rounds": 15,
+      "reused_prompt_tokens": 16392,
+      "shared_prefill_passes": 0,
+      "shared_prefill_requests": 0
+    },
+    "decode_batch": {
+      "average_size": 1.0,
+      "rounds": 15,
+      "row_rounds": 15
+    },
+    "host_work": {
+      "decode_device_wait_microseconds_per_round": 0.0,
+      "decode_host_microseconds_per_round": 0.0,
+      "decode_host_microseconds_per_row_round": 0.0,
+      "detail_invocations": {
+        "admission_policy": 0,
+        "context_progress": 0,
+        "stats_publication": 0
+      },
+      "detail_microseconds_per_invocation": {
+        "admission_policy": null,
+        "context_progress": null,
+        "stats_publication": null
+      },
+      "detail_subset_seconds": {
+        "admission_policy": 0.0,
+        "context_progress": 0.0,
+        "stats_publication": 0.0
+      },
+      "device_wait_seconds": 0.0,
+      "elapsed_seconds": {
+        "engine_boundary": 0.0,
+        "engine_commit_output": 0.0,
+        "engine_maintenance": 0.0,
+        "program_post": 0.0,
+        "program_submit": 0.0,
+        "total": 0.0
+      },
+      "units": {
+        "control": 0,
+        "prefill": 0
+      },
+      "work_class_seconds": {
+        "control_device_wait": 0.0,
+        "control_host": 0.0,
+        "decode_device_wait": 0.0,
+        "decode_host": 0.0,
+        "prefill_device_wait": 0.0,
+        "prefill_host": 0.0
+      }
+    },
+    "model": "bench",
+    "ngram_table": {
+      "batches": 27,
+      "read_latency_us": {
+        "p50": 2048,
+        "p99": 1048576
+      },
+      "read_seconds": 1.328259016,
+      "resident_rows": 0,
+      "rows": 296544,
+      "stall_seconds": 1.0181190997678788,
+      "stalls": 27
+    },
+    "object": "ninfer.stats",
+    "occupancy": {
+      "device_main_kv_pages": 0,
+      "device_main_kv_tokens": 8204,
+      "device_state_slots": 0,
+      "host_kv_bytes": 562036736,
+      "host_state_slots": 0
+    },
+    "queue": {
+      "depth": 0,
+      "entries": []
+    },
+    "requests": {
+      "admitted": 0,
+      "decode_ready": 0,
+      "materializing": 0,
+      "peak_admitted": 1,
+      "prefilling": 0,
+      "running": 0,
+      "waiting": 0
+    },
+    "scheduler": {
+      "capture_pending": 0,
+      "decode_ready": 0,
+      "materializing": 0,
+      "prefilling": 0,
+      "running": 0,
+      "terminal_pending": 0,
+      "waiting": 0
+    },
+    "throughput_tokens_per_second": {
+      "decode": 2.5282348543899387,
+      "prefill": 2081.6221673619557
+    },
+    "tokens": {
+      "committed_decode": 20,
+      "computed_prefill": 16467
+    },
+    "uptime_seconds": 7.910657495
+  },
+  "pressure2": {
+    "capacity": {
+      "device_state_slots": 2,
+      "host_kv_bytes": 110092091392,
+      "host_state_slots": 0,
+      "kv_capacity_pages": 0,
+      "kv_capacity_tokens": 40960,
+      "kv_page_tokens": 0,
+      "max_admitted_requests": 17,
+      "max_concurrency": 1,
+      "max_context": 40960,
+      "max_pending_requests": 16
+    },
+    "context_cache": {
+      "actual_transfer_seconds": 0.0,
+      "backend_kv_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        }
+      },
+      "captures": {
+        "aborted": 0,
+        "completed": 0,
+        "skipped": 0
+      },
+      "last_selection": {
+        "frontier_tokens": 0
+      },
+      "main_kv_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        }
+      },
+      "occupancy": {
+        "device_backend_kv_lease_pages": 0,
+        "device_backend_kv_pages": 0,
+        "device_kv_tokens": 8204,
+        "device_main_kv_lease_pages": 0,
+        "device_main_kv_pages": 0,
+        "device_state_slots": 0,
+        "host_kv_bytes": 889192448,
+        "host_state_slots": 0,
+        "shared_active_references": 0
+      },
+      "pressure": {
+        "checkpoints_dropped": 0,
+        "historical_fork_hits": 0,
+        "maximal_fallback_selections": 0,
+        "partial_tail_cow_pages": 0,
+        "private_owners_degraded": 0,
+        "private_owners_demoted": 0,
+        "private_owners_evicted": 0,
+        "search_budget_exhaustions": 0,
+        "searches": 0,
+        "shared_owners_degraded": 0,
+        "shared_owners_evicted": 0,
+        "spill_pages": 0
+      },
+      "salvage": {
+        "published": 0
+      },
+      "selections": {
+        "private_endpoint": 0,
+        "private_long_anchor": 0,
+        "private_response_replay": 0,
+        "private_turn_closure": 0,
+        "reused_prompt_tokens": 16392,
+        "root": 0,
+        "shared_stable_prefix": 0
+      },
+      "state_operations": {
+        "forks": 0,
+        "moves": 0,
+        "restores": 0
+      },
+      "state_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "count": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 835596288,
+          "count": 8,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "count": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    "counters": {
+      "committed_decode_tokens": 24,
+      "computed_prefill_tokens": 24668,
+      "decode_rounds": 18,
+      "decode_row_rounds": 18,
+      "reused_prompt_tokens": 16392,
+      "shared_prefill_passes": 0,
+      "shared_prefill_requests": 0
+    },
+    "decode_batch": {
+      "average_size": 1.0,
+      "rounds": 18,
+      "row_rounds": 18
+    },
+    "host_work": {
+      "decode_device_wait_microseconds_per_round": 0.0,
+      "decode_host_microseconds_per_round": 0.0,
+      "decode_host_microseconds_per_row_round": 0.0,
+      "detail_invocations": {
+        "admission_policy": 0,
+        "context_progress": 0,
+        "stats_publication": 0
+      },
+      "detail_microseconds_per_invocation": {
+        "admission_policy": null,
+        "context_progress": null,
+        "stats_publication": null
+      },
+      "detail_subset_seconds": {
+        "admission_policy": 0.0,
+        "context_progress": 0.0,
+        "stats_publication": 0.0
+      },
+      "device_wait_seconds": 0.0,
+      "elapsed_seconds": {
+        "engine_boundary": 0.0,
+        "engine_commit_output": 0.0,
+        "engine_maintenance": 0.0,
+        "program_post": 0.0,
+        "program_submit": 0.0,
+        "total": 0.0
+      },
+      "units": {
+        "control": 0,
+        "prefill": 0
+      },
+      "work_class_seconds": {
+        "control_device_wait": 0.0,
+        "control_host": 0.0,
+        "decode_device_wait": 0.0,
+        "decode_host": 0.0,
+        "prefill_device_wait": 0.0,
+        "prefill_host": 0.0
+      }
+    },
+    "model": "bench",
+    "ngram_table": {
+      "batches": 32,
+      "read_latency_us": {
+        "p50": 2048,
+        "p99": 1048576
+      },
+      "read_seconds": 1.7229606750000002,
+      "resident_rows": 0,
+      "rows": 427808,
+      "stall_seconds": 1.3434356828415768,
+      "stalls": 32
+    },
+    "object": "ninfer.stats",
+    "occupancy": {
+      "device_main_kv_pages": 0,
+      "device_main_kv_tokens": 8204,
+      "device_state_slots": 0,
+      "host_kv_bytes": 889192448,
+      "host_state_slots": 0
+    },
+    "queue": {
+      "depth": 0,
+      "entries": []
+    },
+    "requests": {
+      "admitted": 0,
+      "decode_ready": 0,
+      "materializing": 0,
+      "peak_admitted": 1,
+      "prefilling": 0,
+      "running": 0,
+      "waiting": 0
+    },
+    "scheduler": {
+      "capture_pending": 0,
+      "decode_ready": 0,
+      "materializing": 0,
+      "prefilling": 0,
+      "running": 0,
+      "terminal_pending": 0,
+      "waiting": 0
+    },
+    "throughput_tokens_per_second": {
+      "decode": 2.1447669628550283,
+      "prefill": 2204.4629766544936
+    },
+    "tokens": {
+      "committed_decode": 24,
+      "computed_prefill": 24668
+    },
+    "uptime_seconds": 11.190026896
+  },
+  "restore": {
+    "capacity": {
+      "device_state_slots": 2,
+      "host_kv_bytes": 110092091392,
+      "host_state_slots": 0,
+      "kv_capacity_pages": 0,
+      "kv_capacity_tokens": 40960,
+      "kv_page_tokens": 0,
+      "max_admitted_requests": 17,
+      "max_concurrency": 1,
+      "max_context": 40960,
+      "max_pending_requests": 16
+    },
+    "context_cache": {
+      "actual_transfer_seconds": 0.0,
+      "backend_kv_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        }
+      },
+      "captures": {
+        "aborted": 0,
+        "completed": 0,
+        "skipped": 0
+      },
+      "last_selection": {
+        "frontier_tokens": 0
+      },
+      "main_kv_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 0,
+          "pages": 0,
+          "seconds": 0.0
+        }
+      },
+      "occupancy": {
+        "device_backend_kv_lease_pages": 0,
+        "device_backend_kv_pages": 0,
+        "device_kv_tokens": 8232,
+        "device_main_kv_lease_pages": 0,
+        "device_main_kv_pages": 0,
+        "device_state_slots": 0,
+        "host_kv_bytes": 1056964608,
+        "host_state_slots": 0,
+        "shared_active_references": 0
+      },
+      "pressure": {
+        "checkpoints_dropped": 0,
+        "historical_fork_hits": 0,
+        "maximal_fallback_selections": 0,
+        "partial_tail_cow_pages": 0,
+        "private_owners_degraded": 0,
+        "private_owners_demoted": 0,
+        "private_owners_evicted": 0,
+        "search_budget_exhaustions": 0,
+        "searches": 0,
+        "shared_owners_degraded": 0,
+        "shared_owners_evicted": 0,
+        "spill_pages": 0
+      },
+      "salvage": {
+        "published": 0
+      },
+      "selections": {
+        "private_endpoint": 0,
+        "private_long_anchor": 0,
+        "private_response_replay": 0,
+        "private_turn_closure": 0,
+        "reused_prompt_tokens": 24614,
+        "root": 0,
+        "shared_stable_prefix": 0
+      },
+      "state_operations": {
+        "forks": 0,
+        "moves": 0,
+        "restores": 0
+      },
+      "state_transfers": {
+        "d2d": {
+          "bytes": 0,
+          "count": 0,
+          "seconds": 0.0
+        },
+        "d2h": {
+          "bytes": 988613632,
+          "count": 10,
+          "seconds": 0.0
+        },
+        "h2d": {
+          "bytes": 160422912,
+          "count": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    "counters": {
+      "committed_decode_tokens": 28,
+      "computed_prefill_tokens": 24675,
+      "decode_rounds": 21,
+      "decode_row_rounds": 21,
+      "reused_prompt_tokens": 24614,
+      "shared_prefill_passes": 0,
+      "shared_prefill_requests": 0
+    },
+    "decode_batch": {
+      "average_size": 1.0,
+      "rounds": 21,
+      "row_rounds": 21
+    },
+    "host_work": {
+      "decode_device_wait_microseconds_per_round": 0.0,
+      "decode_host_microseconds_per_round": 0.0,
+      "decode_host_microseconds_per_row_round": 0.0,
+      "detail_invocations": {
+        "admission_policy": 0,
+        "context_progress": 0,
+        "stats_publication": 0
+      },
+      "detail_microseconds_per_invocation": {
+        "admission_policy": null,
+        "context_progress": null,
+        "stats_publication": null
+      },
+      "detail_subset_seconds": {
+        "admission_policy": 0.0,
+        "context_progress": 0.0,
+        "stats_publication": 0.0
+      },
+      "device_wait_seconds": 0.0,
+      "elapsed_seconds": {
+        "engine_boundary": 0.0,
+        "engine_commit_output": 0.0,
+        "engine_maintenance": 0.0,
+        "program_post": 0.0,
+        "program_submit": 0.0,
+        "total": 0.0
+      },
+      "units": {
+        "control": 0,
+        "prefill": 0
+      },
+      "work_class_seconds": {
+        "control_device_wait": 0.0,
+        "control_host": 0.0,
+        "decode_device_wait": 0.0,
+        "decode_host": 0.0,
+        "prefill_device_wait": 0.0,
+        "prefill_host": 0.0
+      }
+    },
+    "model": "bench",
+    "ngram_table": {
+      "batches": 36,
+      "read_latency_us": {
+        "p50": 512,
+        "p99": 1048576
+      },
+      "read_seconds": 1.723469248,
+      "resident_rows": 0,
+      "rows": 427968,
+      "stall_seconds": 1.3434745948410132,
+      "stalls": 36
+    },
+    "object": "ninfer.stats",
+    "occupancy": {
+      "device_main_kv_pages": 0,
+      "device_main_kv_tokens": 8232,
+      "device_state_slots": 0,
+      "host_kv_bytes": 1056964608,
+      "host_state_slots": 0
+    },
+    "queue": {
+      "depth": 0,
+      "entries": []
+    },
+    "requests": {
+      "admitted": 0,
+      "decode_ready": 0,
+      "materializing": 0,
+      "peak_admitted": 1,
+      "prefilling": 0,
+      "running": 0,
+      "waiting": 0
+    },
+    "scheduler": {
+      "capture_pending": 0,
+      "decode_ready": 0,
+      "materializing": 0,
+      "prefilling": 0,
+      "running": 0,
+      "terminal_pending": 0,
+      "waiting": 0
+    },
+    "throughput_tokens_per_second": {
+      "decode": 2.2346171348276873,
+      "prefill": 1969.2563500668994
+    },
+    "tokens": {
+      "committed_decode": 28,
+      "computed_prefill": 24675
+    },
+    "uptime_seconds": 12.530110668
+  }
+}
